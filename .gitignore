@@ -37,6 +37,9 @@ build/
 ### Mac OS ###
 .DS_Store
 
+### CI ###
+.m2/
+
 ### Test reports ###
 allure-results/
 allure-report/
