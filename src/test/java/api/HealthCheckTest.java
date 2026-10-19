@@ -16,7 +16,6 @@ public class HealthCheckTest extends BaseApiTest {
   @DisplayName("GET /status returns 200 and the Toolshop app name")
   void statusReturnsAppName() {
     Response response = new StatusClient(SPEC).getStatus();
-    response.then().log().all();
 
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.jsonPath().getString("app_name")).isEqualTo("Toolshop");
