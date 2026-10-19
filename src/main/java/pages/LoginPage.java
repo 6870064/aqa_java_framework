@@ -1,6 +1,9 @@
 package pages;
 
 import config.Config;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -44,6 +47,7 @@ public class LoginPage extends BasePage {
    *
    * @return this page, to allow chaining
    */
+  @Step("Open the login page")
   public LoginPage open() {
     driver.get(Config.baseUrl() + "/auth/login");
 
@@ -61,7 +65,9 @@ public class LoginPage extends BasePage {
    * @param password value for the password field
    * @return this page, to allow chaining
    */
-  public LoginPage submitCredentials(String email, String password) {
+  @Step("Submit the login form with email '{email}'")
+  public LoginPage submitCredentials(
+      String email, @Param(mode = Mode.MASKED) String password) {
     driver.findElement(EMAIL).sendKeys(email);
     driver.findElement(PASSWORD).sendKeys(password);
     wait.until(ExpectedConditions.elementToBeClickable(SUBMIT)).click();
@@ -78,7 +84,8 @@ public class LoginPage extends BasePage {
    * @param password account password
    * @return the account page shown after a successful login
    */
-  public AccountPage loginAs(String email, String password) {
+  @Step("Log in as '{email}'")
+  public AccountPage loginAs(String email, @Param(mode = Mode.MASKED) String password) {
     submitCredentials(email, password);
     return new AccountPage();
   }
@@ -88,6 +95,7 @@ public class LoginPage extends BasePage {
    *
    * @return error text, e.g. {@code Invalid email or password}
    */
+  @Step("Read the login error message")
   public String getLoginError() {
     return wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_ERROR)).getText();
   }
@@ -97,6 +105,7 @@ public class LoginPage extends BasePage {
    *
    * @return message text, e.g. {@code Email is required}
    */
+  @Step("Read the email validation message")
   public String getEmailError() {
     return wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_ERROR)).getText();
   }
@@ -106,6 +115,7 @@ public class LoginPage extends BasePage {
    *
    * @return message text, e.g. {@code Password is required}
    */
+  @Step("Read the password validation message")
   public String getPasswordError() {
     return wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD_ERROR)).getText();
   }
@@ -117,6 +127,7 @@ public class LoginPage extends BasePage {
    *
    * @return {@code true} if the message is present
    */
+  @Step("Check whether the email validation message is present")
   public boolean hasEmailError() {
     return !driver.findElements(EMAIL_ERROR).isEmpty();
   }
@@ -128,6 +139,7 @@ public class LoginPage extends BasePage {
    *
    * @return {@code true} if the message is present
    */
+  @Step("Check whether the password validation message is present")
   public boolean hasPasswordError() {
     return !driver.findElements(PASSWORD_ERROR).isEmpty();
   }
@@ -137,6 +149,7 @@ public class LoginPage extends BasePage {
    *
    * @return {@code true} once the link is visible
    */
+  @Step("Check that the 'Sign in' link is displayed")
   public boolean isSignInLinkDisplayed() {
     return wait.until(ExpectedConditions.visibilityOfElementLocated(SIGN_IN_LINK)).isDisplayed();
   }
