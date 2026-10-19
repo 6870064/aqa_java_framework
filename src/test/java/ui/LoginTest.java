@@ -1,3 +1,5 @@
+package ui;
+
 import config.Config;
 import jdk.jfr.Description;
 import org.junit.jupiter.api.DisplayName;

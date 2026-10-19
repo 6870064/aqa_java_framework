@@ -1,0 +1,25 @@
+package api;
+
+import config.Config;
+import io.qameta.allure.restassured.AllureRestAssured;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+
+/**
+ * Base class for API tests: holds the request specification shared by all of them.
+ *
+ * <p>The specification sets the API base URL, JSON content negotiation and the Allure filter that
+ * attaches every request and response to the report. It has no mutable state (no token, no user),
+ * so tests can safely run in parallel; anything per-test, such as an auth token, is added in the
+ * test or in the client call.
+ */
+public abstract class BaseApiTest {
+  /** Shared request specification; apply it with {@code given().spec(SPEC)}. */
+  protected static final RequestSpecification SPEC = new RequestSpecBuilder()
+      .setBaseUri(Config.apiUrl())
+      .setContentType(ContentType.JSON)
+      .setAccept(ContentType.JSON)
+      .addFilter(new AllureRestAssured())
+      .build();
+}

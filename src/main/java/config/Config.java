@@ -41,6 +41,19 @@ public final class Config {
   }
 
   /**
+   * Base URL of the REST API under test.
+   *
+   * <p>Property {@code apiUrl}, env {@code API_URL}. No default, so the URL is configured per
+   * environment in {@code .env} or in CI.
+   *
+   * @return API base URL without a trailing path
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String apiUrl() {
+    return required("apiUrl", "API_URL");
+  }
+
+  /**
    * Whether the browser runs without a visible window.
    *
    * <p>Property {@code headless}, env {@code HEADLESS}, default {@code false}. Anything other than
