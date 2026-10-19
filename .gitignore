@@ -18,6 +18,9 @@ target/
 .springBeans
 .sts4-cache
 
+### Local secrets ###
+.env
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/

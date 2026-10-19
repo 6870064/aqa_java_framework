@@ -1,0 +1,143 @@
+package pages;
+
+import config.Config;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+
+/**
+ * Page object for the Toolshop login page ({@code /auth/login}).
+ *
+ * <p>Locators use {@code data-test} attributes, which are the most stable hooks on this UI.
+ */
+public class LoginPage extends BasePage {
+  /**
+   * Email input.
+   */
+  private static final By EMAIL = By.cssSelector("[data-test='email']");
+  /**
+   * Password input.
+   */
+  private static final By PASSWORD = By.cssSelector("[data-test='password']");
+  /**
+   * Submit button of the login form.
+   */
+  private static final By SUBMIT = By.cssSelector("[data-test='login-submit']");
+  /**
+   * Server-side error shown when the credentials are rejected.
+   */
+  private static final By LOGIN_ERROR = By.cssSelector("[data-test='login-error']");
+  /**
+   * Validation message under the email field.
+   */
+  private static final By EMAIL_ERROR = By.cssSelector("[data-test='email-error']");
+  /**
+   * Validation message under the password field.
+   */
+  private static final By PASSWORD_ERROR = By.cssSelector("[data-test='password-error']");
+  /**
+   * "Sign in" link in the header; shown only for a logged-out user.
+   */
+  private static final By SIGN_IN_LINK = By.cssSelector("[data-test='nav-sign-in']");
+
+  /**
+   * Opens the login page and waits until the email field is visible.
+   *
+   * @return this page, to allow chaining
+   */
+  public LoginPage open() {
+    driver.get(Config.baseUrl() + "/auth/login");
+
+    wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL));
+    return this;
+  }
+
+  /**
+   * Fills in the credentials and clicks "Login", without assuming the outcome.
+   *
+   * <p>Use it for negative scenarios where the user stays on this page. Empty values are allowed:
+   * the form is still submitted and shows its validation messages.
+   *
+   * @param email    value for the email field
+   * @param password value for the password field
+   * @return this page, to allow chaining
+   */
+  public LoginPage submitCredentials(String email, String password) {
+    driver.findElement(EMAIL).sendKeys(email);
+    driver.findElement(PASSWORD).sendKeys(password);
+    wait.until(ExpectedConditions.elementToBeClickable(SUBMIT)).click();
+    return this;
+  }
+
+  /**
+   * Fills in the credentials and submits the form, expecting a successful login.
+   *
+   * <p>Does not wait for the redirect itself; the returned {@link AccountPage} waits for its own
+   * elements when they are read.
+   *
+   * @param email    account email
+   * @param password account password
+   * @return the account page shown after a successful login
+   */
+  public AccountPage loginAs(String email, String password) {
+    submitCredentials(email, password);
+    return new AccountPage();
+  }
+
+  /**
+   * Returns the error shown when the server rejects the credentials, waiting until it is visible.
+   *
+   * @return error text, e.g. {@code Invalid email or password}
+   */
+  public String getLoginError() {
+    return wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_ERROR)).getText();
+  }
+
+  /**
+   * Returns the validation message under the email field, waiting until it is visible.
+   *
+   * @return message text, e.g. {@code Email is required}
+   */
+  public String getEmailError() {
+    return wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_ERROR)).getText();
+  }
+
+  /**
+   * Returns the validation message under the password field, waiting until it is visible.
+   *
+   * @return message text, e.g. {@code Password is required}
+   */
+  public String getPasswordError() {
+    return wait.until(ExpectedConditions.visibilityOfElementLocated(PASSWORD_ERROR)).getText();
+  }
+
+  /**
+   * Checks right now whether the email validation message is on the page; does not wait.
+   *
+   * <p>Call it only after another expected message appeared, so the form has finished rendering.
+   *
+   * @return {@code true} if the message is present
+   */
+  public boolean hasEmailError() {
+    return !driver.findElements(EMAIL_ERROR).isEmpty();
+  }
+
+  /**
+   * Checks right now whether the password validation message is on the page; does not wait.
+   *
+   * <p>Call it only after another expected message appeared, so the form has finished rendering.
+   *
+   * @return {@code true} if the message is present
+   */
+  public boolean hasPasswordError() {
+    return !driver.findElements(PASSWORD_ERROR).isEmpty();
+  }
+
+  /**
+   * Checks that the header shows the "Sign in" link, which means no user is logged in.
+   *
+   * @return {@code true} once the link is visible
+   */
+  public boolean isSignInLinkDisplayed() {
+    return wait.until(ExpectedConditions.visibilityOfElementLocated(SIGN_IN_LINK)).isDisplayed();
+  }
+}
