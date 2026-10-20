@@ -4,6 +4,7 @@ import api.client.UsersClient;
 import api.model.requests.LoginRequest;
 import api.model.responses.LoginResponse;
 import config.Config;
+import io.qameta.allure.Description;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,12 @@ public class UserAuthApiTest extends BaseApiTest {
    */
   @Test
   @DisplayName("POST /users/login returns 200 and a bearer access token")
+  @Description("""
+      1. Build a login request with the customer test account (credentials come from Config).
+      2. Send POST /users/login.
+      3. Verify the response status is 200.
+      4. Verify the body: non-blank 'access_token', 'token_type' is 'bearer', 'expires_in' is present.
+      """)
   void loginReturnsAccessToken() {
     Response response = new UsersClient(SPEC).login(new LoginRequest(
         Config.customerEmail(),
