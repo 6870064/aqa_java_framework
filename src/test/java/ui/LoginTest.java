@@ -1,5 +1,7 @@
+package ui;
+
 import config.Config;
-import jdk.jfr.Description;
+import io.qameta.allure.Description;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -56,17 +58,18 @@ class LoginTest extends BaseUITest {
         .open()
         .loginAs(email, password);
 
-    assertThat(accountPage.getTitle().equals("My account"));
-    assertThat(accountPage.getCurrentUrl().endsWith("/account"));
+    assertThat(accountPage.getTitle()).isEqualTo("My account");
+    assertThat(accountPage.getCurrentUrl()).endsWith("/account");
 
     LoginPage loginPage = accountPage.logout();
 
-    assertThat(loginPage.getCurrentUrl().endsWith("/auth/login"));
+    assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
     assertThat(loginPage.isSignInLinkDisplayed()).isTrue();
   }
 
-  @ParameterizedTest(name = "[0]")
+  @ParameterizedTest(name = "{0}")
   @MethodSource("rejectedCredentials")
+  @DisplayName("[UI]. Toolshop. Login: wrong credentials are rejected")
   @Description("""
       1. Open the Login page.
       2. Submit the given email and password (see the test data table).
@@ -80,7 +83,7 @@ class LoginTest extends BaseUITest {
         .submitCredentials(email, password);
 
     assertThat(loginPage.getLoginError()).isEqualTo("Invalid email or password");
-    assertThat(loginPage.getCurrentUrl().endsWith("/auth/login"));
+    assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
     assertThat(loginPage.isSignInLinkDisplayed()).isTrue();
   }
 
