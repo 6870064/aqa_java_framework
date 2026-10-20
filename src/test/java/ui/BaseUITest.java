@@ -1,3 +1,5 @@
+package ui;
+
 import config.DriverFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

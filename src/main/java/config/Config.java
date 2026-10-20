@@ -41,6 +41,19 @@ public final class Config {
   }
 
   /**
+   * Base URL of the REST API under test.
+   *
+   * <p>Property {@code apiUrl}, env {@code API_URL}. No default, so the URL is configured per
+   * environment in {@code .env} or in CI.
+   *
+   * @return API base URL without a trailing path
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String apiUrl() {
+    return required("apiUrl", "API_URL");
+  }
+
+  /**
    * Whether the browser runs without a visible window.
    *
    * <p>Property {@code headless}, env {@code HEADLESS}, default {@code false}. Anything other than
@@ -99,6 +112,31 @@ public final class Config {
    */
   public static String customerPassword() {
     return required("customerPassword", "CUSTOMER_PASSWORD");
+  }
+
+  /**
+   * Email of the admin test account, used to clean up users created by tests.
+   *
+   * <p>Property {@code adminEmail}, env {@code ADMIN_EMAIL}. No default.
+   *
+   * @return admin email
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String adminEmail() {
+    return required("adminEmail", "ADMIN_EMAIL");
+  }
+
+  /**
+   * Password of the admin test account.
+   *
+   * <p>Property {@code adminPassword}, env {@code ADMIN_PASSWORD}. No default, so the password
+   * never appears in the code or in git.
+   *
+   * @return admin password
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String adminPassword() {
+    return required("adminPassword", "ADMIN_PASSWORD");
   }
 
   /**
