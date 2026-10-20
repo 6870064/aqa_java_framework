@@ -15,6 +15,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -33,6 +34,8 @@ public class ProductsReadTest extends BaseProductsTest {
 
   private static final String JSON = "application/json";
   private static final int PAGE_SIZE = 9;
+  /** Related products are capped at 10; with the 2 test products a category of 8 stays below it. */
+  private static final int MAX_CATEGORY_SIZE_FOR_RELATED = 8;
 
   // ---------------------------------------------------------------- GET /products
 
@@ -465,14 +468,15 @@ public class ProductsReadTest extends BaseProductsTest {
   @Test
   @DisplayName("GET /products/{id}/related returns other products of the same category")
   @Description("""
-      1. Create two products with unique names in the same category.
-      2. Request GET /products/{id}/related for the first one.
-      3. Verify the response status is 200 and the list has at most 10 products.
-      4. Verify every product in it has the category of the first product.
-      5. Verify the second product is in the list and the first one is not.
+      1. Find a catalogue category with few products (related products are capped at 10).
+      2. Create two products with unique names in that category.
+      3. Request GET /products/{id}/related for the first one.
+      4. Verify the response status is 200 and the list has at most 10 products.
+      5. Verify every product in it has the category of the first product.
+      6. Verify the second product is in the list and the first one is not.
       """)
   void relatedProductsShareCategory() {
-    ProductResponse catalogueProduct = catalogueProduct();
+    ProductResponse catalogueProduct = productFromSmallCategory();
     ProductResponse product = createProduct(ProductRequestFactory.valid(catalogueProduct));
     ProductResponse sibling = createProduct(ProductRequestFactory.valid(catalogueProduct));
 
@@ -710,6 +714,30 @@ public class ProductsReadTest extends BaseProductsTest {
   }
 
   // ---------------------------------------------------------------- helpers
+
+  /**
+   * A catalogue product whose category is small enough that the related products of a new product
+   * in it (all the others, at most 10 are returned) include the other test product. Searching
+   * for the category keeps the test independent of leftover products in a big category.
+   */
+  private ProductResponse productFromSmallCategory() {
+    int lastPage = products.getProducts(1).as(ProductPage.class).lastPage();
+    Map<String, ProductResponse> firstProductOfCategory = new LinkedHashMap<>();
+    for (int page = 1; page <= lastPage; page++) {
+      for (ProductResponse product : products.getProducts(page).as(ProductPage.class).data()) {
+        firstProductOfCategory.putIfAbsent(product.category().id(), product);
+      }
+    }
+    for (Map.Entry<String, ProductResponse> entry : firstProductOfCategory.entrySet()) {
+      int size = products.getProducts(Map.of("by_category", entry.getKey()))
+          .as(ProductPage.class).total();
+      if (size <= MAX_CATEGORY_SIZE_FOR_RELATED) {
+        return entry.getValue();
+      }
+    }
+    throw new AssertionError("No catalogue category has " + MAX_CATEGORY_SIZE_FOR_RELATED
+        + " products or fewer");
+  }
 
   private static List<String> ids(ProductPage page) {
     return page.data().stream().map(ProductResponse::id).toList();
