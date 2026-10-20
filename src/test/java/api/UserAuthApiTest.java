@@ -38,4 +38,25 @@ public class UserAuthApiTest extends BaseApiTest {
     assertThat(login.tokenType()).isEqualTo("bearer");
     assertThat(login.expiresIn()).isNotNull();
   }
+
+
+  /**
+   * Credentials of an unknown account are rejected with 401 and an error message, and no token is
+   * issued.
+   */
+  @Test
+  @DisplayName("POST /users/login returns 401 for unknown credentials")
+  @Description("""
+      1. Build a login request with an email that has no account and an arbitrary password.
+      2. Send POST /users/login.
+      3. Verify the response status is 401.
+      4. Verify the body field 'error' is 'Unauthorized'.
+      """)
+  void loginWithInvalidCredentials() {
+    Response response = new UsersClient(SPEC).login(new LoginRequest(
+        "invalid_email@example.com", "qwerty123"));
+
+    assertThat(response.statusCode()).isEqualTo(401);
+    assertThat(response.jsonPath().getString("error")).isEqualTo("Unauthorized");
+  }
 }

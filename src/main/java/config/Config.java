@@ -115,6 +115,31 @@ public final class Config {
   }
 
   /**
+   * Email of the admin test account, used to clean up users created by tests.
+   *
+   * <p>Property {@code adminEmail}, env {@code ADMIN_EMAIL}. No default.
+   *
+   * @return admin email
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String adminEmail() {
+    return required("adminEmail", "ADMIN_EMAIL");
+  }
+
+  /**
+   * Password of the admin test account.
+   *
+   * <p>Property {@code adminPassword}, env {@code ADMIN_PASSWORD}. No default, so the password
+   * never appears in the code or in git.
+   *
+   * @return admin password
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String adminPassword() {
+    return required("adminPassword", "ADMIN_PASSWORD");
+  }
+
+  /**
    * Reads the {@code .env} file from the working directory (the project root under Maven).
    *
    * <p>The file uses {@code KEY=VALUE} lines; blank lines and lines starting with {@code #} are

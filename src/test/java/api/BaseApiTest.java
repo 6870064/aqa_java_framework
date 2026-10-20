@@ -1,6 +1,7 @@
 package api;
 
 import config.Config;
+import helpers.UserRequestFactory;
 import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
@@ -18,6 +19,7 @@ import io.restassured.specification.RequestSpecification;
  * per-test, such as an auth token, is added in the test or in the client call.
  */
 public abstract class BaseApiTest {
+
   /** Shared request specification; apply it with {@code given().spec(SPEC)}. */
   protected static final RequestSpecification SPEC = new RequestSpecBuilder()
       .setBaseUri(Config.apiUrl())

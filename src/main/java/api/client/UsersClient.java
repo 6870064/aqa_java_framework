@@ -35,4 +35,19 @@ public class UsersClient {
         .when()
         .post("/users/login");
   }
+
+  /**
+   * Deletes a user. Only an admin may do it: the user itself gets 403.
+   *
+   * @param id         id of the user to delete
+   * @param adminToken access token of an admin account
+   * @return the raw response of {@code DELETE /users/{id}}: 204 on success, 403 for a non-admin
+   */
+  public Response delete(String id, String adminToken) {
+    return given()
+        .spec(spec)
+        .auth().oauth2(adminToken)
+        .when()
+        .delete("/users/{id}", id);
+  }
 }
