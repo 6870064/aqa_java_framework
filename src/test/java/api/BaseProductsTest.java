@@ -1,13 +1,9 @@
 package api;
 
 import api.client.ProductsClient;
-import api.client.UsersClient;
-import api.model.requests.LoginRequest;
 import api.model.requests.ProductRequest;
-import api.model.responses.LoginResponse;
 import api.model.responses.ProductPage;
 import api.model.responses.ProductResponse;
-import config.Config;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterEach;
 import org.slf4j.Logger;
@@ -19,16 +15,17 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Base class for the {@code /products} API tests: tokens, the seeded catalogue product used as a
+ * Base class for the {@code /products} API tests: the seeded catalogue product used as a
  * template, creation of test products and their cleanup.
  *
- * <p>Seeded products are read-only for tests (other tests read them). A test that needs a
- * product creates its own with {@link #createProduct(ProductRequest)} or registers one it created
- * with {@link #deleteAfterTest(String)}; {@link #deleteCreatedProducts()} removes them. JUnit makes
- * a new instance of the class per test, so the list is private to one test and safe for parallel
+ * <p>Tokens come from {@link BaseAuthApiTest}. Seeded products are read-only for tests (other
+ * tests read them). A test that needs a product creates its own with
+ * {@link #createProduct(ProductRequest)} or registers one it created with
+ * {@link #deleteAfterTest(String)}; {@link #deleteCreatedProducts()} removes them. JUnit makes a
+ * new instance of the class per test, so the list is private to one test and safe for parallel
  * runs.
  */
-public abstract class BaseProductsTest extends BaseApiTest {
+public abstract class BaseProductsTest extends BaseAuthApiTest {
 
   private static final Logger LOG = LoggerFactory.getLogger(BaseProductsTest.class);
 
@@ -59,24 +56,6 @@ public abstract class BaseProductsTest extends BaseApiTest {
     } catch (RuntimeException e) {
       LOG.warn("Cleanup: could not delete products {}", createdProductIds, e);
     }
-  }
-
-  /**
-   * Logs in as the admin. The token lives 300 s, so every caller gets a fresh one.
-   *
-   * @return access token of the admin test account
-   */
-  protected String adminToken() {
-    return login(Config.adminEmail(), Config.adminPassword());
-  }
-
-  /**
-   * Logs in as the customer.
-   *
-   * @return access token of the customer test account
-   */
-  protected String customerToken() {
-    return login(Config.customerEmail(), Config.customerPassword());
   }
 
   /**
@@ -112,11 +91,5 @@ public abstract class BaseProductsTest extends BaseApiTest {
    */
   protected void deleteAfterTest(String id) {
     createdProductIds.add(id);
-  }
-
-  private String login(String email, String password) {
-    Response response = new UsersClient(SPEC).login(new LoginRequest(email, password));
-    assertThat(response.statusCode()).as("precondition: log in as " + email).isEqualTo(200);
-    return response.as(LoginResponse.class).accessToken();
   }
 }
