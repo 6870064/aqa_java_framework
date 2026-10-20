@@ -1,6 +1,7 @@
 package pages;
 
 import config.DriverFactory;
+import io.qameta.allure.Step;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -35,6 +36,7 @@ public class BasePage {
    *
    * @return current URL
    */
+  @Step("Read current URL")
   public String getCurrentUrl() {
     return driver.getCurrentUrl();
   }

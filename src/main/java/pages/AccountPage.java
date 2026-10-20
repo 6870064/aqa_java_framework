@@ -1,5 +1,6 @@
 package pages;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -27,6 +28,7 @@ public class AccountPage extends BasePage {
    *
    * @return heading text, e.g. {@code My account}
    */
+  @Step("Read account page title")
   public String getTitle() {
     return
         wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE)).getText();
@@ -37,6 +39,7 @@ public class AccountPage extends BasePage {
    *
    * @return the login page shown after sign-out
    */
+  @Step("Log out via the user menu")
   public LoginPage logout() {
     wait.until(ExpectedConditions.elementToBeClickable(NAV_MENU)).click();
     wait.until(ExpectedConditions.elementToBeClickable(SIGN_OUT)).click();
