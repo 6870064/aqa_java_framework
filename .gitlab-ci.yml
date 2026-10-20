@@ -78,7 +78,7 @@ test:
       done
     # 6. run the tests from the project directory
     - cd "$CI_PROJECT_DIR"
-    - mvn $MAVEN_CLI_OPTS test -Dtest=LoginTest
+    - mvn $MAVEN_CLI_OPTS test
   after_script:
     - |
       if [ "$CI_JOB_STATUS" = "failed" ] && [ -d /tmp/toolshop ]; then
