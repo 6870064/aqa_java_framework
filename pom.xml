@@ -24,6 +24,10 @@
 
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
+
+        <!-- How many times Surefire reruns a failed test; 0 locally so a flaky test is seen, CI passes
+             -Drerun.count=1 -->
+        <rerun.count>0</rerun.count>
     </properties>
 
     <dependencyManagement>
@@ -128,6 +132,9 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
                 <configuration>
+                    <!-- a test that fails and then passes is reported as flaky (<flakyFailure> in the XML),
+                         not as failed; the build fails only if every attempt fails -->
+                    <rerunFailingTestsCount>${rerun.count}</rerunFailingTestsCount>
                     <!-- AspectJ weaver makes Allure @Step annotations work -->
                     <argLine>
                         -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
