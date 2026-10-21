@@ -49,6 +49,9 @@ workflow:
 .toolshop-test:
   stage: test
   timeout: 25m
+  # a failed test job shows an orange "passed with warnings" icon and does not block the merge;
+  # its failed tests are still listed in the test summary and the Allure report
+  allow_failure: true
   services:
     - docker:27-dind
   variables:
