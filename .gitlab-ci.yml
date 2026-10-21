@@ -93,26 +93,24 @@ workflow:
         docker compose -f docker-compose.prod.yml logs --tail=50
       fi
 
-# hidden template (env=public): the stand is somebody else's site, so there is nothing to start:
-# no dind, docker, compose or socat. Config reads env variables before .env, so these two override .env
-.public-test:
-  extends: .test-base
-  variables:
-    BASE_URL: https://practicesoftwaretesting.com
-    API_URL: https://api.practicesoftwaretesting.com
-
-# hidden job used only for !reference: the settings file (credentials) comes from the File variable DOTENV_FILE.
-# Environment variables beat .env, so CUSTOMER_EMAIL / CUSTOMER_PASSWORD set as masked CI/CD variables
-# would win over the file (useful if the password of the public customer account differs)
+# hidden job used only for !reference: the settings file (credentials of the local stand) comes from
+# the File variable DOTENV_FILE
 .load-env:
   script:
     - cp "$DOTENV_FILE" .env
 
-# hidden job used only for !reference: env=public setup
+# hidden job used only for !reference: env=public setup. Everything specific to the public site (BASE_URL,
+# API_URL, CUSTOMER_*, ADMIN_*) lives in the File variable DOTENV_PUBLIC_FILE; the stand is
+# somebody else's site, so these jobs start nothing: no dind, docker, compose or socat
 .public-setup:
   script:
-    - !reference [.load-env, script]
-    # only smoke runs on the public site (see .public-test jobs); say so instead of silently ignoring the input
+    - |
+      if [ -z "$DOTENV_PUBLIC_FILE" ]; then
+        echo "CI/CD variable DOTENV_PUBLIC_FILE (type File) is not set: it must hold BASE_URL, API_URL, CUSTOMER_* and ADMIN_* of the public site"
+        exit 1
+      fi
+    - cp "$DOTENV_PUBLIC_FILE" .env
+    # only smoke runs on the public site (see test-api-public); say so instead of silently ignoring the input
     - |
       if [ "$[[ inputs.suite ]]" != "smoke" ]; then
         echo "env=public runs only the smoke suite: suite=$[[ inputs.suite ]] is not applied to the public site"
@@ -217,7 +215,7 @@ test-ui:
 # 60 requests a minute, and some tests need the admin account. Smoke tests only read data, so the input `suite`
 # is ignored here (.public-setup says so in the job log).
 test-api-public:
-  extends: .public-test
+  extends: .test-base
   variables:
     TEST_TYPE: api
     SUITE: smoke
@@ -233,7 +231,7 @@ test-api-public:
 
 # The same UI tests against the public site (smoke only, see test-api-public): needs Chrome, nothing else
 test-ui-public:
-  extends: .public-test
+  extends: .test-base
   variables:
     TEST_TYPE: ui
     SUITE: smoke
