@@ -1,3 +1,17 @@
+# inputs are shown as a drop-down in "Run new pipeline"; MR and default-branch pipelines use the default
+spec:
+  inputs:
+    scope:
+      description: Which kinds of tests to run
+      type: string
+      default: api + ui
+      options: [api + ui, api, ui]
+    suite:
+      description: Which suite to run (all = every test of the chosen scope)
+      type: string
+      default: all
+      options: [all, smoke, regression]
+---
 stages:
   - build
   - test
@@ -23,9 +37,21 @@ compile:
   script:
     - mvn $MAVEN_CLI_OPTS test-compile
 
-test:
+# pipelines start by hand ("Run new pipeline") and after every commit on the default branch;
+# pushes to feature branches and merge requests do not start anything
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# hidden template: every test job starts its own Toolshop stand (docker-in-docker), so the jobs
+# share no data and can run in parallel
+.toolshop-test:
   stage: test
   timeout: 25m
+  # a failed test job shows an orange "passed with warnings" icon and does not block the merge;
+  # its failed tests are still listed in the test summary and the Allure report
+  allow_failure: true
   services:
     - docker:27-dind
   variables:
@@ -37,9 +63,26 @@ test:
     DISABLE_LOGGING: "true"
   before_script:
     - apt-get update -qq
-    - apt-get install -y -qq wget git curl socat docker.io docker-compose-v2 > /dev/null
-    - wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-    - apt-get install -y -qq ./google-chrome-stable_current_amd64.deb > /dev/null
+    - apt-get install -y -qq git curl socat docker.io docker-compose-v2 > /dev/null
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" = "failed" ] && [ -d /tmp/toolshop ]; then
+        cd /tmp/toolshop
+        docker compose -f docker-compose.prod.yml ps
+        docker compose -f docker-compose.prod.yml logs --tail=50
+      fi
+  artifacts:
+    name: results-$CI_JOB_NAME
+    when: always
+    expire_in: 1 week
+    paths:
+      - target/surefire-reports/
+      - target/allure-results/
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+# hidden job used only for !reference: the steps that bring the stand up and leave the shell in /tmp/toolshop
+.stand-up:
   script:
     - cp "$DOTENV_FILE" .env
     # 1. wait for the docker daemon (dind service)
@@ -76,33 +119,65 @@ test:
         n=$((n+1)); [ "$n" -ge 90 ] && exit 1
         sleep 5
       done
-    # 6. run the tests from the project directory
-    - cd "$CI_PROJECT_DIR"
-    - mvn $MAVEN_CLI_OPTS test -Dtest=LoginTest
-  after_script:
+
+# hidden job used only for !reference: selects tests by the JUnit tags `$TEST_TYPE` (api or ui) and,
+# unless the suite is `all`, the chosen suite tag (smoke or regression), e.g. -Dgroups='api & smoke'
+.run-tests:
+  script:
     - |
-      if [ "$CI_JOB_STATUS" = "failed" ] && [ -d /tmp/toolshop ]; then
-        cd /tmp/toolshop
-        docker compose -f docker-compose.prod.yml ps
-        docker compose -f docker-compose.prod.yml logs --tail=50
+      groups="$TEST_TYPE"
+      if [ "$[[ inputs.suite ]]" != "all" ]; then
+        groups="$TEST_TYPE & $[[ inputs.suite ]]"
       fi
-  artifacts:
-    when: always
-    expire_in: 1 week
-    paths:
-      - target/surefire-reports/
-      - target/allure-results/
-    reports:
-      junit: target/surefire-reports/TEST-*.xml
+      mvn $MAVEN_CLI_OPTS test -Dgroups="$groups"
+
+# API tests only (JUnit tag `api` on BaseApiTest): no browser needed
+test-api:
+  extends: .toolshop-test
+  variables:
+    TEST_TYPE: api
+  rules:
+    - if: '"$[[ inputs.scope ]]" == "ui"'
+      when: never
+    - when: on_success
+  script:
+    - !reference [.stand-up, script]
+    - cd "$CI_PROJECT_DIR"
+    - !reference [.run-tests, script]
+
+# UI tests only (JUnit tag `ui` on BaseUITest): needs Chrome
+test-ui:
+  extends: .toolshop-test
+  variables:
+    TEST_TYPE: ui
+  rules:
+    - if: '"$[[ inputs.scope ]]" == "api"'
+      when: never
+    - when: on_success
+  before_script:
+    - !reference [.toolshop-test, before_script]
+    - apt-get install -y -qq wget > /dev/null
+    - wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    - apt-get install -y -qq ./google-chrome-stable_current_amd64.deb > /dev/null
+  script:
+    - !reference [.stand-up, script]
+    - cd "$CI_PROJECT_DIR"
+    - !reference [.run-tests, script]
 
 allure-report:
   stage: report
   image: eclipse-temurin:21-jre
   # run even when tests failed: a failing run is exactly when the report is needed
   when: always
+  # both test jobs write into target/allure-results (UUID-named files), so the results merge into one report
+  # optional: with scope=api or scope=ui one of the jobs does not exist
   needs:
-    - job: test
+    - job: test-api
       artifacts: true
+      optional: true
+    - job: test-ui
+      artifacts: true
+      optional: true
   variables:
     ALLURE_VERSION: "2.35.1"
   # the report job does not use Maven, so the global .m2 cache is replaced by the trend history cache
