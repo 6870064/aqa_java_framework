@@ -9,6 +9,7 @@ import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
+import org.junit.jupiter.api.Tag;
 
 /**
  * Base class for API tests: holds the request specification shared by all of them.
@@ -17,7 +18,11 @@ import io.restassured.specification.RequestSpecification;
  * request and response to the console, and the Allure filter that attaches them to the report.
  * It has no mutable state (no token, no user), so tests can safely run in parallel; anything
  * per-test, such as an auth token, is added in the test or in the client call.
+ *
+ * <p>The {@code api} tag is inherited by every subclass, so CI selects all API tests with
+ * {@code -Dgroups=api}.
  */
+@Tag("api")
 public abstract class BaseApiTest {
 
   /** Shared request specification; apply it with {@code given().spec(SPEC)}. */
