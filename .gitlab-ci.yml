@@ -37,10 +37,10 @@ compile:
   script:
     - mvn $MAVEN_CLI_OPTS test-compile
 
-# one pipeline per merge request and per default-branch commit; a plain feature-branch push without an MR runs nothing
+# pipelines start by hand ("Run new pipeline") and after every commit on the default branch;
+# pushes to feature branches and merge requests do not start anything
 workflow:
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
