@@ -2,10 +2,15 @@
 spec:
   inputs:
     scope:
-      description: Which tests to run
+      description: Which kinds of tests to run
+      type: string
+      default: api + ui
+      options: [api + ui, api, ui]
+    suite:
+      description: Which suite to run (all = every test of the chosen scope)
       type: string
       default: all
-      options: [all, api, ui]
+      options: [all, smoke, regression]
 ---
 stages:
   - build
@@ -112,9 +117,22 @@ workflow:
         sleep 5
       done
 
+# hidden job used only for !reference: selects tests by the JUnit tags `$TEST_TYPE` (api or ui) and,
+# unless the suite is `all`, the chosen suite tag (smoke or regression), e.g. -Dgroups='api & smoke'
+.run-tests:
+  script:
+    - |
+      groups="$TEST_TYPE"
+      if [ "$[[ inputs.suite ]]" != "all" ]; then
+        groups="$TEST_TYPE & $[[ inputs.suite ]]"
+      fi
+      mvn $MAVEN_CLI_OPTS test -Dgroups="$groups"
+
 # API tests only (JUnit tag `api` on BaseApiTest): no browser needed
 test-api:
   extends: .toolshop-test
+  variables:
+    TEST_TYPE: api
   rules:
     - if: '"$[[ inputs.scope ]]" == "ui"'
       when: never
@@ -122,11 +140,13 @@ test-api:
   script:
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
-    - mvn $MAVEN_CLI_OPTS test -Dgroups=api
+    - !reference [.run-tests, script]
 
 # UI tests only (JUnit tag `ui` on BaseUITest): needs Chrome
 test-ui:
   extends: .toolshop-test
+  variables:
+    TEST_TYPE: ui
   rules:
     - if: '"$[[ inputs.scope ]]" == "api"'
       when: never
@@ -139,7 +159,7 @@ test-ui:
   script:
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
-    - mvn $MAVEN_CLI_OPTS test -Dgroups=ui
+    - !reference [.run-tests, script]
 
 allure-report:
   stage: report

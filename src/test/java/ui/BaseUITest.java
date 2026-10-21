@@ -4,6 +4,7 @@ import config.DriverFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
+import tags.Regression;
 
 /**
  * Base class for UI tests: starts a browser before each test and closes it afterwards.
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Tag;
  * {@code -Dgroups=ui}.
  */
 @Tag("ui")
+@Regression
 public abstract class BaseUITest {
 
   /** Starts a browser for the current thread before every test. */

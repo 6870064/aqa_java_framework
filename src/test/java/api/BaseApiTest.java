@@ -10,6 +10,7 @@ import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.Tag;
+import tags.Regression;
 
 /**
  * Base class for API tests: holds the request specification shared by all of them.
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Tag;
  * {@code -Dgroups=api}.
  */
 @Tag("api")
+@Regression
 public abstract class BaseApiTest {
 
   /** Shared request specification; apply it with {@code given().spec(SPEC)}. */

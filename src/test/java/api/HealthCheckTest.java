@@ -5,12 +5,14 @@ import io.qameta.allure.Description;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import tags.Smoke;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * API smoke test: the Toolshop backend is up and identifies itself.
  */
+@Smoke
 public class HealthCheckTest extends BaseApiTest {
 
   @Test
