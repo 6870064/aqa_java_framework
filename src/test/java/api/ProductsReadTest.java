@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tags.Smoke;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -43,6 +44,7 @@ public class ProductsReadTest extends BaseProductsTest {
    * The first catalogue page carries the paging metadata and full product items.
    */
   @Test
+  @Smoke
   @DisplayName("GET /products returns 200 and the first page with paging metadata")
   @Description("""
       1. Request the first page: GET /products?page=1.

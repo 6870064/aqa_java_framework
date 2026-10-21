@@ -8,6 +8,7 @@ import io.qameta.allure.Description;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import tags.Smoke;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -20,6 +21,7 @@ public class UserAuthApiTest extends BaseApiTest {
    * A registered customer logs in with valid credentials and receives a bearer access token.
    */
   @Test
+  @Smoke
   @DisplayName("POST /users/login returns 200 and a bearer access token")
   @Description("""
       1. Build a login request with the customer test account (credentials come from Config).

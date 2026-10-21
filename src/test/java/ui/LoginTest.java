@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import pages.AccountPage;
 import pages.LoginPage;
+import tags.Smoke;
 
 import java.util.stream.Stream;
 
@@ -42,6 +43,7 @@ class LoginTest extends BaseUITest {
    * A customer with valid credentials logs in and lands on the "My account" page.
    */
   @Test
+  @Smoke
   @DisplayName("[UI]. Toolshop. Session lifecycle: Login -> Logout")
   @Description("""
       1. Open the Login page.
