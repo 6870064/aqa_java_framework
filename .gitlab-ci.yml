@@ -1,3 +1,12 @@
+# inputs are shown as a drop-down in "Run new pipeline"; MR and default-branch pipelines use the default
+spec:
+  inputs:
+    scope:
+      description: Which tests to run
+      type: string
+      default: all
+      options: [all, api, ui]
+---
 stages:
   - build
   - test
@@ -27,6 +36,7 @@ compile:
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # hidden template: every test job starts its own Toolshop stand (docker-in-docker), so the jobs
@@ -105,6 +115,10 @@ workflow:
 # API tests only (JUnit tag `api` on BaseApiTest): no browser needed
 test-api:
   extends: .toolshop-test
+  rules:
+    - if: '"$[[ inputs.scope ]]" == "ui"'
+      when: never
+    - when: on_success
   script:
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
@@ -113,6 +127,10 @@ test-api:
 # UI tests only (JUnit tag `ui` on BaseUITest): needs Chrome
 test-ui:
   extends: .toolshop-test
+  rules:
+    - if: '"$[[ inputs.scope ]]" == "api"'
+      when: never
+    - when: on_success
   before_script:
     - !reference [.toolshop-test, before_script]
     - apt-get install -y -qq wget > /dev/null
@@ -129,11 +147,14 @@ allure-report:
   # run even when tests failed: a failing run is exactly when the report is needed
   when: always
   # both test jobs write into target/allure-results (UUID-named files), so the results merge into one report
+  # optional: with scope=api or scope=ui one of the jobs does not exist
   needs:
     - job: test-api
       artifacts: true
+      optional: true
     - job: test-ui
       artifacts: true
+      optional: true
   variables:
     ALLURE_VERSION: "2.35.1"
   # the report job does not use Maven, so the global .m2 cache is replaced by the trend history cache
