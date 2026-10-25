@@ -1,6 +1,7 @@
 package helpers;
 
 import api.model.requests.BrandRequest;
+import io.qameta.allure.Step;
 
 import java.util.UUID;
 
@@ -27,6 +28,7 @@ public final class BrandRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid brand request")
   public static BrandRequest valid() {
     String word = uniqueWord();
     return new BrandRequest(word + " Tools", word);
@@ -39,6 +41,7 @@ public final class BrandRequestFactory {
    *
    * @return a new unique word, for example {@code aqa3f9c1d2e7b4a}
    */
+  @Step("Generate a unique word")
   public static String uniqueWord() {
     return "aqa" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
   }
@@ -49,6 +52,7 @@ public final class BrandRequestFactory {
    * @param length number of characters, at least the length of {@link #uniqueWord()}
    * @return a new unique slug
    */
+  @Step("Build a slug of {length} characters")
   public static String slugOfLength(int length) {
     String word = uniqueWord();
     return word + "a".repeat(length - word.length());
@@ -58,6 +62,7 @@ public final class BrandRequestFactory {
    * @param length number of characters
    * @return a string of {@code length} letters {@code a}
    */
+  @Step("Build a text of {length} characters")
   public static String ofLength(int length) {
     return "a".repeat(length);
   }

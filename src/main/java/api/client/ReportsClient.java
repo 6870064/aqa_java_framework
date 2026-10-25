@@ -1,5 +1,8 @@
 package api.client;
 
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -46,7 +49,8 @@ public class ReportsClient {
    * @return the raw response: 200 with a JSON array for an admin, 401 without a valid token, 403
    *         for a customer, 429 above the rate limit
    */
-  public Response get(String path, String token) {
+  @Step("Get the report '{path}'")
+  public Response get(String path, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get(path);
@@ -56,7 +60,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/total-sales-per-country}
    */
-  public Response totalSalesPerCountry(String token) {
+  @Step("Get the total sales per country report")
+  public Response totalSalesPerCountry(@Param(mode = Mode.MASKED) String token) {
     return get(TOTAL_SALES_PER_COUNTRY, token);
   }
 
@@ -64,7 +69,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/top10-purchased-products}
    */
-  public Response top10PurchasedProducts(String token) {
+  @Step("Get the top 10 purchased products report")
+  public Response top10PurchasedProducts(@Param(mode = Mode.MASKED) String token) {
     return get(TOP10_PURCHASED_PRODUCTS, token);
   }
 
@@ -72,7 +78,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/top10-best-selling-categories}
    */
-  public Response top10BestSellingCategories(String token) {
+  @Step("Get the top 10 best selling categories report")
+  public Response top10BestSellingCategories(@Param(mode = Mode.MASKED) String token) {
     return get(TOP10_BEST_SELLING_CATEGORIES, token);
   }
 
@@ -82,7 +89,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/total-sales-of-years}
    */
-  public Response totalSalesOfYears(String token) {
+  @Step("Get the total sales of years report")
+  public Response totalSalesOfYears(@Param(mode = Mode.MASKED) String token) {
     return get(TOTAL_SALES_OF_YEARS, token);
   }
 
@@ -94,7 +102,8 @@ public class ReportsClient {
    * @return the raw response of {@code GET /reports/total-sales-of-years?years=...}: one row per
    *         year, ascending, years without sales with total 0
    */
-  public Response totalSalesOfYears(Object years, String token) {
+  @Step("Get the total sales of years report for '{years}'")
+  public Response totalSalesOfYears(Object years, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParam("years", years)
         .when()
@@ -107,7 +116,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/average-sales-per-month}
    */
-  public Response averageSalesPerMonth(String token) {
+  @Step("Get the average sales per month report")
+  public Response averageSalesPerMonth(@Param(mode = Mode.MASKED) String token) {
     return get(AVERAGE_SALES_PER_MONTH, token);
   }
 
@@ -119,7 +129,8 @@ public class ReportsClient {
    * @return the raw response of {@code GET /reports/average-sales-per-month?year=...}: always 12
    *         rows
    */
-  public Response averageSalesPerMonth(Object year, String token) {
+  @Step("Get the average sales per month report for '{year}'")
+  public Response averageSalesPerMonth(Object year, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParam("year", year)
         .when()
@@ -132,7 +143,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/average-sales-per-week}
    */
-  public Response averageSalesPerWeek(String token) {
+  @Step("Get the average sales per week report")
+  public Response averageSalesPerWeek(@Param(mode = Mode.MASKED) String token) {
     return get(AVERAGE_SALES_PER_WEEK, token);
   }
 
@@ -144,7 +156,8 @@ public class ReportsClient {
    * @return the raw response of {@code GET /reports/average-sales-per-week?year=...}: always 52
    *         rows
    */
-  public Response averageSalesPerWeek(Object year, String token) {
+  @Step("Get the average sales per week report for '{year}'")
+  public Response averageSalesPerWeek(Object year, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParam("year", year)
         .when()
@@ -155,7 +168,8 @@ public class ReportsClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /reports/customers-by-country}
    */
-  public Response customersByCountry(String token) {
+  @Step("Get the customers by country report")
+  public Response customersByCountry(@Param(mode = Mode.MASKED) String token) {
     return get(CUSTOMERS_BY_COUNTRY, token);
   }
 

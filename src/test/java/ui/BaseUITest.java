@@ -18,13 +18,17 @@ import tags.Regression;
 @Regression
 public abstract class BaseUITest {
 
-  /** Starts a browser for the current thread before every test. */
+  /**
+   * Starts a browser for the current thread before every test.
+   */
   @BeforeEach
   void setUp() {
     DriverFactory.create();
   }
 
-  /** Closes the browser after every test, also when the test failed. */
+  /**
+   * Closes the browser after every test, also when the test failed.
+   */
   @AfterEach
   void tearDown() {
     DriverFactory.quit();

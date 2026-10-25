@@ -23,6 +23,10 @@ public class AccountPage extends BasePage {
    */
   private static final By SIGN_OUT = By.cssSelector("[data-test='nav-sign-out']");
 
+  private static final By HOME = By.cssSelector("[data-test='nav-home']");
+
+  private static final By FILTERS_TITLE = By.cssSelector("#filters h4.grid-title");
+
   /**
    * Returns the page heading text, waiting until the heading is visible.
    *
@@ -45,5 +49,12 @@ public class AccountPage extends BasePage {
     wait.until(ExpectedConditions.elementToBeClickable(SIGN_OUT)).click();
     wait.until(ExpectedConditions.urlContains("/auth/login"));
     return new LoginPage();
+  }
+
+  @Step("Go to the home page")
+  public HomePage goToHomePage() {
+    wait.until(ExpectedConditions.elementToBeClickable(HOME)).click();
+    wait.until(ExpectedConditions.visibilityOfElementLocated(FILTERS_TITLE));
+    return new HomePage();
   }
 }

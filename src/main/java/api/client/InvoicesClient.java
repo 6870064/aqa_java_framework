@@ -3,6 +3,9 @@ package api.client;
 import api.model.requests.InvoicePatchRequest;
 import api.model.requests.InvoiceRequest;
 import api.model.requests.InvoiceStatusRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -40,7 +43,9 @@ public class InvoicesClient {
    * @return the raw response of {@code POST /invoices}: 201 with the invoice, 422 for invalid data,
    *         or 401
    */
-  public Response create(InvoiceRequest invoice, String token) {
+  @Step("Create an invoice")
+  public Response create(
+      @Param(mode = Mode.HIDDEN) InvoiceRequest invoice, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(invoice)
         .when()
@@ -53,7 +58,8 @@ public class InvoicesClient {
    * @param invoice invoice data with the guest fields, serialized to the JSON body
    * @return the raw response of {@code POST /invoices/guest}: 201 with the invoice, or 422
    */
-  public Response createGuest(InvoiceRequest invoice) {
+  @Step("Create a guest invoice")
+  public Response createGuest(@Param(mode = Mode.HIDDEN) InvoiceRequest invoice) {
     return given()
         .spec(spec)
         .body(invoice)
@@ -68,7 +74,8 @@ public class InvoicesClient {
    * @param token  access token, or {@code null} to send no token
    * @return the raw response of {@code GET /invoices}: 200 with a page, or 401
    */
-  public Response getInvoices(Map<String, ?> params, String token) {
+  @Step("Get the invoices")
+  public Response getInvoices(Map<String, ?> params, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParams(params)
         .when()
@@ -83,7 +90,8 @@ public class InvoicesClient {
    * @return the raw response of {@code GET /invoices/{id}}: 200 for the buyer and an admin, 404 for
    *         anybody else or an unknown id, or 401
    */
-  public Response getInvoice(String id, String token) {
+  @Step("Get the invoice '{id}'")
+  public Response getInvoice(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/invoices/{id}", id);
@@ -98,7 +106,10 @@ public class InvoicesClient {
    * @return the raw response of {@code PUT /invoices/{id}}: 200 {@code {"success":true}}, 422, 404
    *         for anybody but the buyer, or 401
    */
-  public Response update(String id, InvoiceRequest invoice, String token) {
+  @Step("Replace the invoice '{id}'")
+  public Response update(
+      String id, @Param(mode = Mode.HIDDEN) InvoiceRequest invoice,
+      @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(invoice)
         .when()
@@ -114,7 +125,10 @@ public class InvoicesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code PUT /invoices/{id}}
    */
-  public Response update(String id, Map<String, ?> body, String token) {
+  @Step("Replace the invoice '{id}' with a raw body")
+  public Response update(
+      String id, @Param(mode = Mode.HIDDEN) Map<String, ?> body,
+      @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(body)
         .when()
@@ -130,7 +144,9 @@ public class InvoicesClient {
    * @return the raw response of {@code PATCH /invoices/{id}}: 200 {@code {"success":true}}, 422,
    *         404 for anybody but the buyer, or 401
    */
-  public Response patch(String id, InvoicePatchRequest changes, String token) {
+  @Step("Patch the invoice '{id}'")
+  public Response patch(
+      String id, InvoicePatchRequest changes, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(changes)
         .when()
@@ -146,7 +162,9 @@ public class InvoicesClient {
    * @return the raw response of {@code PUT /invoices/{id}/status}: 200 {@code {"success":true}},
    *         422 for an invalid status or note, 404 for an unknown id, or 401
    */
-  public Response updateStatus(String id, InvoiceStatusRequest status, String token) {
+  @Step("Set the status of the invoice '{id}'")
+  public Response updateStatus(
+      String id, InvoiceStatusRequest status, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(status)
         .when()
@@ -160,7 +178,8 @@ public class InvoicesClient {
    * @param token  access token, or {@code null} to send no token
    * @return the raw response of {@code GET /invoices/search}: 200 with a page, or 401
    */
-  public Response search(Map<String, ?> params, String token) {
+  @Step("Search invoices")
+  public Response search(Map<String, ?> params, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParams(params)
         .when()
@@ -175,7 +194,9 @@ public class InvoicesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code QUERY /invoices/search}: 200 with a page, or 401
    */
-  public Response querySearch(Map<String, ?> body, String token) {
+  @Step("QUERY-search invoices")
+  public Response querySearch(
+      @Param(mode = Mode.HIDDEN) Map<String, ?> body, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(body)
         .when()
@@ -191,7 +212,9 @@ public class InvoicesClient {
    * @param token       access token, or {@code null} to send no token
    * @return the raw response of {@code QUERY /invoices/search}: 415 unless the type is JSON
    */
-  public Response querySearch(String rawBody, String contentType, String token) {
+  @Step("QUERY-search invoices with the content type '{contentType}'")
+  public Response querySearch(
+      String rawBody, String contentType, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .contentType(contentType)
         .body(rawBody)
@@ -207,7 +230,8 @@ public class InvoicesClient {
    * @return the raw response of {@code GET /invoices/{number}/download-pdf}: 200 with
    *         {@code application/pdf}, 404 while there is no PDF, or 401
    */
-  public Response downloadPdf(String invoiceNumber, String token) {
+  @Step("Download the PDF of the invoice '{invoiceNumber}'")
+  public Response downloadPdf(String invoiceNumber, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/invoices/{number}/download-pdf", invoiceNumber);
@@ -221,7 +245,8 @@ public class InvoicesClient {
    * @return the raw response of {@code GET /invoices/{number}/download-pdf-status}: 200 with the
    *         status, 400 {@code NOT_INITIATED} while no PDF is planned, or 401
    */
-  public Response pdfStatus(String invoiceNumber, String token) {
+  @Step("Get the PDF status of the invoice '{invoiceNumber}'")
+  public Response pdfStatus(String invoiceNumber, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/invoices/{number}/download-pdf-status", invoiceNumber);

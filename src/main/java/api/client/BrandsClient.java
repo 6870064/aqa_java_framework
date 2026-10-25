@@ -2,6 +2,9 @@ package api.client;
 
 import api.model.requests.BrandPatchRequest;
 import api.model.requests.BrandRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -35,6 +38,7 @@ public class BrandsClient {
    *
    * @return the raw response of {@code GET /brands}: 200 with a plain JSON array
    */
+  @Step("Get all brands")
   public Response getBrands() {
     return given()
         .spec(spec)
@@ -48,6 +52,7 @@ public class BrandsClient {
    * @param id brand id
    * @return the raw response of {@code GET /brands/{id}}: 200, or 404 for an unknown id
    */
+  @Step("Get the brand '{id}'")
   public Response getBrand(String id) {
     return given()
         .spec(spec)
@@ -61,6 +66,7 @@ public class BrandsClient {
    * @param params query parameters: {@code q} (search text)
    * @return the raw response of {@code GET /brands/search}: 200 with a plain JSON array
    */
+  @Step("Search brands")
   public Response search(Map<String, ?> params) {
     return given()
         .spec(spec)
@@ -76,6 +82,7 @@ public class BrandsClient {
    * @param body query document, serialized to the JSON body
    * @return the raw response of {@code QUERY /brands/search}: 200 with a plain JSON array
    */
+  @Step("QUERY-search brands")
   public Response querySearch(Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -92,6 +99,7 @@ public class BrandsClient {
    * @param contentType content type of the body
    * @return the raw response of {@code QUERY /brands/search}: 415 unless the type is JSON
    */
+  @Step("QUERY-search brands with the content type '{contentType}'")
   public Response querySearch(String rawBody, String contentType) {
     return given()
         .spec(spec)
@@ -109,7 +117,8 @@ public class BrandsClient {
    * @return the raw response of {@code POST /brands}: 201 with the brand, 422 for invalid
    *         fields, or 409 for a slug that is taken
    */
-  public Response create(BrandRequest brand, String token) {
+  @Step("Create a brand")
+  public Response create(BrandRequest brand, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(brand)
         .when()
@@ -125,7 +134,8 @@ public class BrandsClient {
    * @return the raw response of {@code PUT /brands/{id}}: 200 with {@code {"success":true}},
    *         422 for invalid fields, 409 for a slug that is taken, or 404 for an unknown id
    */
-  public Response update(String id, BrandRequest brand, String token) {
+  @Step("Replace the brand '{id}'")
+  public Response update(String id, BrandRequest brand, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(brand)
         .when()
@@ -141,7 +151,9 @@ public class BrandsClient {
    * @return the raw response of {@code PATCH /brands/{id}}: 200 with {@code {"success":true}},
    *         422 for invalid values, 409 for a slug that is taken, or 404 for an unknown id
    */
-  public Response patch(String id, BrandPatchRequest changes, String token) {
+  @Step("Patch the brand '{id}'")
+  public Response patch(
+      String id, BrandPatchRequest changes, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(changes)
         .when()
@@ -156,7 +168,8 @@ public class BrandsClient {
    * @return the raw response of {@code DELETE /brands/{id}}: 204 on success, 401 without a valid
    *         token, 403 for a non-admin, 404 for an unknown id, 409 if a product uses the brand
    */
-  public Response delete(String id, String token) {
+  @Step("Delete the brand '{id}'")
+  public Response delete(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .delete("/brands/{id}", id);

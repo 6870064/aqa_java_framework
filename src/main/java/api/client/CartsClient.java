@@ -2,6 +2,7 @@ package api.client;
 
 import api.model.requests.CartCreateRequest;
 import api.model.requests.CartItemRequest;
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -33,6 +34,7 @@ public class CartsClient {
    *
    * @return the raw response of {@code POST /carts}: 201 with {@code {"id": ...}}
    */
+  @Step("Create a cart")
   public Response create() {
     return given()
         .spec(spec)
@@ -46,6 +48,7 @@ public class CartsClient {
    * @param request coordinates, serialized to the JSON body
    * @return the raw response of {@code POST /carts}: 201 with {@code {"id": ...}}
    */
+  @Step("Create a cart with coordinates")
   public Response create(CartCreateRequest request) {
     return given()
         .spec(spec)
@@ -60,6 +63,7 @@ public class CartsClient {
    * @param body body serialized to JSON
    * @return the raw response of {@code POST /carts}
    */
+  @Step("Create a cart with a raw body")
   public Response create(Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -74,6 +78,7 @@ public class CartsClient {
    * @param cartId cart id
    * @return the raw response of {@code GET /carts/{cartId}}: 200, or 404 for an unknown id
    */
+  @Step("Get the cart '{cartId}'")
   public Response getCart(String cartId) {
     return given()
         .spec(spec)
@@ -89,6 +94,7 @@ public class CartsClient {
    * @return the raw response of {@code POST /carts/{cartId}}: 200, 422 for invalid fields, 400
    *         for a broken business rule, or 404 for an unknown cart
    */
+  @Step("Add an item to the cart '{cartId}'")
   public Response addItem(String cartId, CartItemRequest item) {
     return given()
         .spec(spec)
@@ -105,6 +111,7 @@ public class CartsClient {
    * @param body   body serialized to JSON
    * @return the raw response of {@code POST /carts/{cartId}}
    */
+  @Step("Add an item to the cart '{cartId}' with a raw body")
   public Response addItem(String cartId, Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -121,6 +128,7 @@ public class CartsClient {
    * @return the raw response of {@code PUT /carts/{cartId}/product/quantity}: 200, 422 for invalid
    *         fields, 400 for a broken business rule, or 404 for an unknown cart
    */
+  @Step("Set the item quantity in the cart '{cartId}'")
   public Response updateQuantity(String cartId, CartItemRequest item) {
     return given()
         .spec(spec)
@@ -136,6 +144,7 @@ public class CartsClient {
    * @param body   body serialized to JSON
    * @return the raw response of {@code PUT /carts/{cartId}/product/quantity}
    */
+  @Step("Set the item quantity in the cart '{cartId}' with a raw body")
   public Response updateQuantity(String cartId, Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -152,6 +161,7 @@ public class CartsClient {
    * @return the raw response of {@code DELETE /carts/{cartId}/product/{productId}}: 204 (also when
    *         the product is not in the cart), or 404 for an unknown cart
    */
+  @Step("Remove the product '{productId}' from the cart '{cartId}'")
   public Response removeProduct(String cartId, String productId) {
     return given()
         .spec(spec)
@@ -165,6 +175,7 @@ public class CartsClient {
    * @param cartId cart id
    * @return the raw response of {@code DELETE /carts/{cartId}}: 204, or 404 for an unknown id
    */
+  @Step("Delete the cart '{cartId}'")
   public Response delete(String cartId) {
     return given()
         .spec(spec)

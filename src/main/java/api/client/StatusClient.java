@@ -1,5 +1,6 @@
 package api.client;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -26,6 +27,7 @@ public class StatusClient {
    * @return the raw response of {@code GET /status}: 200 with {@code version},
    *         {@code environment} and {@code app_name} in the JSON body
    */
+  @Step("Get the API status")
   public Response getStatus() {
     return given()
         .spec(spec)

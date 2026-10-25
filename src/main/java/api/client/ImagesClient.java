@@ -1,5 +1,6 @@
 package api.client;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -25,6 +26,7 @@ public class ImagesClient {
    *
    * @return the raw response of {@code GET /images}: 200 with a plain JSON array
    */
+  @Step("Get all images")
   public Response getImages() {
     return given()
         .spec(spec)

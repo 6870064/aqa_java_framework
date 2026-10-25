@@ -2,6 +2,7 @@ package helpers;
 
 import api.model.requests.InvoiceRequest;
 import api.model.responses.PostcodeLookupResponse;
+import io.qameta.allure.Step;
 
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +38,7 @@ public final class InvoiceRequestFactory {
    * @param address address of a lookup of the country and postal code to bill
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid invoice request for the cart '{cartId}'")
   public static InvoiceRequest valid(String cartId, PostcodeLookupResponse address) {
     return new InvoiceRequest(
         "cash-on-delivery",
@@ -59,6 +61,7 @@ public final class InvoiceRequestFactory {
    * @param address address of a lookup of the country and postal code to bill
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid guest invoice request for the cart '{cartId}'")
   public static InvoiceRequest validGuest(String cartId, PostcodeLookupResponse address) {
     return valid(cartId, address)
         .withGuestEmail("aqa-guest-" + UUID.randomUUID() + "@example.com")
@@ -71,6 +74,7 @@ public final class InvoiceRequestFactory {
    *
    * @return a new unique word, for example {@code aqa3f9c1d2e7b4a}
    */
+  @Step("Generate a unique word")
   public static String uniqueWord() {
     return "aqa" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
   }
@@ -79,6 +83,7 @@ public final class InvoiceRequestFactory {
    * @param length number of characters
    * @return a string of {@code length} letters {@code a}
    */
+  @Step("Build a text of {length} characters")
   public static String ofLength(int length) {
     return "a".repeat(length);
   }

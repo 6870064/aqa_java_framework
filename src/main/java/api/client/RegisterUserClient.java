@@ -2,6 +2,9 @@ package api.client;
 
 import api.model.requests.LoginRequest;
 import api.model.requests.UserRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -15,7 +18,8 @@ public class RegisterUserClient {
     this.spec = spec;
   }
 
-  public Response register(UserRequest userRequest) {
+  @Step("Register a user")
+  public Response register(@Param(mode = Mode.HIDDEN) UserRequest userRequest) {
     return given()
         .spec(spec)
         .body(userRequest)

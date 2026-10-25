@@ -2,7 +2,10 @@ package pages;
 
 import config.DriverFactory;
 import io.qameta.allure.Step;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -39,5 +42,13 @@ public class BasePage {
   @Step("Read current URL")
   public String getCurrentUrl() {
     return driver.getCurrentUrl();
+  }
+
+  @Step("Fill in the field with '{text}'")
+  protected void fill(By locator, String text) {
+    WebElement field =
+        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+    field.clear();
+    field.sendKeys(text);
   }
 }

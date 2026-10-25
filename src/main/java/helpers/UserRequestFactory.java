@@ -2,6 +2,7 @@ package helpers;
 
 import api.model.requests.Address;
 import api.model.requests.UserRequest;
+import io.qameta.allure.Step;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,10 +37,24 @@ public final class UserRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid user request")
   public static UserRequest valid() {
     return new UserRequest(
         randomFirstName(),
         randomLastName(),
+        new Address("Main street", "12", "Vienna", "Vienna", "AT", "1010"),
+        "0987654321",
+        randomDob(),
+        randomPassword(),
+        randomEmail());
+  }
+
+
+  @Step("Build an invalid user request")
+  public static UserRequest invalid() {
+    return new UserRequest(
+        randomFirstName(),
+        "",
         new Address("Main street", "12", "Vienna", "Vienna", "AT", "1010"),
         "0987654321",
         randomDob(),
@@ -53,6 +68,7 @@ public final class UserRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid user request without optional fields")
   public static UserRequest validWithoutOptionalFields() {
     return new UserRequest(
         randomFirstName(),
@@ -67,6 +83,7 @@ public final class UserRequestFactory {
   /**
    * @return a random first name
    */
+  @Step("Generate a random first name")
   public static String randomFirstName() {
     return pick(FIRST_NAMES);
   }
@@ -74,6 +91,7 @@ public final class UserRequestFactory {
   /**
    * @return a random last name
    */
+  @Step("Generate a random last name")
   public static String randomLastName() {
     return pick(LAST_NAMES);
   }
@@ -81,6 +99,7 @@ public final class UserRequestFactory {
   /**
    * @return a random date of birth as {@code yyyy-MM-dd}, making the customer 20 to 70 years old
    */
+  @Step("Generate a random date of birth")
   public static String randomDob() {
     ThreadLocalRandom random = ThreadLocalRandom.current();
     LocalDate dob = LocalDate.now()
@@ -92,6 +111,7 @@ public final class UserRequestFactory {
   /**
    * @return an email that no other call returns
    */
+  @Step("Generate a random email")
   public static String randomEmail() {
     return "user-" + UUID.randomUUID() + EMAIL_DOMAIN;
   }
@@ -102,6 +122,7 @@ public final class UserRequestFactory {
    *
    * @return a new valid password
    */
+  @Step("Generate a random password")
   public static String randomPassword() {
     return "Aa1!" + UUID.randomUUID();
   }
