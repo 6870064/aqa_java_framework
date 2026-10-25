@@ -1,5 +1,6 @@
 package api.client;
 
+import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -29,6 +30,7 @@ public class PostcodeClient {
    *               {@code house_number}
    * @return the raw response of {@code GET /postcode-lookup}: 200 with the address, or 422
    */
+  @Step("Look up a postal code")
   public Response lookup(Map<String, ?> params) {
     return given()
         .spec(spec)

@@ -77,8 +77,8 @@ public class LoginPage extends BasePage {
   /**
    * Fills in the credentials and submits the form, expecting a successful login.
    *
-   * <p>Does not wait for the redirect itself; the returned {@link AccountPage} waits for its own
-   * elements when they are read.
+   * <p>Waits for the redirect to {@code /account}, so the session is established by the time the
+   * returned {@link AccountPage} is used.
    *
    * @param email    account email
    * @param password account password
@@ -87,6 +87,7 @@ public class LoginPage extends BasePage {
   @Step("Log in as '{email}'")
   public AccountPage loginAs(String email, @Param(mode = Mode.MASKED) String password) {
     submitCredentials(email, password);
+    wait.until(ExpectedConditions.urlContains("/account"));
     return new AccountPage();
   }
 

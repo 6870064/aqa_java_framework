@@ -1,6 +1,9 @@
 package api.client;
 
 import api.model.requests.PaymentRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -28,7 +31,8 @@ public class PaymentClient {
    * @return the raw response of {@code POST /payment/check}: 200 "Payment was successful", or 422
    *         with the invalid details
    */
-  public Response check(PaymentRequest payment) {
+  @Step("Check the payment")
+  public Response check(@Param(mode = Mode.HIDDEN) PaymentRequest payment) {
     return given()
         .spec(spec)
         .body(payment)

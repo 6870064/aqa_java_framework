@@ -1,6 +1,9 @@
 package api.client;
 
 import api.model.requests.FavoriteRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -30,7 +33,8 @@ public class FavoritesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /favorites}: 200 with a plain JSON array, or 401
    */
-  public Response getFavorites(String token) {
+  @Step("Get the favorites")
+  public Response getFavorites(@Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/favorites");
@@ -44,7 +48,8 @@ public class FavoritesClient {
    * @return the raw response of {@code POST /favorites}: 201 with the favorite, 422 for an
    *         invalid product, 409 if it is already a favorite, or 401
    */
-  public Response create(FavoriteRequest favorite, String token) {
+  @Step("Add a favorite")
+  public Response create(FavoriteRequest favorite, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(favorite)
         .when()
@@ -58,7 +63,8 @@ public class FavoritesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /favorites/{id}}: 200, 404 for an unknown id, or 401
    */
-  public Response getFavorite(String id, String token) {
+  @Step("Get the favorite '{id}'")
+  public Response getFavorite(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/favorites/{id}", id);
@@ -71,7 +77,8 @@ public class FavoritesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code DELETE /favorites/{id}}: 204 on success, or 401
    */
-  public Response delete(String id, String token) {
+  @Step("Delete the favorite '{id}'")
+  public Response delete(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .delete("/favorites/{id}", id);

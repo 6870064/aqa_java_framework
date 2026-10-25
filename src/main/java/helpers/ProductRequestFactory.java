@@ -2,6 +2,9 @@ package helpers;
 
 import api.model.requests.ProductRequest;
 import api.model.responses.ProductResponse;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,7 +35,8 @@ public final class ProductRequestFactory {
    *                         refers to
    * @return a new request, never {@code null}
    */
-  public static ProductRequest valid(ProductResponse catalogueProduct) {
+  @Step("Build a valid product request")
+  public static ProductRequest valid(@Param(mode = Mode.HIDDEN) ProductResponse catalogueProduct) {
     return new ProductRequest(
         uniqueName() + " Hammer",
         "Product created by an API test",
@@ -51,7 +55,9 @@ public final class ProductRequestFactory {
    *                         refers to
    * @return a new request, never {@code null}
    */
-  public static ProductRequest validWithoutDescription(ProductResponse catalogueProduct) {
+  @Step("Build a valid product request without a description")
+  public static ProductRequest validWithoutDescription(
+      @Param(mode = Mode.HIDDEN) ProductResponse catalogueProduct) {
     return valid(catalogueProduct).withDescription(null);
   }
 
@@ -61,6 +67,7 @@ public final class ProductRequestFactory {
    *
    * @return a new unique word, for example {@code aqa3f9c1d2e7b4a}
    */
+  @Step("Generate a unique product name")
   public static String uniqueName() {
     return "aqa" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
   }
@@ -68,6 +75,7 @@ public final class ProductRequestFactory {
   /**
    * @return a random price between 1.00 and 100.00 with two decimals
    */
+  @Step("Generate a random price")
   public static double randomPrice() {
     return ThreadLocalRandom.current().nextInt(100, 10_001) / 100.0;
   }
@@ -76,6 +84,7 @@ public final class ProductRequestFactory {
    * @param length number of characters
    * @return a string of {@code length} letters {@code a}
    */
+  @Step("Build a text of {length} characters")
   public static String ofLength(int length) {
     return "a".repeat(length);
   }

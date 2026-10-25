@@ -3,6 +3,9 @@ package api.client;
 import api.model.requests.MessageReplyRequest;
 import api.model.requests.MessageRequest;
 import api.model.requests.MessageStatusRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
@@ -37,7 +40,8 @@ public class MessagesClient {
    * @return the raw response of {@code POST /messages}: 200 with the message, or 422 with the
    *         invalid fields
    */
-  public Response send(MessageRequest message, String token) {
+  @Step("Send a message")
+  public Response send(MessageRequest message, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(message)
         .when()
@@ -51,7 +55,8 @@ public class MessagesClient {
    * @param token  access token, or {@code null} to send no token
    * @return the raw response of {@code GET /messages}: 200 with a page, or 401
    */
-  public Response getMessages(Map<String, ?> params, String token) {
+  @Step("Get the messages")
+  public Response getMessages(Map<String, ?> params, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .queryParams(params)
         .when()
@@ -65,7 +70,8 @@ public class MessagesClient {
    * @param token access token, or {@code null} to send no token
    * @return the raw response of {@code GET /messages/{id}}: 200, or 401
    */
-  public Response getMessage(String id, String token) {
+  @Step("Get the message '{id}'")
+  public Response getMessage(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .get("/messages/{id}", id);
@@ -80,7 +86,9 @@ public class MessagesClient {
    * @return the raw response of {@code POST /messages/{id}/reply}: 201 with the reply, 422 for an
    *         invalid text, or 401
    */
-  public Response reply(String id, MessageReplyRequest reply, String token) {
+  @Step("Reply to the message '{id}'")
+  public Response reply(
+      String id, MessageReplyRequest reply, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(reply)
         .when()
@@ -96,7 +104,9 @@ public class MessagesClient {
    * @return the raw response of {@code PUT /messages/{id}/status}: 200 with
    *         {@code {"success":true}}, 422 for an invalid status, 404 for an unknown id, or 401
    */
-  public Response updateStatus(String id, MessageStatusRequest status, String token) {
+  @Step("Set the status of the message '{id}'")
+  public Response updateStatus(
+      String id, MessageStatusRequest status, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(status)
         .when()
@@ -113,7 +123,9 @@ public class MessagesClient {
    * @return the raw response of {@code POST /messages/{id}/attach-file}: 200 with
    *         {@code {"success":true}}, or 400 with a list of {@code errors}
    */
-  public Response attachFile(String id, String partName, String fileName, byte[] content) {
+  @Step("Attach the file '{fileName}' to the message '{id}'")
+  public Response attachFile(
+      String id, String partName, String fileName, @Param(mode = Mode.HIDDEN) byte[] content) {
     return given()
         .spec(spec)
         .contentType(ContentType.MULTIPART)
@@ -128,6 +140,7 @@ public class MessagesClient {
    * @param id message id
    * @return the raw response of {@code POST /messages/{id}/attach-file}: 400 "No file attached."
    */
+  @Step("Send an attachment request without a file to the message '{id}'")
   public Response attachNoFile(String id) {
     return given()
         .spec(spec)

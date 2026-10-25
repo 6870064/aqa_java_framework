@@ -2,6 +2,9 @@ package api.client;
 
 import api.model.requests.CategoryPatchRequest;
 import api.model.requests.CategoryRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -35,6 +38,7 @@ public class CategoriesClient {
    *
    * @return the raw response of {@code GET /categories}: 200 with a plain JSON array
    */
+  @Step("Get all categories")
   public Response getCategories() {
     return given()
         .spec(spec)
@@ -48,6 +52,7 @@ public class CategoriesClient {
    * @param params query parameters: {@code by_category_slug} (keeps only that root)
    * @return the raw response of {@code GET /categories/tree}: 200 with a JSON array of roots
    */
+  @Step("Get the category tree")
   public Response getTree(Map<String, ?> params) {
     return given()
         .spec(spec)
@@ -63,6 +68,7 @@ public class CategoriesClient {
    * @param body query document, serialized to the JSON body
    * @return the raw response of {@code QUERY /categories/tree}: 200 with a JSON array of roots
    */
+  @Step("QUERY the category tree")
   public Response queryTree(Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -79,6 +85,7 @@ public class CategoriesClient {
    * @param contentType content type of the body
    * @return the raw response of {@code QUERY /categories/tree}: 415 unless the type is JSON
    */
+  @Step("QUERY the category tree with the content type '{contentType}'")
   public Response queryTree(String rawBody, String contentType) {
     return given()
         .spec(spec)
@@ -94,6 +101,7 @@ public class CategoriesClient {
    * @param id category id
    * @return the raw response of {@code GET /categories/tree/{id}}: 200, or 404 for an unknown id
    */
+  @Step("Get the category tree of '{id}'")
   public Response getCategoryTree(String id) {
     return given()
         .spec(spec)
@@ -107,6 +115,7 @@ public class CategoriesClient {
    * @param params query parameters: {@code q} (search text)
    * @return the raw response of {@code GET /categories/search}: 200 with a plain JSON array
    */
+  @Step("Search categories")
   public Response search(Map<String, ?> params) {
     return given()
         .spec(spec)
@@ -122,6 +131,7 @@ public class CategoriesClient {
    * @param body query document, serialized to the JSON body
    * @return the raw response of {@code QUERY /categories/search}: 200 with a plain JSON array
    */
+  @Step("QUERY-search categories")
   public Response querySearch(Map<String, ?> body) {
     return given()
         .spec(spec)
@@ -138,6 +148,7 @@ public class CategoriesClient {
    * @param contentType content type of the body
    * @return the raw response of {@code QUERY /categories/search}: 415 unless the type is JSON
    */
+  @Step("QUERY-search categories with the content type '{contentType}'")
   public Response querySearch(String rawBody, String contentType) {
     return given()
         .spec(spec)
@@ -155,7 +166,8 @@ public class CategoriesClient {
    * @return the raw response of {@code POST /categories}: 201 with the category, 422 for invalid
    *         fields, or 409 for a slug that is taken
    */
-  public Response create(CategoryRequest category, String token) {
+  @Step("Create a category")
+  public Response create(CategoryRequest category, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(category)
         .when()
@@ -171,7 +183,9 @@ public class CategoriesClient {
    * @return the raw response of {@code PUT /categories/{id}}: 200 with {@code {"success":true}},
    *         422 for invalid fields, 409 for a slug that is taken, or 404 for an unknown id
    */
-  public Response update(String id, CategoryRequest category, String token) {
+  @Step("Replace the category '{id}'")
+  public Response update(
+      String id, CategoryRequest category, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(category)
         .when()
@@ -187,7 +201,9 @@ public class CategoriesClient {
    * @return the raw response of {@code PATCH /categories/{id}}: 200 with {@code {"success":true}},
    *         422 for invalid values, 409 for a slug that is taken, or 404 for an unknown id
    */
-  public Response patch(String id, CategoryPatchRequest changes, String token) {
+  @Step("Patch the category '{id}'")
+  public Response patch(
+      String id, CategoryPatchRequest changes, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .body(changes)
         .when()
@@ -203,7 +219,8 @@ public class CategoriesClient {
    *         valid token, 403 for a non-admin, 404 for an unknown id, 409 if the category has
    *         subcategories or a product uses it
    */
-  public Response delete(String id, String token) {
+  @Step("Delete the category '{id}'")
+  public Response delete(String id, @Param(mode = Mode.MASKED) String token) {
     return authorized(token)
         .when()
         .delete("/categories/{id}", id);

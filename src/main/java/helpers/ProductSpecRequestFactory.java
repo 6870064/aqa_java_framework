@@ -1,6 +1,7 @@
 package helpers;
 
 import api.model.requests.ProductSpecRequest;
+import io.qameta.allure.Step;
 
 import java.util.UUID;
 
@@ -30,6 +31,7 @@ public final class ProductSpecRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid product spec request")
   public static ProductSpecRequest valid() {
     return new ProductSpecRequest(uniqueName(), "42", "mm");
   }
@@ -39,6 +41,7 @@ public final class ProductSpecRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid product spec request without a unit")
   public static ProductSpecRequest validWithoutUnit() {
     return valid().withSpecUnit(null);
   }
@@ -46,6 +49,7 @@ public final class ProductSpecRequestFactory {
   /**
    * @return a name that no other call returns, for example {@code aqa3f9c1d2e7b4a Length}
    */
+  @Step("Generate a unique spec name")
   public static String uniqueName() {
     return "aqa" + UUID.randomUUID().toString().replace("-", "").substring(0, 12) + " Length";
   }
@@ -56,6 +60,7 @@ public final class ProductSpecRequestFactory {
    * @param length number of characters, at least the length of {@link #uniqueName()}
    * @return a new unique name
    */
+  @Step("Build a spec name of {length} characters")
   public static String nameOfLength(int length) {
     String name = uniqueName();
     return name + "a".repeat(length - name.length());
@@ -65,6 +70,7 @@ public final class ProductSpecRequestFactory {
    * @param length number of characters
    * @return a string of {@code length} letters {@code a}
    */
+  @Step("Build a text of {length} characters")
   public static String ofLength(int length) {
     return "a".repeat(length);
   }

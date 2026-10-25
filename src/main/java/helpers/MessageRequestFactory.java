@@ -1,6 +1,7 @@
 package helpers;
 
 import api.model.requests.MessageRequest;
+import io.qameta.allure.Step;
 
 import java.util.UUID;
 
@@ -31,6 +32,7 @@ public final class MessageRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid message request")
   public static MessageRequest valid() {
     return new MessageRequest(
         "AQA Tester",
@@ -45,6 +47,7 @@ public final class MessageRequestFactory {
    *
    * @return a new request, never {@code null}
    */
+  @Step("Build a valid message request without contact data")
   public static MessageRequest validWithoutContactData() {
     return valid().withName(null).withEmail(null);
   }
@@ -54,6 +57,7 @@ public final class MessageRequestFactory {
    *
    * @return a new unique word, for example {@code aqa3f9c1d2e7b4a}
    */
+  @Step("Generate a unique word")
   public static String uniqueWord() {
     return "aqa" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
   }
@@ -62,6 +66,7 @@ public final class MessageRequestFactory {
    * @param length number of characters
    * @return a string of {@code length} letters {@code a}
    */
+  @Step("Build a text of {length} characters")
   public static String ofLength(int length) {
     return "a".repeat(length);
   }

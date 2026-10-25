@@ -1,6 +1,7 @@
 package helpers;
 
 import api.model.requests.PaymentRequest;
+import io.qameta.allure.Step;
 
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +23,7 @@ public final class PaymentFactory {
   /**
    * @return a credit card payment that expires in two years
    */
+  @Step("Build a credit card payment")
   public static PaymentRequest creditCard() {
     return new PaymentRequest("credit-card", Map.of(
         "credit_card_number", "1111-1111-1111-1111",
@@ -33,6 +35,7 @@ public final class PaymentFactory {
   /**
    * @return a bank transfer payment
    */
+  @Step("Build a bank transfer payment")
   public static PaymentRequest bankTransfer() {
     return new PaymentRequest("bank-transfer", Map.of(
         "bank_name", "Test Bank",
@@ -43,6 +46,7 @@ public final class PaymentFactory {
   /**
    * @return a cash on delivery payment; it has no details, an empty list is sent
    */
+  @Step("Build a cash-on-delivery payment")
   public static PaymentRequest cashOnDelivery() {
     return new PaymentRequest("cash-on-delivery", List.of());
   }
@@ -50,6 +54,7 @@ public final class PaymentFactory {
   /**
    * @return a buy-now-pay-later payment with 6 monthly installments
    */
+  @Step("Build a buy-now-pay-later payment")
   public static PaymentRequest buyNowPayLater() {
     return new PaymentRequest("buy-now-pay-later", Map.of("monthly_installments", 6));
   }
@@ -57,6 +62,7 @@ public final class PaymentFactory {
   /**
    * @return a gift card payment: 16 letters or digits and a code of 4
    */
+  @Step("Build a gift card payment")
   public static PaymentRequest giftCard() {
     return new PaymentRequest("gift-card", Map.of(
         "gift_card_number", "ABCD1234EFGH5678",

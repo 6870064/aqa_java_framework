@@ -1,6 +1,10 @@
 package api.client;
 
+import api.model.requests.ForgotPassword;
 import api.model.requests.LoginRequest;
+import io.qameta.allure.Param;
+import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter.Mode;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 
@@ -28,7 +32,8 @@ public class UsersClient {
    * @return the raw response of {@code POST /users/login}: 200 with the access token, or 401 for
    *         wrong credentials
    */
-  public Response login(LoginRequest loginRequest) {
+  @Step("Log in")
+  public Response login(@Param(mode = Mode.HIDDEN) LoginRequest loginRequest) {
     return given()
         .spec(spec)
         .body(loginRequest)
@@ -43,11 +48,39 @@ public class UsersClient {
    * @param adminToken access token of an admin account
    * @return the raw response of {@code DELETE /users/{id}}: 204 on success, 403 for a non-admin
    */
-  public Response delete(String id, String adminToken) {
+  @Step("Delete the user '{id}'")
+  public Response delete(String id, @Param(mode = Mode.MASKED) String adminToken) {
     return given()
         .spec(spec)
         .auth().oauth2(adminToken)
         .when()
         .delete("/users/{id}", id);
+  }
+
+  @Step("Get the user '{id}'")
+  public Response get(String id, @Param(mode = Mode.MASKED) String adminToken) {
+    return given()
+        .spec(spec)
+        .auth().oauth2(adminToken)
+        .with()
+        .get("/users/{id}", id);
+  }
+
+  @Step("Get the users of page {pageNumber}")
+  public Response getAllUsers(int pageNumber, @Param(mode = Mode.MASKED) String adminToken) {
+    return given()
+        .spec(spec)
+        .auth().oauth2(adminToken)
+        .when()
+        .get("/users?page={pageNUmber}", pageNumber);
+  }
+
+  @Step("Request a password reset")
+  public Response forgotPassword(ForgotPassword forgotPassword) {
+    return given()
+        .spec(spec)
+        .body(forgotPassword)
+        .when()
+        .post("users/forgot-password");
   }
 }

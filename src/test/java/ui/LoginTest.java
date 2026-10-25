@@ -52,7 +52,7 @@ class LoginTest extends BaseUITest {
       4. Open the user menu and sign out.
       5. Verify the user is redirected to the Login page and the header shows 'Sign in' again.
       """)
-  void customerCanLogin() {
+  void customerCanLoginAndLogoutTest() {
     String email = Config.customerEmail();
     String password = Config.customerPassword();
 
@@ -60,13 +60,15 @@ class LoginTest extends BaseUITest {
         .open()
         .loginAs(email, password);
 
-    assertThat(accountPage.getTitle()).isEqualTo("My account");
-    assertThat(accountPage.getCurrentUrl()).endsWith("/account");
+    assertThat(accountPage.getTitle()).as("account page heading after login")
+        .isEqualTo("My account");
+    assertThat(accountPage.getCurrentUrl()).as("URL after login").endsWith("/account");
 
     LoginPage loginPage = accountPage.logout();
 
-    assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
-    assertThat(loginPage.isSignInLinkDisplayed()).isTrue();
+    assertThat(loginPage.getCurrentUrl()).as("URL after logout").endsWith("/auth/login");
+    assertThat(loginPage.isSignInLinkDisplayed()).as("'Sign in' link in the header after logout")
+        .isTrue();
   }
 
   @ParameterizedTest(name = "{0}")
@@ -79,14 +81,18 @@ class LoginTest extends BaseUITest {
       4. Verify the user stays on the Login page ('/auth/login').
       5. Verify no session was created: the header still shows 'Sign in'.
       """)
-  void wrongCredentialsAreRejected(String caseName, String email, String password) {
+  void wrongCredentialsAreRejectedTest(String caseName, String email, String password) {
     LoginPage loginPage = new LoginPage()
         .open()
         .submitCredentials(email, password);
 
-    assertThat(loginPage.getLoginError()).isEqualTo("Invalid email or password");
-    assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
-    assertThat(loginPage.isSignInLinkDisplayed()).isTrue();
+    assertThat(loginPage.getLoginError()).as("login error message")
+        .isEqualTo("Invalid email or password");
+    assertThat(loginPage.getCurrentUrl()).as("URL after rejected login")
+        .endsWith("/auth/login");
+    assertThat(loginPage.isSignInLinkDisplayed())
+        .as("'Sign in' link in the header after rejected login (no session created)")
+        .isTrue();
   }
 
   @ParameterizedTest(name = "{0}")
@@ -106,17 +112,21 @@ class LoginTest extends BaseUITest {
     // Present messages first: their waiting guarantees the form has rendered before the
     // no-wait "message is absent" checks below.
     if (expectedEmailError != null) {
-      assertThat(loginPage.getEmailError()).isEqualTo(expectedEmailError);
+      assertThat(loginPage.getEmailError()).as("email validation message")
+          .isEqualTo(expectedEmailError);
     }
     if (expectedPasswordError != null) {
-      assertThat(loginPage.getPasswordError()).isEqualTo(expectedPasswordError);
+      assertThat(loginPage.getPasswordError()).as("password validation message")
+          .isEqualTo(expectedPasswordError);
     }
     if (expectedEmailError == null) {
-      assertThat(loginPage.hasEmailError()).isFalse();
+      assertThat(loginPage.hasEmailError()).as("email validation message is shown").isFalse();
     }
     if (expectedPasswordError == null) {
-      assertThat(loginPage.hasPasswordError()).isFalse();
+      assertThat(loginPage.hasPasswordError()).as("password validation message is shown")
+          .isFalse();
     }
-    assertThat(loginPage.getCurrentUrl()).endsWith("/auth/login");
+    assertThat(loginPage.getCurrentUrl()).as("URL after submitting invalid form")
+        .endsWith("/auth/login");
   }
 }
