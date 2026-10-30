@@ -41,7 +41,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       2. Request GET /messages with the user's token.
       3. Verify the response status is 200, 'data' is empty, total is 0 and from and to are null.
       """)
-  void getMessagesOfNewUserIsEmpty() {
+  void getMessagesOfNewUserIsEmptyTest() {
     String token = tokenOf(registerUser());
 
     Response response = messages.getMessages(Map.of(), token);
@@ -68,7 +68,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       5. Request GET /messages with the token of the second user and verify it holds only its own
          single message.
       """)
-  void getMessagesListsOnlyOwnMessages() {
+  void getMessagesListsOnlyOwnMessagesTest() {
     TestUser first = registerUser();
     TestUser second = registerUser();
     String firstToken = tokenOf(first);
@@ -105,7 +105,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       3. Verify the response status is 200 and current_page is 2.
       4. Verify 'data' is empty while total is still 1.
       """)
-  void getMessagesPageBeyondLastIsEmpty() {
+  void getMessagesPageBeyondLastIsEmptyTest() {
     String token = tokenOf(registerUser());
     sendMessage(MessageRequestFactory.validWithoutContactData(), token);
 
@@ -130,7 +130,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       4. Verify both new messages are on the first page (newest first), the user's one with the
          user as sender (user_id and email) and the anonymous one without a user.
       """)
-  void adminSeesMessagesOfAllSenders() {
+  void adminSeesMessagesOfAllSendersTest() {
     TestUser user = registerUser();
     MessageResponse ofUser = sendMessage(MessageRequestFactory.validWithoutContactData(), tokenOf(user));
     MessageResponse anonymous = sendMessage(MessageRequestFactory.valid(), null);
@@ -160,7 +160,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       1. Request GET /messages without a token.
       2. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void getMessagesWithoutTokenReturns401() {
+  void getMessagesWithoutTokenReturns401Test() {
     Response response = messages.getMessages(Map.of(), null);
 
     assertThat(response.statusCode()).isEqualTo(401);
@@ -182,7 +182,7 @@ public class MessagesReadTest extends BaseMessagesTest {
          is set.
       5. Verify the sender is the user (user_id and email) and 'replies' is empty.
       """)
-  void getMessageReturnsMessageToSender() {
+  void getMessageReturnsMessageToSenderTest() {
     TestUser user = registerUser();
     String token = tokenOf(user);
     MessageRequest request = MessageRequestFactory.validWithoutContactData();
@@ -215,7 +215,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       4. Verify the user's message has the user as sender.
       5. Verify the anonymous message has the sent name and email and no user.
       """)
-  void adminReadsMessageOfAnySender() {
+  void adminReadsMessageOfAnySenderTest() {
     TestUser user = registerUser();
     MessageResponse ofUser = sendMessage(MessageRequestFactory.validWithoutContactData(), tokenOf(user));
     MessageRequest anonymousRequest = MessageRequestFactory.valid();
@@ -244,7 +244,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       2. Request GET /messages/{id} without a token.
       3. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void getMessageWithoutTokenReturns401() {
+  void getMessageWithoutTokenReturns401Test() {
     MessageResponse sent = sendMessage(MessageRequestFactory.valid(), null);
 
     Response response = messages.getMessage(sent.id(), null);
@@ -265,7 +265,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       2. Request GET /messages/{id} of that message with the token of the second user.
       3. Verify the response status is a client error (4xx).
       """)
-  void getMessageOfAnotherUserIsRefused() {
+  void getMessageOfAnotherUserIsRefusedTest() {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
     String strangerToken = tokenOf(registerUser());
@@ -287,7 +287,7 @@ public class MessagesReadTest extends BaseMessagesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void getUnknownMessageReturns404() {
+  void getUnknownMessageReturns404Test() {
     Response response = messages.getMessage("no-such-message", adminToken());
 
     assertThat(response.statusCode()).isEqualTo(404);

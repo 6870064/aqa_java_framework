@@ -105,7 +105,7 @@ class LoginTest extends BaseUITest {
          under a valid one.
       4. Verify the user stays on the Login page ('/auth/login').
       """)
-  void invalidFormInputShowsValidationMessages(String caseName, String email, String password,
+  void invalidFormInputShowsValidationMessagesTest(String caseName, String email, String password,
                                                String expectedEmailError, String expectedPasswordError) {
     LoginPage loginPage = new LoginPage().open().submitCredentials(email, password);
 

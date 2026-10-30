@@ -29,7 +29,7 @@ public class CartsReadTest extends BaseCartsTest {
       3. Verify the response status is 200 and the id equals the created one.
       4. Verify 'cart_items' is empty, and the additional discount, lat and lng are null.
       """)
-  void getEmptyCart() {
+  void getEmptyCartTest() {
     String cartId = createCart();
 
     Response response = carts.getCart(cartId);
@@ -56,7 +56,7 @@ public class CartsReadTest extends BaseCartsTest {
       5. Verify the item belongs to the cart, has the product id and quantity 3, and no discount.
       6. Verify the nested product has the name and price of the created product.
       """)
-  void getCartWithItem() {
+  void getCartWithItemTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 3);
@@ -88,7 +88,7 @@ public class CartsReadTest extends BaseCartsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void getUnknownCartReturns404() {
+  void getUnknownCartReturns404Test() {
     Response response = carts.getCart("no-such-cart");
 
     assertThat(response.statusCode()).as("get an unknown cart").isEqualTo(404);

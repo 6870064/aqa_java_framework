@@ -51,7 +51,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Verify the seeded roots Hand Tools, Power Tools and Other are there with no parent.
       5. Verify the parent of every child is a category of the same list.
       """)
-  void getCategoriesReturnsFlatList() {
+  void getCategoriesReturnsFlatListTest() {
     Response response = categories.getCategories();
 
     assertThat(response.statusCode()).as("get all categories").isEqualTo(200);
@@ -86,7 +86,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Verify the root is in the list without a parent and the child is in the list with the
          root as its parent.
       """)
-  void getCategoriesListsCreatedCategories() {
+  void getCategoriesListsCreatedCategoriesTest() {
     Category root = createCategory(CategoryRequestFactory.valid());
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
 
@@ -121,7 +121,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       5. Verify Hand Tools holds the child Pliers, whose parent is Hand Tools and which has no
          children of its own.
       """)
-  void getTreeReturnsRootsWithChildren() {
+  void getTreeReturnsRootsWithChildrenTest() {
     Response response = categories.getTree(Map.of());
 
     assertThat(response.statusCode()).as("get the category tree").isEqualTo(200);
@@ -153,7 +153,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Verify the root is at the top level and the child is not.
       5. Verify the child is in the sub_categories of the root.
       """)
-  void getTreeNestsCreatedChild() {
+  void getTreeNestsCreatedChildTest() {
     Category root = createCategory(CategoryRequestFactory.valid());
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
 
@@ -180,7 +180,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200.
       3. Verify exactly one category is returned: Hand Tools, with its children.
       """)
-  void getTreeFilteredBySlug() {
+  void getTreeFilteredBySlugTest() {
     Response response = categories.getTree(Map.of("by_category_slug", SEEDED_ROOT_SLUG));
 
     assertThat(response.statusCode()).as("get the tree filtered by slug").isEqualTo(200);
@@ -205,7 +205,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200.
       3. Verify the array is empty.
       """)
-  void getTreeFilteredByUnknownRootIsEmpty(String caseName, String slug) {
+  void getTreeFilteredByUnknownRootIsEmptyTest(String caseName, String slug) {
     Response response = categories.getTree(Map.of("by_category_slug", slug));
 
     assertThat(response.statusCode()).as("get the tree filtered by a slug (%s)", caseName)
@@ -233,7 +233,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Verify it holds the same roots, in the same order, as the GET response.
       5. Verify the QUERY response header Accept-Query is application/json.
       """)
-  void queryTreeMatchesGet() {
+  void queryTreeMatchesGetTest() {
     List<Category> expected = List.of(categories.getTree(Map.of()).as(Category[].class));
 
     Response response = categories.queryTree(Map.of());
@@ -255,7 +255,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200.
       3. Verify exactly one category is returned: Hand Tools.
       """)
-  void queryTreeAppliesFilter() {
+  void queryTreeAppliesFilterTest() {
     Response response = categories.queryTree(Map.of("by_category_slug", SEEDED_ROOT_SLUG));
 
     assertThat(response.statusCode()).as("QUERY the tree with a slug filter").isEqualTo(200);
@@ -274,7 +274,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void queryTreeRejectsNonJsonBody() {
+  void queryTreeRejectsNonJsonBodyTest() {
     Response response = categories.queryTree("by_category_slug=hand-tools", "text/plain");
 
     assertThat(response.statusCode()).as("QUERY the tree with a non-JSON body").isEqualTo(415);
@@ -296,7 +296,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Request GET /categories/tree/{id} for the child.
       5. Verify its parent is the root and it has no sub categories.
       """)
-  void getCategoryTreeReturnsCategoryWithChildren() {
+  void getCategoryTreeReturnsCategoryWithChildrenTest() {
     CategoryRequest rootRequest = CategoryRequestFactory.valid();
     Category root = createCategory(rootRequest);
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
@@ -326,7 +326,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void getUnknownCategoryTreeReturns404() {
+  void getUnknownCategoryTreeReturns404Test() {
     Response response = categories.getCategoryTree("no-such-category");
 
     assertThat(response.statusCode()).as("get an unknown category tree").isEqualTo(404);
@@ -348,7 +348,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       4. Verify exactly one category is found and it is the created one, with the same name and
          slug.
       """)
-  void searchFindsCategoryByName() {
+  void searchFindsCategoryByNameTest() {
     Category created = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.search(Map.of("q", firstWord(created.name())));
@@ -373,7 +373,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       3. Verify the response status is 200.
       4. Verify the created category is found.
       """)
-  void searchIgnoresCase() {
+  void searchIgnoresCaseTest() {
     Category created = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.search(Map.of("q", firstWord(created.name()).toUpperCase()));
@@ -394,7 +394,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200 and the array is not empty.
       3. Verify every found name contains "ham", ignoring case.
       """)
-  void searchWithShortQueryMatchesSubstring() {
+  void searchWithShortQueryMatchesSubstringTest() {
     Response response = categories.search(Map.of("q", "ham"));
 
     assertThat(response.statusCode()).as("search with a short query").isEqualTo(200);
@@ -416,7 +416,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       3. Verify the response status is 200 and only the root is found.
       4. Verify the child is in the sub_categories of the found root.
       """)
-  void searchReturnsParentWithChildren() {
+  void searchReturnsParentWithChildrenTest() {
     Category root = createCategory(CategoryRequestFactory.valid());
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
 
@@ -441,7 +441,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200.
       3. Verify the array is empty.
       """)
-  void searchWithoutMatchReturnsEmptyArray() {
+  void searchWithoutMatchReturnsEmptyArrayTest() {
     Response response = categories.search(Map.of("q", "zzzzzzzz"));
 
     assertThat(response.statusCode()).as("search with no match").isEqualTo(200);
@@ -461,7 +461,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       1. Request GET /categories/search with a query that contains a special character.
       2. Verify the response status is 200 (an empty array is fine, an error is not).
       """)
-  void searchWithSpecialCharactersDoesNotFail(String query) {
+  void searchWithSpecialCharactersDoesNotFailTest(String query) {
     Response response = categories.search(Map.of("q", query));
 
     assertThat(response.statusCode()).as("search with the query '%s'", query).isEqualTo(200);
@@ -481,7 +481,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       3. Search for the same word again.
       4. Verify the response status is 200 and the array is empty.
       """)
-  void searchDoesNotReturnDeletedCategory() {
+  void searchDoesNotReturnDeletedCategoryTest() {
     Category created = createCategory(CategoryRequestFactory.valid());
     String word = firstWord(created.name());
     assertThat(List.of(categories.search(Map.of("q", word)).as(Category[].class)))
@@ -509,7 +509,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       3. Verify the response status is 200.
       4. Verify exactly the created category is found.
       """)
-  void querySearchMatchesGet() {
+  void querySearchMatchesGetTest() {
     Category created = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.querySearch(Map.of("q", firstWord(created.name())));
@@ -530,7 +530,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 200.
       3. Verify the seeded roots and the subcategory Pliers are in the result.
       """)
-  void querySearchWithEmptyBodyReturnsAllCategories() {
+  void querySearchWithEmptyBodyReturnsAllCategoriesTest() {
     Response response = categories.querySearch(Map.of());
 
     assertThat(response.statusCode()).as("QUERY search with an empty body").isEqualTo(200);
@@ -550,7 +550,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void querySearchRejectsNonJsonBody() {
+  void querySearchRejectsNonJsonBodyTest() {
     Response response = categories.querySearch("q=hammer", "text/plain");
 
     assertThat(response.statusCode()).as("QUERY search with a non-JSON body").isEqualTo(415);

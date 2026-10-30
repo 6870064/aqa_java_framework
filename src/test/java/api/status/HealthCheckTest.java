@@ -23,7 +23,7 @@ public class HealthCheckTest extends BaseApiTest {
       2. Verify the response status is 200.
       3. Verify the body field 'app_name' is 'Toolshop'.
       """)
-  void statusReturnsAppName() {
+  void statusReturnsAppNameTest() {
     Response response = new StatusClient(SPEC).getStatus();
 
     assertThat(response.statusCode()).isEqualTo(200);

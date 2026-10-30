@@ -7,6 +7,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import pages.components.Header;
 
 import java.time.Duration;
 
@@ -50,5 +51,10 @@ public class BasePage {
         wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     field.clear();
     field.sendKeys(text);
+  }
+
+  @Step
+  public Header header() {
+    return new Header();
   }
 }

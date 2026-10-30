@@ -42,7 +42,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       4. Verify the list holds exactly the two created specifications, each with its id, product
          id, name, value and unit.
       """)
-  void getSpecsReturnsSpecsOfProduct() {
+  void getSpecsReturnsSpecsOfProductTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec first = createSpec(product.id(), ProductSpecRequestFactory.valid());
     ProductSpec second = createSpec(product.id(), ProductSpecRequestFactory.validWithoutUnit());
@@ -65,7 +65,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Verify both responses have status 200.
       4. Verify the 'specs' of the product equal the list of the specifications endpoint.
       """)
-  void getSpecsMatchesProductDetails() {
+  void getSpecsMatchesProductDetailsTest() {
     ProductResponse product = createOwnProduct();
     createSpec(product.id(), ProductSpecRequestFactory.valid());
     createSpec(product.id(), ProductSpecRequestFactory.valid());
@@ -89,7 +89,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       2. Request GET /products/{id}/specs.
       3. Verify the response status is 200 and the list is empty.
       """)
-  void getSpecsOfProductWithoutSpecsIsEmpty() {
+  void getSpecsOfProductWithoutSpecsIsEmptyTest() {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.getSpecs(product.id());
@@ -111,7 +111,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Verify the response status is 200.
       4. Verify id, product id, name, value and unit equal the created specification.
       """)
-  void getSpecReturnsSpec() {
+  void getSpecReturnsSpecTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -132,7 +132,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Verify the response status is 404.
       4. Verify the message is "Requested item not found".
       """)
-  void getUnknownSpecReturns404() {
+  void getUnknownSpecReturns404Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.getSpec(product.id(), "no-such-spec");
@@ -152,7 +152,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Verify the response status is 404 and the message is "Requested item not found".
       4. Verify it is still readable under its own product (status 200).
       """)
-  void getSpecOfAnotherProductReturns404() {
+  void getSpecOfAnotherProductReturns404Test() {
     ProductResponse owner = createOwnProduct();
     ProductResponse other = createOwnProduct();
     ProductSpec spec = createSpec(owner.id(), ProductSpecRequestFactory.valid());
@@ -178,7 +178,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       4. Verify no name appears twice.
       5. Verify the names are sorted alphabetically, ignoring case.
       """)
-  void getSpecNamesReturnsDistinctSortedNames() {
+  void getSpecNamesReturnsDistinctSortedNamesTest() {
     Response response = specs.getSpecNames();
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -204,7 +204,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Verify the response status is 200 and the unique name appears exactly once.
       4. Verify its values are "a" and "b", each once, and its unit is mm.
       """)
-  void getSpecNamesGroupsValuesOfOneName() {
+  void getSpecNamesGroupsValuesOfOneNameTest() {
     String name = ProductSpecRequestFactory.uniqueName();
     ProductSpecRequest request = ProductSpecRequestFactory.valid().withSpecName(name);
     createSpec(createOwnProduct().id(), request.withSpecValue("a"));
@@ -235,7 +235,7 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
       3. Delete the specification as the admin and verify the response status is 204.
       4. Request GET /product-specs/names again and verify the unique name is gone.
       """)
-  void getSpecNamesDropsDeletedSpec() {
+  void getSpecNamesDropsDeletedSpecTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec spec = createSpec(product.id(), ProductSpecRequestFactory.valid());
     assertThat(namesOf(specs.getSpecNames())).contains(spec.specName());

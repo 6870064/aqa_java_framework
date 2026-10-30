@@ -42,7 +42,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       3. Verify street, house number, city and state are filled.
       4. Verify country is AT and postcode is 1010, as requested.
       """)
-  void lookupReturnsAddress() {
+  void lookupReturnsAddressTest() {
     Response response = postcodes.lookup(Map.of("country", "AT", "postcode", "1010"));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -71,7 +71,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       2. Verify the response status is 200.
       3. Verify the answer repeats the country and the postcode and has a city.
       """)
-  void lookupAcceptsPostcodesOfSeveralCountries(String caseName, String country, String postcode) {
+  void lookupAcceptsPostcodesOfSeveralCountriesTest(String caseName, String country, String postcode) {
     Response response = postcodes.lookup(Map.of("country", country, "postcode", postcode));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -99,7 +99,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       2. Verify both responses have status 200.
       3. Verify both addresses are equal.
       """)
-  void lookupIsRepeatable() {
+  void lookupIsRepeatableTest() {
     Response first = postcodes.lookup(Map.of("country", "AT", "postcode", "1010"));
     Response second = postcodes.lookup(Map.of("country", "AT", "postcode", "1010"));
 
@@ -118,7 +118,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       1. Request GET /postcode-lookup?country=NL&postcode=1011AB&house_number=5.
       2. Verify the response status is 200 and the house number of the answer is 5.
       """)
-  void lookupKeepsRequestedHouseNumber() {
+  void lookupKeepsRequestedHouseNumberTest() {
     Response response = postcodes.lookup(
         Map.of("country", "NL", "postcode", "1011AB", "house_number", "5"));
 
@@ -135,7 +135,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       1. Request GET /postcode-lookup?country=at&postcode=1010.
       2. Verify the response status is 200 and the country of the answer is AT.
       """)
-  void lookupAcceptsLowerCaseCountry() {
+  void lookupAcceptsLowerCaseCountryTest() {
     Response response = postcodes.lookup(Map.of("country", "at", "postcode", "1010"));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -157,7 +157,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       2. Verify the response status is 422.
       3. Verify 'errors' names exactly the missing fields, each with a message.
       """)
-  void lookupWithoutRequiredParameterReturns422(
+  void lookupWithoutRequiredParameterReturns422Test(
       String caseName, Map<String, String> params, String[] missing) {
     Response response = postcodes.lookup(params);
 
@@ -187,7 +187,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       2. Verify the response status is 422.
       3. Verify the message says the postal code format is not valid for the selected country.
       """)
-  void lookupWithWrongPostcodeFormatReturns422(String caseName, String postcode) {
+  void lookupWithWrongPostcodeFormatReturns422Test(String caseName, String postcode) {
     Response response = postcodes.lookup(Map.of("country", "AT", "postcode", postcode));
 
     assertThat(response.statusCode()).isEqualTo(422);
@@ -216,7 +216,7 @@ public class PostcodeLookupTest extends BaseApiTest {
       2. Verify the response status is 422.
       3. Verify 'errors' has exactly one key, the too long field.
       """)
-  void lookupWithTooLongParameterReturns422(
+  void lookupWithTooLongParameterReturns422Test(
       String caseName, Map<String, String> params, String errorField) {
     Response response = postcodes.lookup(params);
 

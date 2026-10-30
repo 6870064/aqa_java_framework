@@ -87,7 +87,7 @@ public class ReportsTest extends BaseAuthApiTest {
       2. Verify the response status is 401 (no or invalid token) or 403 (customer).
       3. Verify the message is "Unauthorized" or "Forbidden" accordingly.
       """)
-  void reportRefusesCaller(String caseName, String path, Caller caller) {
+  void reportRefusesCallerTest(String caseName, String path, Caller caller) {
     String token = switch (caller) {
       case NO_TOKEN -> null;
       case INVALID_TOKEN -> "not-a-jwt";
@@ -122,7 +122,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify every row has a non-blank billing_country and a total_sales that is not negative.
       4. Verify no country appears twice.
       """)
-  void totalSalesPerCountry() {
+  void totalSalesPerCountryTest() {
     Response response = reports.totalSalesPerCountry(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -148,7 +148,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify every row has a non-blank name and a count above 0.
       4. Verify the rows are sorted by count, highest first, and no product appears twice.
       """)
-  void top10PurchasedProducts() {
+  void top10PurchasedProductsTest() {
     Response response = reports.top10PurchasedProducts(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -175,7 +175,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify every row has a non-blank category_name and a total_earned that is not negative.
       4. Verify the rows are sorted by total_earned, highest first, and no category appears twice.
       """)
-  void top10BestSellingCategories() {
+  void top10BestSellingCategoriesTest() {
     Response response = reports.top10BestSellingCategories(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -202,7 +202,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify there are 2 rows: the previous year and the current year, in this order.
       4. Verify no total is negative.
       """)
-  void totalSalesOfYearsDefault() {
+  void totalSalesOfYearsDefaultTest() {
     int currentYear = Year.now().getValue();
 
     Response response = reports.totalSalesOfYears(adminToken());
@@ -229,7 +229,7 @@ public class ReportsTest extends BaseAuthApiTest {
       4. Verify the years ascend by 1 from (current year - N) to the current year.
       5. Verify no total is negative.
       """)
-  void totalSalesOfYearsCoversRequestedYears(int years) {
+  void totalSalesOfYearsCoversRequestedYearsTest(int years) {
     int currentYear = Year.now().getValue();
 
     Response response = reports.totalSalesOfYears(years, adminToken());
@@ -251,7 +251,7 @@ public class ReportsTest extends BaseAuthApiTest {
       1. Request GET /reports/total-sales-of-years?years=-1 with the admin token.
       2. Verify the response status is 200 and the list is empty.
       """)
-  void totalSalesOfYearsWithNegativeYearsIsEmpty() {
+  void totalSalesOfYearsWithNegativeYearsIsEmptyTest() {
     Response response = reports.totalSalesOfYears(-1, adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -268,7 +268,7 @@ public class ReportsTest extends BaseAuthApiTest {
       1. Request GET /reports/total-sales-of-years?years=abc with the admin token.
       2. Verify the response status is 422 (a client error, not a server error).
       """)
-  void totalSalesOfYearsWithTextReturnsClientError() {
+  void totalSalesOfYearsWithTextReturnsClientErrorTest() {
     Response response = reports.totalSalesOfYears("abc", adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
@@ -287,7 +287,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify there are 12 rows with month 1 to 12 in order.
       4. Verify no average or amount is negative, and a month with no invoices has average 0.
       """)
-  void averageSalesPerMonthDefault() {
+  void averageSalesPerMonthDefaultTest() {
     Response response = reports.averageSalesPerMonth(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -313,7 +313,7 @@ public class ReportsTest extends BaseAuthApiTest {
       2. Verify the response status is 200 and there are 12 rows.
       3. Verify every row has average 0 and amount 0.
       """)
-  void averageSalesPerMonthWithoutSales() {
+  void averageSalesPerMonthWithoutSalesTest() {
     Response response = reports.averageSalesPerMonth(YEAR_WITHOUT_SALES, adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -336,7 +336,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify both responses have status 200.
       4. Verify the sum over the months of (amount * average) equals that total within 0.05.
       """)
-  void monthlyAveragesAddUpToYearlyTotal() {
+  void monthlyAveragesAddUpToYearlyTotalTest() {
     String token = adminToken();
     int lastYear = Year.now().getValue() - 1;
 
@@ -369,7 +369,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify there are 52 rows with week 1 to 52 in order.
       4. Verify no average or amount is negative, and a week with no invoices has average 0.
       """)
-  void averageSalesPerWeekDefault() {
+  void averageSalesPerWeekDefaultTest() {
     Response response = reports.averageSalesPerWeek(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -395,7 +395,7 @@ public class ReportsTest extends BaseAuthApiTest {
       2. Verify the response status is 200 and there are 52 rows.
       3. Verify every row has average 0 and amount 0.
       """)
-  void averageSalesPerWeekWithoutSales() {
+  void averageSalesPerWeekWithoutSalesTest() {
     Response response = reports.averageSalesPerWeek(YEAR_WITHOUT_SALES, adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -418,7 +418,7 @@ public class ReportsTest extends BaseAuthApiTest {
       3. Verify every row has a non-blank country and an amount above 0.
       4. Verify no country appears twice.
       """)
-  void customersByCountry() {
+  void customersByCountryTest() {
     Response response = reports.customersByCountry(adminToken());
 
     assertThat(response.statusCode()).isEqualTo(200);
