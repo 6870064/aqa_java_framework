@@ -18,6 +18,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param locationOffer  whether the product is a location offer
  * @param rental         whether the product is a rental
  * @param productImageId id of an existing product image
+ * @param stock          units in stock, optional: left out of the JSON when {@code null}, and a
+ *                       product created without it is out of stock and cannot be put in a cart
  */
 public record ProductRequest(
     String name,
@@ -27,7 +29,8 @@ public record ProductRequest(
     @JsonProperty("brand_id") String brandId,
     @JsonProperty("is_location_offer") Boolean locationOffer,
     @JsonProperty("is_rental") Boolean rental,
-    @JsonProperty("product_image_id") String productImageId) {
+    @JsonProperty("product_image_id") String productImageId,
+    @JsonInclude(JsonInclude.Include.NON_NULL) Integer stock) {
 
   /**
    * @param name new name, may be {@code null}
@@ -35,7 +38,7 @@ public record ProductRequest(
    */
   public ProductRequest withName(String name) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -44,7 +47,7 @@ public record ProductRequest(
    */
   public ProductRequest withDescription(String description) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -53,7 +56,7 @@ public record ProductRequest(
    */
   public ProductRequest withPrice(Double price) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -62,7 +65,7 @@ public record ProductRequest(
    */
   public ProductRequest withCategoryId(String categoryId) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -71,7 +74,7 @@ public record ProductRequest(
    */
   public ProductRequest withBrandId(String brandId) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -80,7 +83,7 @@ public record ProductRequest(
    */
   public ProductRequest withLocationOffer(Boolean locationOffer) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -89,7 +92,7 @@ public record ProductRequest(
    */
   public ProductRequest withRental(Boolean rental) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
   }
 
   /**
@@ -98,6 +101,15 @@ public record ProductRequest(
    */
   public ProductRequest withProductImageId(String productImageId) {
     return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
-        productImageId);
+        productImageId, stock);
+  }
+
+  /**
+   * @param stock new stock, may be {@code null} (then it is not sent)
+   * @return a copy of this request with only the stock replaced
+   */
+  public ProductRequest withStock(Integer stock) {
+    return new ProductRequest(name, description, price, categoryId, brandId, locationOffer, rental,
+        productImageId, stock);
   }
 }

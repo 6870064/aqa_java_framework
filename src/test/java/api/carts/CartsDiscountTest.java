@@ -41,7 +41,7 @@ public class CartsDiscountTest extends BaseCartsTest {
       4. Remove the rental product from the cart (DELETE /carts/{id}/product/{productId}).
       5. Verify the additional discount percentage is null again.
       """)
-  void rentalWithRegularProductGivesCartDiscount() {
+  void rentalWithRegularProductGivesCartDiscountTest() {
     String cartId = createCart();
     ProductResponse regular = createOwnProduct();
     ProductResponse rental = createOwnRentalProduct();
@@ -70,7 +70,7 @@ public class CartsDiscountTest extends BaseCartsTest {
       2. Add the rental product to the cart.
       3. Read the cart and verify the additional discount percentage is null.
       """)
-  void rentalAloneGivesNoCartDiscount() {
+  void rentalAloneGivesNoCartDiscountTest() {
     String cartId = createCart();
     ProductResponse rental = createOwnRentalProduct();
     addToCart(cartId, rental.id(), 1);
@@ -100,7 +100,7 @@ public class CartsDiscountTest extends BaseCartsTest {
       4. Verify the discounted price is the price reduced by that percentage (to the cent), or
          absent when the discount is 0.
       """)
-  void locationGivesDiscount(String caseName, double lat, double lng, int expectedDiscount) {
+  void locationGivesDiscountTest(String caseName, double lat, double lng, int expectedDiscount) {
     String cartId = createCart(lat, lng);
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 1);
@@ -134,7 +134,7 @@ public class CartsDiscountTest extends BaseCartsTest {
       2. Add the product to the cart.
       3. Read the cart and verify the item's discount percentage is 25.
       """)
-  void zeroLongitudeGivesLondonDiscount() {
+  void zeroLongitudeGivesLondonDiscountTest() {
     String cartId = createCart(51.0, 0.0);
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 1);

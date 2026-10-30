@@ -63,7 +63,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       5. Read the category with GET /categories/tree/{id} and verify the same name and slug, no
          parent and no sub categories.
       """)
-  void createCategoryReturnsCreatedCategory() {
+  void createCategoryReturnsCreatedCategoryTest() {
     CategoryRequest request = CategoryRequestFactory.valid();
 
     Response response = categories.create(request, adminToken());
@@ -96,7 +96,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Read the root with GET /categories/tree/{id} and verify the new category is its only
          sub category.
       """)
-  void createChildCategory() {
+  void createChildCategoryTest() {
     Category root = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.create(
@@ -122,7 +122,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 201.
       4. Verify the two categories have different ids.
       """)
-  void createCategoryWithTakenNameReturns201() {
+  void createCategoryWithTakenNameReturns201Test() {
     Category first = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.create(
@@ -149,7 +149,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Send POST /categories with the admin token.
       3. Verify the response status is 201.
       """)
-  void createCategoryWithAcceptedValues(String caseName, UnaryOperator<CategoryRequest> change) {
+  void createCategoryWithAcceptedValuesTest(String caseName, UnaryOperator<CategoryRequest> change) {
     CategoryRequest request = change.apply(CategoryRequestFactory.valid());
 
     Response response = categories.create(request, adminToken());
@@ -187,7 +187,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       """)
-  void createCategoryWithInvalidDataReturns422(
+  void createCategoryWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<CategoryRequest> change, String errorField) {
     CategoryRequest request = change.apply(CategoryRequestFactory.valid());
 
@@ -226,7 +226,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 409.
       4. Verify the first message of the 'slug' error says the category already exists.
       """)
-  void createCategoryWithTakenSlugReturns409() {
+  void createCategoryWithTakenSlugReturns409Test() {
     Category first = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.create(
@@ -249,7 +249,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Send POST /categories with the admin token.
       3. Verify the response status is a client error (4xx), not 500.
       """)
-  void createCategoryWithUnknownParentReturns4xx() {
+  void createCategoryWithUnknownParentReturns4xxTest() {
     Response response = categories.create(
         CategoryRequestFactory.valid().withParentId("no-such-category"), adminToken());
 
@@ -269,7 +269,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Send POST /categories without a token.
       3. Verify the response status is 401.
       """)
-  void createCategoryWithoutTokenReturns401() {
+  void createCategoryWithoutTokenReturns401Test() {
     Response response = categories.create(CategoryRequestFactory.valid(), null);
 
     registerIfCreated(response);
@@ -291,7 +291,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Read the category with GET /categories/tree/{id} and verify the new name, slug and
          parent.
       """)
-  void updateCategoryReplacesData() {
+  void updateCategoryReplacesDataTest() {
     Category parent = createCategory(CategoryRequestFactory.valid());
     Category category = createCategory(CategoryRequestFactory.valid());
     CategoryRequest changed = CategoryRequestFactory.valid().withParentId(parent.id());
@@ -318,7 +318,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 200.
       4. Read the category and verify the new name and the same slug.
       """)
-  void updateCategoryWithOwnSlugReturns200() {
+  void updateCategoryWithOwnSlugReturns200Test() {
     Category category = createCategory(CategoryRequestFactory.valid());
     CategoryRequest changed = CategoryRequestFactory.valid().withSlug(category.slug());
 
@@ -349,7 +349,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       5. Read the category and verify its name did not change.
       """)
-  void updateCategoryWithInvalidDataReturns422(
+  void updateCategoryWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<CategoryRequest> change, String errorField) {
     Category category = createCategory(CategoryRequestFactory.valid());
 
@@ -386,7 +386,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 409.
       4. Read the second category and verify it still has its own slug.
       """)
-  void updateCategoryWithTakenSlugReturns409() {
+  void updateCategoryWithTakenSlugReturns409Test() {
     Category first = createCategory(CategoryRequestFactory.valid());
     Category second = createCategory(CategoryRequestFactory.valid());
 
@@ -410,7 +410,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void updateUnknownCategoryReturns404() {
+  void updateUnknownCategoryReturns404Test() {
     Response response = categories.update("no-such-category", CategoryRequestFactory.valid(),
         adminToken());
 
@@ -431,7 +431,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 401.
       4. Verify the category still has its old name.
       """)
-  void updateCategoryWithoutTokenReturns401() {
+  void updateCategoryWithoutTokenReturns401Test() {
     Category category = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.update(category.id(), CategoryRequestFactory.valid(), null);
@@ -456,7 +456,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 200 and the body is {"success": true}.
       4. Read the category and verify the name is new while the slug is unchanged.
       """)
-  void patchChangesOnlyName() {
+  void patchChangesOnlyNameTest() {
     Category category = createCategory(CategoryRequestFactory.valid());
     String newName = uniqueWord() + " Renamed";
 
@@ -481,7 +481,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 200.
       4. Read the category and verify the slug is new while the name is unchanged.
       """)
-  void patchChangesOnlySlug() {
+  void patchChangesOnlySlugTest() {
     Category category = createCategory(CategoryRequestFactory.valid());
     String newSlug = uniqueWord();
 
@@ -508,7 +508,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
          unchanged.
       5. Read the parent and verify the category is its only sub category.
       """)
-  void patchChangesOnlyParent() {
+  void patchChangesOnlyParentTest() {
     Category parent = createCategory(CategoryRequestFactory.valid());
     Category category = createCategory(CategoryRequestFactory.valid());
 
@@ -543,7 +543,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       5. Read the category and verify its name and slug did not change.
       """)
-  void patchWithInvalidDataReturns422(
+  void patchWithInvalidDataReturns422Test(
       String caseName, CategoryPatchRequest changes, String errorField) {
     Category category = createCategory(CategoryRequestFactory.valid());
 
@@ -583,7 +583,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 409 and the error body has exactly one key: 'slug'.
       4. Read the second category and verify it still has its own slug.
       """)
-  void patchWithTakenSlugReturns409() {
+  void patchWithTakenSlugReturns409Test() {
     Category first = createCategory(CategoryRequestFactory.valid());
     Category second = createCategory(CategoryRequestFactory.valid());
 
@@ -611,7 +611,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Send PATCH /categories/{id} with the admin token and the slug the category already has.
       3. Verify the response status is 200.
       """)
-  void patchWithOwnSlugReturns200() {
+  void patchWithOwnSlugReturns200Test() {
     Category category = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.patch(category.id(), CategoryPatchRequest.ofSlug(category.slug()),
@@ -637,7 +637,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is a client error (4xx).
       4. Read the category with GET /categories/tree/{id} and verify the status is 200.
       """)
-  void patchWithOwnIdAsParentReturns4xx() {
+  void patchWithOwnIdAsParentReturns4xxTest() {
     Category category = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.patch(category.id(),
@@ -659,7 +659,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void patchUnknownCategoryReturns404() {
+  void patchUnknownCategoryReturns404Test() {
     Response response = categories.patch("no-such-category",
         CategoryPatchRequest.ofName("Any name"), adminToken());
 
@@ -680,7 +680,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 401.
       4. Verify the category still has its old name.
       """)
-  void patchCategoryWithoutTokenReturns401() {
+  void patchCategoryWithoutTokenReturns401Test() {
     Category category = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.patch(category.id(),
@@ -707,7 +707,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Verify GET /categories/tree/{id} now returns 404.
       5. Send the same DELETE again and verify it returns 404 too.
       """)
-  void deleteCategoryRemovesCategory() {
+  void deleteCategoryRemovesCategoryTest() {
     Category created = createCategory(CategoryRequestFactory.valid());
     String adminToken = adminToken();
 
@@ -732,7 +732,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Read the root with GET /categories/tree/{id} and verify it has no sub categories.
       4. Delete the root and verify the status is 204.
       """)
-  void deleteChildThenParent() {
+  void deleteChildThenParentTest() {
     Category root = createCategory(CategoryRequestFactory.valid());
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
     String adminToken = adminToken();
@@ -757,7 +757,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       4. Verify the root and the child still exist: GET /categories/tree/{id} returns 200 for
          both.
       """)
-  void deleteCategoryWithSubcategoryReturns409() {
+  void deleteCategoryWithSubcategoryReturns409Test() {
     Category root = createCategory(CategoryRequestFactory.valid());
     Category child = createCategory(CategoryRequestFactory.valid().withParentId(root.id()));
 
@@ -786,7 +786,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       5. Verify the category still exists: GET /categories/tree/{id} returns 200.
       6. Delete the product (so that the category can be cleaned up).
       """)
-  void deleteCategoryUsedByProductReturns409() {
+  void deleteCategoryUsedByProductReturns409Test() {
     Category created = createCategory(CategoryRequestFactory.valid());
     ProductsClient products = new ProductsClient(SPEC);
     String adminToken = adminToken();
@@ -826,7 +826,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Verify the category still exists: GET /categories/tree/{id} returns 200.
       """)
-  void deleteWithoutValidTokenReturns401(String caseName, String token) {
+  void deleteWithoutValidTokenReturns401Test(String caseName, String token) {
     Category created = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.delete(created.id(), token);
@@ -855,7 +855,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       3. Verify the response status is 403 and the message is "Forbidden".
       4. Verify the category still exists: GET /categories/tree/{id} returns 200.
       """)
-  void deleteAsCustomerReturns403() {
+  void deleteAsCustomerReturns403Test() {
     Category created = createCategory(CategoryRequestFactory.valid());
 
     Response response = categories.delete(created.id(), customerToken());
@@ -877,7 +877,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void deleteUnknownCategoryReturns404() {
+  void deleteUnknownCategoryReturns404Test() {
     Response response = categories.delete("no-such-category", adminToken());
 
     assertThat(response.statusCode()).as("delete an unknown category").isEqualTo(404);

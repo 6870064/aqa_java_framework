@@ -45,7 +45,8 @@ public final class ProductRequestFactory {
         catalogueProduct.brand().id(),
         false,
         false,
-        catalogueProduct.productImage().id());
+        catalogueProduct.productImage().id(),
+        null);
   }
 
   /**

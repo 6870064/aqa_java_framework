@@ -43,7 +43,7 @@ public class PaymentCheckTest extends BaseApiTest {
       2. Send POST /payment/check.
       3. Verify the response status is 200 and the message is "Payment was successful".
       """)
-  void checkAcceptsValidPayment(String caseName, PaymentRequest payment) {
+  void checkAcceptsValidPaymentTest(String caseName, PaymentRequest payment) {
     Response response = payments.check(payment);
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -78,7 +78,7 @@ public class PaymentCheckTest extends BaseApiTest {
       4. Verify 'errors' has exactly the keys payment_details.<field> of the wrong fields, each
          with a message.
       """)
-  void checkRejectsInvalidPayment(String caseName, PaymentRequest payment, String[] fields) {
+  void checkRejectsInvalidPaymentTest(String caseName, PaymentRequest payment, String[] fields) {
     Response response = payments.check(payment);
 
     assertThat(response.statusCode()).isEqualTo(422);
@@ -134,7 +134,7 @@ public class PaymentCheckTest extends BaseApiTest {
          case under test).
       2. Verify the response status is a client error (4xx).
       """)
-  void checkRejectsUnknownMethod(String caseName, String method) {
+  void checkRejectsUnknownMethodTest(String caseName, String method) {
     Response response = payments.check(PaymentFactory.cashOnDelivery().withMethod(method));
 
     assertThat(response.statusCode()).isBetween(400, 499);

@@ -4,6 +4,7 @@ import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import pages.checkout.CartPage;
 
 import java.util.List;
 
@@ -66,7 +67,7 @@ public class ProductPage extends BasePage {
   }
 
   @Step("Open cart")
-      public CartPage openCart() {
+  public CartPage openCart() {
     wait.until(ExpectedConditions.elementToBeClickable(CART)).click();
     return new CartPage();
   }

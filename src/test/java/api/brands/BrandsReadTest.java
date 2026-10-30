@@ -47,7 +47,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify every brand has a non-blank id, name and slug.
       4. Verify the seeded brands "ForgeFlex Tools" and "MightyCraft Hardware" are in the list.
       """)
-  void getBrandsReturnsAllBrands() {
+  void getBrandsReturnsAllBrandsTest() {
     Response response = brands.getBrands();
 
     assertThat(response.statusCode()).as("get all brands").isEqualTo(200);
@@ -72,7 +72,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify the response status is 200.
       4. Verify the list contains the created brand with the same id, name and slug.
       """)
-  void getBrandsListsCreatedBrand() {
+  void getBrandsListsCreatedBrandTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.getBrands();
@@ -94,7 +94,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify the response status is 200.
       4. Verify id, name and slug equal the created brand.
       """)
-  void getBrandReturnsBrand() {
+  void getBrandReturnsBrandTest() {
     BrandRequest request = BrandRequestFactory.valid();
     Brand created = createBrand(request);
 
@@ -117,7 +117,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void getUnknownBrandReturns404() {
+  void getUnknownBrandReturns404Test() {
     Response response = brands.getBrand("no-such-brand");
 
     assertThat(response.statusCode()).as("get an unknown brand").isEqualTo(404);
@@ -138,7 +138,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify the response status is 200.
       4. Verify exactly one brand is found and it equals the created one.
       """)
-  void searchFindsBrandByName() {
+  void searchFindsBrandByNameTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.search(Map.of("q", firstWord(created.name())));
@@ -158,7 +158,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify the response status is 200.
       4. Verify exactly the created brand is found.
       """)
-  void searchIgnoresCase() {
+  void searchIgnoresCaseTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.search(Map.of("q", firstWord(created.name()).toUpperCase()));
@@ -178,7 +178,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Verify every found name contains "ool", ignoring case.
       4. Verify the seeded brand "ForgeFlex Tools" is among them.
       """)
-  void searchWithShortQueryMatchesSubstring() {
+  void searchWithShortQueryMatchesSubstringTest() {
     Response response = brands.search(Map.of("q", "ool"));
 
     assertThat(response.statusCode()).as("search with a short query").isEqualTo(200);
@@ -198,7 +198,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       2. Verify the response status is 200.
       3. Verify the body is an empty array.
       """)
-  void searchWithoutMatchReturnsEmptyArray() {
+  void searchWithoutMatchReturnsEmptyArrayTest() {
     Response response = brands.search(Map.of("q", "zzzzzzzz"));
 
     assertThat(response.statusCode()).as("search with no match").isEqualTo(200);
@@ -219,7 +219,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       2. Verify the response status is 200.
       3. Verify the seeded brands "ForgeFlex Tools" and "MightyCraft Hardware" are in the result.
       """)
-  void searchWithoutTextReturnsAllBrands(String caseName, Map<String, String> params) {
+  void searchWithoutTextReturnsAllBrandsTest(String caseName, Map<String, String> params) {
     Response response = brands.search(params);
 
     assertThat(response.statusCode()).as("search without query text (%s)", caseName)
@@ -248,7 +248,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       1. Request GET /brands/search with a query that contains a special character.
       2. Verify the response status is 200 (an empty array is fine, an error is not).
       """)
-  void searchWithSpecialCharactersDoesNotFail(String query) {
+  void searchWithSpecialCharactersDoesNotFailTest(String query) {
     Response response = brands.search(Map.of("q", query));
 
     assertThat(response.statusCode()).as("search with the query '%s'", query).isEqualTo(200);
@@ -267,7 +267,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       3. Search for the same word again.
       4. Verify the response status is 200 and the array is empty.
       """)
-  void searchDoesNotReturnDeletedBrand() {
+  void searchDoesNotReturnDeletedBrandTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
     String word = firstWord(created.name());
     assertThat(brands.search(Map.of("q", word)).as(Brand[].class))
@@ -295,7 +295,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       4. Verify exactly the created brand is found.
       5. Verify the response header Accept-Query is application/json.
       """)
-  void querySearchMatchesGet() {
+  void querySearchMatchesGetTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.querySearch(Map.of("q", firstWord(created.name())));
@@ -315,7 +315,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       2. Verify the response status is 200.
       3. Verify the seeded brands "ForgeFlex Tools" and "MightyCraft Hardware" are in the result.
       """)
-  void querySearchWithEmptyBodyReturnsAllBrands() {
+  void querySearchWithEmptyBodyReturnsAllBrandsTest() {
     Response response = brands.querySearch(Map.of());
 
     assertThat(response.statusCode()).as("QUERY search with an empty body").isEqualTo(200);
@@ -334,7 +334,7 @@ public class BrandsReadTest extends BaseBrandsTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void querySearchRejectsNonJsonBody() {
+  void querySearchRejectsNonJsonBodyTest() {
     Response response = brands.querySearch("q=forge", "text/plain");
 
     assertThat(response.statusCode()).as("QUERY search with a non-JSON body").isEqualTo(415);

@@ -53,7 +53,7 @@ public class ProductsReadTest extends BaseProductsTest {
          last_page equals total divided by 9 rounded up.
       4. Verify 'data' holds 9 products, each with id, name, price, category, brand and image.
       """)
-  void getProductsReturnsFirstPage() {
+  void getProductsReturnsFirstPageTest() {
     Response response = products.getProducts(1);
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -84,7 +84,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify page 2 reports current_page 2, from 10 and to 18.
       4. Verify no product id of page 2 appears on page 1.
       """)
-  void secondPageContinuesFirstPage() {
+  void secondPageContinuesFirstPageTest() {
     Response firstResponse = products.getProducts(1);
     Response secondResponse = products.getProducts(2);
 
@@ -109,7 +109,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and current_page equals last_page.
       4. Verify the page holds total minus 9 times (last_page - 1) products.
       """)
-  void lastPageHoldsRemainder() {
+  void lastPageHoldsRemainderTest() {
     ProductPage first = products.getProducts(1).as(ProductPage.class);
 
     Response response = products.getProducts(first.lastPage());
@@ -131,7 +131,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and current_page is the requested number.
       4. Verify 'data' is empty and 'from' and 'to' are null.
       """)
-  void pageBeyondLastIsEmpty() {
+  void pageBeyondLastIsEmptyTest() {
     int beyondLast = products.getProducts(1).as(ProductPage.class).lastPage() + 1;
 
     Response response = products.getProducts(beyondLast);
@@ -157,7 +157,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200.
       3. Verify current_page is 1 and 'data' holds 9 products.
       """)
-  void invalidPageFallsBackToFirstPage(String page) {
+  void invalidPageFallsBackToFirstPageTest(String page) {
     Response response = products.getProducts(Map.of("page", page));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -177,7 +177,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and 'data' is not empty.
       4. Verify every product on the page has that brand.
       """)
-  void filterByBrand() {
+  void filterByBrandTest() {
     String brandId = catalogueProduct().brand().id();
 
     Response response = products.getProducts(Map.of("by_brand", brandId));
@@ -199,7 +199,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and 'data' is not empty.
       4. Verify every product on the page has that category.
       """)
-  void filterByCategory() {
+  void filterByCategoryTest() {
     String categoryId = catalogueProduct().category().id();
 
     Response response = products.getProducts(Map.of("by_category", categoryId));
@@ -220,7 +220,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200.
       3. Verify 'data' is empty and total is 0.
       """)
-  void filterByUnknownBrandIsEmpty() {
+  void filterByUnknownBrandIsEmptyTest() {
     Response response = products.getProducts(Map.of("by_brand", "no-such-brand"));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -240,7 +240,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify every product is a rental.
       4. Request the plain list GET /products?page=1 and verify no product on it is a rental.
       """)
-  void filterByRental() {
+  void filterByRentalTest() {
     Response response = products.getProducts(Map.of("is_rental", true));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -261,7 +261,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200 and 'data' is not empty.
       3. Verify every product is eco friendly.
       """)
-  void filterByEcoFriendly() {
+  void filterByEcoFriendlyTest() {
     Response response = products.getProducts(Map.of("eco_friendly", true));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -280,7 +280,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200 and 'data' is not empty.
       3. Verify every price is between 10 and 20 inclusive.
       """)
-  void filterByPriceRange() {
+  void filterByPriceRangeTest() {
     Response response = products.getProducts(Map.of("between", "price,10,20"));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -304,7 +304,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200 and 'data' is not empty.
       3. Verify the products on the page follow the requested order.
       """)
-  void sortOrdersProducts(String caseName, String sort, Comparator<ProductResponse> comparator) {
+  void sortOrdersProductsTest(String caseName, String sort, Comparator<ProductResponse> comparator) {
     Response response = products.getProducts(Map.of("sort", sort));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -338,7 +338,7 @@ public class ProductsReadTest extends BaseProductsTest {
       4. Verify the QUERY page holds the same products, in the same order, as the GET page.
       5. Verify the QUERY response header Accept-Query is application/json.
       """)
-  void queryProductsMatchesGet() {
+  void queryProductsMatchesGetTest() {
     ProductPage expected = products.getProducts(2).as(ProductPage.class);
 
     Response response = products.queryProducts(Map.of("page", 2));
@@ -361,7 +361,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and 'data' is not empty.
       4. Verify every product has that brand and the total equals the one of GET with by_brand.
       """)
-  void queryProductsAppliesFilter() {
+  void queryProductsAppliesFilterTest() {
     String brandId = catalogueProduct().brand().id();
     ProductPage expected = products.getProducts(Map.of("by_brand", brandId)).as(ProductPage.class);
 
@@ -385,7 +385,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200.
       3. Verify current_page is 1 and 'data' holds 9 products.
       """)
-  void queryProductsWithEmptyBodyReturnsFirstPage() {
+  void queryProductsWithEmptyBodyReturnsFirstPageTest() {
     Response response = products.queryProducts(Map.of());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -404,7 +404,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void queryProductsRejectsNonJsonBody() {
+  void queryProductsRejectsNonJsonBodyTest() {
     Response response = products.queryProducts("page=2", "text/plain");
 
     assertThat(response.statusCode()).isEqualTo(415);
@@ -425,7 +425,7 @@ public class ProductsReadTest extends BaseProductsTest {
       4. Verify id, name, description, price, flags, category, brand and image equal the request.
       5. Verify 'specs' is an empty list (a new product has none).
       """)
-  void getProductReturnsProduct() {
+  void getProductReturnsProductTest() {
     ProductRequest request = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(request);
 
@@ -455,7 +455,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void getUnknownProductReturns404() {
+  void getUnknownProductReturns404Test() {
     Response response = products.getProduct("no-such-product");
 
     assertThat(response.statusCode()).isEqualTo(404);
@@ -477,7 +477,7 @@ public class ProductsReadTest extends BaseProductsTest {
       5. Verify every product in it has the category of the first product.
       6. Verify the second product is in the list and the first one is not.
       """)
-  void relatedProductsShareCategory() {
+  void relatedProductsShareCategoryTest() {
     ProductResponse catalogueProduct = productFromSmallCategory();
     ProductResponse product = createProduct(ProductRequestFactory.valid(catalogueProduct));
     ProductResponse sibling = createProduct(ProductRequestFactory.valid(catalogueProduct));
@@ -505,7 +505,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void relatedOfUnknownProductReturns404() {
+  void relatedOfUnknownProductReturns404Test() {
     Response response = products.getRelatedProducts("no-such-product");
 
     assertThat(response.statusCode()).isEqualTo(404);
@@ -525,7 +525,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200.
       4. Verify exactly one product is found and it is the created one, with the same name.
       """)
-  void searchFindsProductByName() {
+  void searchFindsProductByNameTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
     String word = firstWord(created.name());
 
@@ -551,7 +551,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200.
       4. Verify the created product is found.
       """)
-  void searchIgnoresCase() {
+  void searchIgnoresCaseTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.search(Map.of("q", firstWord(created.name()).toUpperCase()));
@@ -570,7 +570,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Search for "<unique word> Hammer" and verify the product is found.
       3. Search for "<unique word> Spanner" and verify nothing is found.
       """)
-  void searchRequiresAllWords() {
+  void searchRequiresAllWordsTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
     String word = firstWord(created.name());
 
@@ -593,7 +593,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200 and 'data' is not empty.
       3. Verify every found name contains "ham", ignoring case.
       """)
-  void searchWithShortQueryMatchesSubstring() {
+  void searchWithShortQueryMatchesSubstringTest() {
     Response response = products.search(Map.of("q", "ham"));
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -616,7 +616,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200.
       3. Verify 'data' is empty and total is 0.
       """)
-  void searchWithoutResultsReturnsEmptyPage(String caseName, Map<String, String> params) {
+  void searchWithoutResultsReturnsEmptyPageTest(String caseName, Map<String, String> params) {
     Response response = products.search(params);
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -645,7 +645,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200 and current_page is 2.
       4. Verify 'data' is empty while total is still 1.
       """)
-  void searchPageBeyondLastIsEmpty() {
+  void searchPageBeyondLastIsEmptyTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.search(Map.of("q", firstWord(created.name()), "page", 2));
@@ -670,7 +670,7 @@ public class ProductsReadTest extends BaseProductsTest {
       3. Verify the response status is 200.
       4. Verify exactly the created product is found.
       """)
-  void querySearchMatchesGet() {
+  void querySearchMatchesGetTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.querySearch(Map.of("q", firstWord(created.name())));
@@ -689,7 +689,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 200.
       3. Verify 'data' is empty and total is 0.
       """)
-  void querySearchWithEmptyBodyReturnsEmptyPage() {
+  void querySearchWithEmptyBodyReturnsEmptyPageTest() {
     Response response = products.querySearch(Map.of());
 
     assertThat(response.statusCode()).isEqualTo(200);
@@ -708,7 +708,7 @@ public class ProductsReadTest extends BaseProductsTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void querySearchRejectsNonJsonBody() {
+  void querySearchRejectsNonJsonBodyTest() {
     Response response = products.querySearch("q=pliers", "text/plain");
 
     assertThat(response.statusCode()).isEqualTo(415);

@@ -91,14 +91,12 @@ public class RegisterUserTest extends BaseApiTest {
     Response response = new RegisterUserClient(SPEC).register(userRequest);
 
     assertThat(response.statusCode()).isEqualTo(201);
-    createdUserId = response.jsonPath().getString("id");
     UserResponse user = response.as(UserResponse.class);
-    assertThat(user.firstName()).isEqualTo(userRequest.firstName());
-    assertThat(user.lastName()).isEqualTo(userRequest.lastName());
-    assertThat(user.phone()).isEqualTo(userRequest.phone());
-    assertThat(user.dob()).isEqualTo(userRequest.dob());
-    assertThat(user.email()).isEqualTo(userRequest.email());
-    assertThat(user.address()).isEqualTo(userRequest.address());
+    assertThat(user)
+        .usingRecursiveComparison()
+            .comparingOnlyFields("firstName", "lastName", "phone",
+                "dob", "email", "address")
+                .isEqualTo(userRequest);
     assertThat(user.id()).isNotBlank();
     assertThat(user.createdAt()).isNotBlank();
     assertThat(response.jsonPath().getMap("$")).doesNotContainKey("password");

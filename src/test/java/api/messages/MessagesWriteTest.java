@@ -64,7 +64,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
          'id' and 'created_at' are generated and there is no user_id.
       5. Read the message with GET /messages/{id} and the admin token and verify the same subject.
       """)
-  void sendMessageAsAnonymous() {
+  void sendMessageAsAnonymousTest() {
     MessageRequest request = MessageRequestFactory.valid();
 
     Response response = messages.send(request, null);
@@ -96,7 +96,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
          and text, the status NEW and no name and email.
       5. Verify the user's GET /messages holds the message.
       """)
-  void sendMessageAsLoggedInUser() {
+  void sendMessageAsLoggedInUserTest() {
     TestUser user = registerUser();
     String token = tokenOf(user);
     MessageRequest request = MessageRequestFactory.validWithoutContactData();
@@ -132,7 +132,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 200.
       4. Verify the stored value has the full length.
       """)
-  void sendMessageAtLengthLimit(String caseName, UnaryOperator<MessageRequest> change,
+  void sendMessageAtLengthLimitTest(String caseName, UnaryOperator<MessageRequest> change,
       Function<MessageResponse, String> extractor, int length) {
     MessageRequest request = change.apply(MessageRequestFactory.valid());
 
@@ -164,7 +164,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages without a token.
       3. Verify the response status is 200 and the stored name has 120 characters.
       """)
-  void sendMessageWithLongestNameReturns200() {
+  void sendMessageWithLongestNameReturns200Test() {
     MessageRequest request = MessageRequestFactory.valid().withName(ofLength(MAX_NAME_LENGTH));
 
     Response response = messages.send(request, null);
@@ -190,7 +190,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       """)
-  void sendMessageWithInvalidDataReturns422(
+  void sendMessageWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<MessageRequest> change, String errorField) {
     MessageRequest request = change.apply(MessageRequestFactory.valid());
 
@@ -227,7 +227,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly two keys: 'subject' and 'message'.
       """)
-  void sendMessageWithoutSubjectAndTextReturns422() {
+  void sendMessageWithoutSubjectAndTextReturns422Test() {
     MessageRequest request = MessageRequestFactory.valid().withSubject(null).withMessage(null);
 
     Response response = messages.send(request, null);
@@ -248,7 +248,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages without a token.
       3. Verify the response status is 422.
       """)
-  void sendAnonymousMessageWithoutContactDataReturns422() {
+  void sendAnonymousMessageWithoutContactDataReturns422Test() {
     Response response = messages.send(MessageRequestFactory.validWithoutContactData(), null);
 
     assertThat(response.statusCode()).isEqualTo(422);
@@ -267,7 +267,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
          an empty file named attachment.txt.
       3. Verify the response status is 200 and the body is {"success": true}.
       """)
-  void attachEmptyTextFile() {
+  void attachEmptyTextFileTest() {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
 
@@ -295,7 +295,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 400.
       4. Verify the first of the 'errors' says why the file is refused.
       """)
-  void attachRejectedFileReturns400(
+  void attachRejectedFileReturns400Test(
       String caseName, String fileName, byte[] content, String expectedError) {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
@@ -328,7 +328,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages/{id}/attach-file with a multipart body that has no 'file' part.
       3. Verify the response status is 400 and the first error is "No file attached.".
       """)
-  void attachWithoutFileReturns400() {
+  void attachWithoutFileReturns400Test() {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
 
@@ -348,7 +348,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       1. Send POST /messages/<id that does not exist>/attach-file with an empty .txt file.
       2. Verify the response status is 404.
       """)
-  void attachToUnknownMessageReturns404() {
+  void attachToUnknownMessageReturns404Test() {
     Response response = messages.attachFile("no-such-message", "file", "attachment.txt",
         new byte[0]);
 
@@ -369,7 +369,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       4. Read the message with the user's token and verify it has exactly this reply, written by
          the admin, and that its status is now IN_PROGRESS.
       """)
-  void adminReplyIsAddedToMessage() {
+  void adminReplyIsAddedToMessageTest() {
     String token = tokenOf(registerUser());
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(), token);
     MessageReplyRequest reply = new MessageReplyRequest("Reply written by an API test");
@@ -400,7 +400,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages/{id}/reply with the admin token and a text of 250 characters.
       3. Verify the response status is 201 and the stored text has 250 characters.
       """)
-  void replyAtLengthLimit() {
+  void replyAtLengthLimitTest() {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
 
@@ -428,7 +428,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       4. Verify the error body has exactly one key, 'message', with at least one message.
       5. Verify the message has no replies and its status is still NEW.
       """)
-  void replyWithInvalidTextReturns422(String caseName, String text) {
+  void replyWithInvalidTextReturns422Test(String caseName, String text) {
     String token = tokenOf(registerUser());
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(), token);
 
@@ -459,7 +459,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages/{id}/reply without a token.
       3. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void replyWithoutTokenReturns401() {
+  void replyWithoutTokenReturns401Test() {
     MessageResponse sent = sendMessage(MessageRequestFactory.valid(), null);
 
     Response response = messages.reply(sent.id(), new MessageReplyRequest("Reply"), null);
@@ -481,7 +481,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Send POST /messages/{id}/reply for that message with the token of the second user.
       3. Verify the response status is a client error (4xx).
       """)
-  void replyOfAnotherUserIsRefused() {
+  void replyOfAnotherUserIsRefusedTest() {
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(),
         tokenOf(registerUser()));
     String strangerToken = tokenOf(registerUser());
@@ -502,7 +502,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void replyToUnknownMessageReturns404() {
+  void replyToUnknownMessageReturns404Test() {
     Response response = messages.reply("no-such-message", new MessageReplyRequest("Reply"),
         adminToken());
 
@@ -530,7 +530,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       4. Verify the response status is 200 and the body is {"success": true}.
       5. Read the message with the user's token and verify it has the new status.
       """)
-  void adminChangesStatus(String caseName, String from, String to) {
+  void adminChangesStatusTest(String caseName, String from, String to) {
     String token = tokenOf(registerUser());
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(), token);
     String adminToken = adminToken();
@@ -572,7 +572,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       4. Verify the 'errors' of the body name the field 'status' with at least one message.
       5. Read the message and verify its status is still NEW.
       """)
-  void changeToInvalidStatusReturns422(String caseName, String status) {
+  void changeToInvalidStatusReturns422Test(String caseName, String status) {
     String token = tokenOf(registerUser());
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(), token);
 
@@ -602,7 +602,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void changeStatusOfUnknownMessageReturns404() {
+  void changeStatusOfUnknownMessageReturns404Test() {
     Response response = messages.updateStatus("no-such-message",
         new MessageStatusRequest("RESOLVED"), adminToken());
 
@@ -621,7 +621,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Read the message with the admin token and verify its status is still NEW.
       """)
-  void changeStatusWithoutTokenReturns401() {
+  void changeStatusWithoutTokenReturns401Test() {
     MessageResponse sent = sendMessage(MessageRequestFactory.valid(), null);
 
     Response response = messages.updateStatus(sent.id(), new MessageStatusRequest("RESOLVED"), null);
@@ -644,7 +644,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
       3. Verify the response status is 403.
       4. Read the message and verify its status is still NEW.
       """)
-  void changeStatusAsUserReturns403() {
+  void changeStatusAsUserReturns403Test() {
     String token = tokenOf(registerUser());
     MessageResponse sent = sendMessage(MessageRequestFactory.validWithoutContactData(), token);
 

@@ -61,7 +61,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
          'id' is generated.
       5. Read it with GET /products/{id}/specs/{specId} and verify it equals the response body.
       """)
-  void createSpecReturnsCreatedSpec() {
+  void createSpecReturnsCreatedSpecTest() {
     ProductResponse product = createOwnProduct();
     ProductSpecRequest request = ProductSpecRequestFactory.valid();
 
@@ -89,7 +89,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 201.
       4. Verify the created specification has the requested name and value and no unit.
       """)
-  void createSpecWithoutUnit() {
+  void createSpecWithoutUnitTest() {
     ProductResponse product = createOwnProduct();
     ProductSpecRequest request = ProductSpecRequestFactory.validWithoutUnit();
 
@@ -112,7 +112,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       2. Send POST /products/{id}/specs with the admin token and an empty unit "".
       3. Verify the response status is 201 and the unit in the body is null.
       """)
-  void createSpecWithEmptyUnitStoresNoUnit() {
+  void createSpecWithEmptyUnitStoresNoUnitTest() {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.create(product.id(),
@@ -138,7 +138,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Send POST /products/{id}/specs with the admin token.
       4. Verify the response status is 201.
       """)
-  void createSpecAtLengthLimit(String caseName, UnaryOperator<ProductSpecRequest> change) {
+  void createSpecAtLengthLimitTest(String caseName, UnaryOperator<ProductSpecRequest> change) {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.create(product.id(),
@@ -178,7 +178,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       5. Verify 'errors' has exactly one key: the invalid field, with at least one message.
       6. Verify the product still has no specifications.
       """)
-  void createSpecWithInvalidDataReturns422(
+  void createSpecWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<ProductSpecRequest> change, String errorField) {
     ProductResponse product = createOwnProduct();
 
@@ -221,7 +221,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Verify the product still has no specifications.
       """)
-  void createSpecWithoutValidTokenReturns401(String caseName, String token) {
+  void createSpecWithoutValidTokenReturns401Test(String caseName, String token) {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.create(product.id(), ProductSpecRequestFactory.valid(), token);
@@ -244,7 +244,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 403.
       4. Verify the product still has no specifications.
       """)
-  void createSpecAsCustomerReturns403() {
+  void createSpecAsCustomerReturns403Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.create(product.id(), ProductSpecRequestFactory.valid(),
@@ -265,7 +265,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       1. Send POST /products/<id that does not exist>/specs with the admin token and a valid body.
       2. Verify the response status is 404.
       """)
-  void createSpecForUnknownProductReturns404() {
+  void createSpecForUnknownProductReturns404Test() {
     Response response = specs.create("no-such-product", ProductSpecRequestFactory.valid(),
         adminToken());
 
@@ -287,7 +287,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       4. Read the specification and verify it has the new name, value and unit, and still belongs
          to the same product.
       """)
-  void updateSpecReplacesFields() {
+  void updateSpecReplacesFieldsTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
     ProductSpecUpdateRequest request = new ProductSpecUpdateRequest(
@@ -316,7 +316,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       4. Read the specification and verify the value is new while the name and unit are
          unchanged.
       """)
-  void updateSpecChangesOnlySentFields() {
+  void updateSpecChangesOnlySentFieldsTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -348,7 +348,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       4. Verify 'errors' has exactly one key: the invalid field, with at least one message.
       5. Read the specification and verify it did not change.
       """)
-  void updateSpecWithInvalidDataReturns422(
+  void updateSpecWithInvalidDataReturns422Test(
       String caseName, ProductSpecUpdateRequest request, String errorField) {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
@@ -385,7 +385,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 404.
       4. Verify the message is "Requested item not found".
       """)
-  void updateUnknownSpecReturns404() {
+  void updateUnknownSpecReturns404Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = specs.update(product.id(), "no-such-spec",
@@ -406,7 +406,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 404 and the message is "Requested item not found".
       4. Read the specification under its own product and verify it did not change.
       """)
-  void updateSpecOfAnotherProductReturns404() {
+  void updateSpecOfAnotherProductReturns404Test() {
     ProductResponse owner = createOwnProduct();
     ProductResponse other = createOwnProduct();
     ProductSpec created = createSpec(owner.id(), ProductSpecRequestFactory.valid());
@@ -436,7 +436,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Read the specification and verify it did not change.
       """)
-  void updateSpecWithoutValidTokenReturns401(String caseName, String token) {
+  void updateSpecWithoutValidTokenReturns401Test(String caseName, String token) {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -462,7 +462,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 403.
       4. Read the specification and verify it did not change.
       """)
-  void updateSpecAsCustomerReturns403() {
+  void updateSpecAsCustomerReturns403Test() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -488,7 +488,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       4. Verify GET /products/{id}/specs/{specId} now returns 404.
       5. Verify the list of the product's specifications is empty.
       """)
-  void deleteSpecRemovesSpec() {
+  void deleteSpecRemovesSpecTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -516,7 +516,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Verify the specification still exists: GET returns it unchanged.
       """)
-  void deleteSpecWithoutValidTokenReturns401(String caseName, String token) {
+  void deleteSpecWithoutValidTokenReturns401Test(String caseName, String token) {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -541,7 +541,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the response status is 403.
       4. Verify the specification still exists: GET returns it unchanged.
       """)
-  void deleteSpecAsCustomerReturns403() {
+  void deleteSpecAsCustomerReturns403Test() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 
@@ -564,7 +564,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       2. Send DELETE for that specification under the second product's URL with the admin token.
       3. Verify the specification still exists under its own product: GET returns it unchanged.
       """)
-  void deleteSpecOfAnotherProductKeepsSpec() {
+  void deleteSpecOfAnotherProductKeepsSpecTest() {
     ProductResponse owner = createOwnProduct();
     ProductResponse other = createOwnProduct();
     ProductSpec created = createSpec(owner.id(), ProductSpecRequestFactory.valid());
@@ -587,7 +587,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
       3. Verify the specification is gone: GET /products/{id}/specs/{specId} returns 404.
       4. Verify the unique name no longer appears in GET /product-specs/names.
       """)
-  void deleteProductDeletesItsSpecs() {
+  void deleteProductDeletesItsSpecsTest() {
     ProductResponse product = createOwnProduct();
     ProductSpec created = createSpec(product.id(), ProductSpecRequestFactory.valid());
 

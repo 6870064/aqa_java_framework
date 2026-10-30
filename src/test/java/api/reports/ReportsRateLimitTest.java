@@ -85,7 +85,7 @@ public class ReportsRateLimitTest extends BaseApiTest {
       4. Request the same report a 61st time.
       5. Verify the response status is 429 and the message is "Too many requests".
       """)
-  void reportsAreRateLimited() {
+  void reportsAreRateLimitedTest() {
     UserRequest user = UserRequestFactory.valid();
     Response registration = new RegisterUserClient(SPEC).register(user);
     assertThat(registration.statusCode()).as("precondition: register a customer").isEqualTo(201);

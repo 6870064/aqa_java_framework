@@ -58,7 +58,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       4. Verify the buyer's invoice is on the page and the other user's one is not.
       5. Verify every invoice of the page belongs to the buyer.
       """)
-  void getInvoicesListsOnlyOwnInvoices() {
+  void getInvoicesListsOnlyOwnInvoicesTest() {
     InvoiceResponse own = createBuyerInvoice();
     InvoiceResponse foreign = createInvoice(validRequest(cartWithProduct(1)),
         tokenOf(fixtures().other()));
@@ -88,7 +88,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
          one line and the payment method (without the payment details).
       5. Request the page after the last one and verify it is empty.
       """)
-  void getInvoicesReturnsPages() {
+  void getInvoicesReturnsPagesTest() {
     InvoiceResponse created = createBuyerInvoice();
     String token = tokenOf(fixtures().buyer());
 
@@ -133,7 +133,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       4. Verify all three invoices are on the first page (newest first), the guest one without a
          user.
       """)
-  void adminSeesInvoicesOfAllBuyers() {
+  void adminSeesInvoicesOfAllBuyersTest() {
     InvoiceResponse buyers = createBuyerInvoice();
     InvoiceResponse others = createInvoice(validRequest(cartWithProduct(1)),
         tokenOf(fixtures().other()));
@@ -160,7 +160,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       1. Request GET /invoices without a token.
       2. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void getInvoicesWithoutTokenReturns401() {
+  void getInvoicesWithoutTokenReturns401Test() {
     Response response = invoices.getInvoices(Map.of(), null);
 
     assertThat(response.statusCode()).as("get the invoices without a token").isEqualTo(401);
@@ -184,7 +184,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       5. Verify the single line: the product, quantity 2 and unit price 20.
       6. Verify the payment is cash-on-delivery with empty details.
       """)
-  void getInvoiceReturnsInvoiceToBuyer() {
+  void getInvoiceReturnsInvoiceToBuyerTest() {
     InvoiceRequest request = validRequest(cartWithProduct(2));
     InvoiceResponse created = createInvoice(request, tokenOf(fixtures().buyer()));
 
@@ -227,7 +227,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       3. Verify both responses have status 200.
       4. Verify the buyer's invoice belongs to the buyer and the guest's has no user.
       """)
-  void adminReadsInvoiceOfAnyBuyer() {
+  void adminReadsInvoiceOfAnyBuyerTest() {
     InvoiceResponse buyers = createBuyerInvoice();
     InvoiceResponse guest = createGuestInvoice();
     String adminToken = adminToken();
@@ -255,7 +255,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Request GET /invoices/{id} with the token of a second user.
       3. Verify the response status is 404 and the message is "Requested item not found".
       """)
-  void getInvoiceOfAnotherUserReturns404() {
+  void getInvoiceOfAnotherUserReturns404Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.getInvoice(created.id(), tokenOf(fixtures().other()));
@@ -274,7 +274,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       1. Request GET /invoices/<id that does not exist> with the admin token.
       2. Verify the response status is 404 and the message is "Requested item not found".
       """)
-  void getUnknownInvoiceReturns404() {
+  void getUnknownInvoiceReturns404Test() {
     Response response = invoices.getInvoice("no-such-invoice", adminToken());
 
     assertThat(response.statusCode()).as("get an unknown invoice").isEqualTo(404);
@@ -292,7 +292,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Request GET /invoices/{id} without a token.
       3. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void getInvoiceWithoutTokenReturns401() {
+  void getInvoiceWithoutTokenReturns401Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.getInvoice(created.id(), null);
@@ -315,7 +315,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       3. Verify the response status is 200 and exactly the new invoice is found.
       4. Request the search with the invoice number and verify the same invoice is found.
       """)
-  void searchFindsInvoiceByStreetAndNumber() {
+  void searchFindsInvoiceByStreetAndNumberTest() {
     InvoiceResponse created = createBuyerInvoice();
     String token = tokenOf(fixtures().buyer());
 
@@ -338,7 +338,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Search for the word with the token of a second user and verify nothing is found.
       3. Search for the word with the admin token and verify the invoice is found.
       """)
-  void searchHidesInvoicesOfOtherUsers() {
+  void searchHidesInvoicesOfOtherUsersTest() {
     InvoiceResponse created = createBuyerInvoice();
     String word = uniqueWordOf(created);
 
@@ -360,7 +360,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       1. Request GET /invoices/search?q=zzzzzzzzzz with the token of the buyer.
       2. Verify the response status is 200, the page is empty and total is 0.
       """)
-  void searchWithoutMatchReturnsEmptyPage() {
+  void searchWithoutMatchReturnsEmptyPageTest() {
     Response response = invoices.search(Map.of("q", "zzzzzzzzzz"), tokenOf(fixtures().buyer()));
 
     assertThat(response.statusCode()).as("search with no match").isEqualTo(200);
@@ -381,7 +381,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       3. Verify the response status is 200 and exactly the new invoice is found.
       4. Verify the response header Accept-Query is application/json.
       """)
-  void querySearchMatchesGet() {
+  void querySearchMatchesGetTest() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.querySearch(Map.of("q", uniqueWordOf(created)),
@@ -402,7 +402,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Verify the response status is 415.
       3. Verify the error message says the content type must be application/json.
       """)
-  void querySearchRejectsNonJsonBody() {
+  void querySearchRejectsNonJsonBodyTest() {
     Response response = invoices.querySearch("q=x", "text/plain", tokenOf(fixtures().buyer()));
 
     assertThat(response.statusCode()).as("QUERY search with a non-JSON body").isEqualTo(415);
@@ -422,7 +422,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       1. Send the search request of the case under test without a token.
       2. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void searchWithoutTokenReturns401(String caseName, Function<InvoicesClient, Response> search) {
+  void searchWithoutTokenReturns401Test(String caseName, Function<InvoicesClient, Response> search) {
     Response response = search.apply(invoices);
 
     assertThat(response.statusCode()).as("%s without a token", caseName).isEqualTo(401);
@@ -452,7 +452,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Request GET /invoices/{number}/download-pdf-status with the customer's token.
       3. Verify the response status is 200 and the status is COMPLETED.
       """)
-  void pdfStatusOfSeededInvoiceIsCompleted() {
+  void pdfStatusOfSeededInvoiceIsCompletedTest() {
     String number = seededInvoiceNumber();
 
     Response response = invoices.pdfStatus(number, customerToken());
@@ -474,7 +474,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       4. Verify the Content-Disposition is an attachment named <number>.pdf.
       5. Verify the body is not empty and starts with "%PDF-".
       """)
-  void downloadPdfReturnsPdfFile() {
+  void downloadPdfReturnsPdfFileTest() {
     String number = seededInvoiceNumber();
 
     Response response = invoices.downloadPdf(number, customerToken());
@@ -502,7 +502,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       4. Verify the response status is 404 and the message is "Document not created. Try again
          later.".
       """)
-  void pdfOfUnknownNumberIsNotAvailable() {
+  void pdfOfUnknownNumberIsNotAvailableTest() {
     String token = tokenOf(fixtures().buyer());
 
     Response status = invoices.pdfStatus("INV-NO-SUCH-NUMBER", token);
@@ -528,7 +528,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       2. Request GET /invoices/{id}/download-pdf with the invoice ID and the buyer's token.
       3. Verify the response status is 404.
       """)
-  void downloadPdfByIdReturns404() {
+  void downloadPdfByIdReturns404Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.downloadPdf(created.id(), tokenOf(fixtures().buyer()));
@@ -550,7 +550,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
          under test).
       2. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void pdfWithoutTokenReturns401(
+  void pdfWithoutTokenReturns401Test(
       String caseName, BiFunction<InvoicesClient, String, Response> request) {
     Response response = request.apply(invoices, seededInvoiceNumber());
 
@@ -583,7 +583,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
       4. Verify the response status is 200, the content type is application/pdf and the body starts
          with "%PDF-".
       """)
-  void newInvoiceGetsItsPdf() {
+  void newInvoiceGetsItsPdfTest() {
     InvoiceResponse created = createBuyerInvoice();
     String token = tokenOf(fixtures().buyer());
 
@@ -613,7 +613,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
          customer.
       3. Verify both responses are client errors (4xx).
       """)
-  void pdfOfAnotherUserIsRefused() {
+  void pdfOfAnotherUserIsRefusedTest() {
     String number = seededInvoiceNumber();
     String strangerToken = tokenOf(fixtures().buyer());
 

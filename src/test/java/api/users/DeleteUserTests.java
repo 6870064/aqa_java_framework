@@ -64,7 +64,7 @@ public class DeleteUserTests extends BaseAuthApiTest {
       5. Request GET /users/{id} with the admin token and verify the status is 404.
       6. Log in again with the credentials of the deleted user and verify the status is 401.
       """)
-  void adminDeletesUser() {
+  void adminDeletesUserTest() {
     UserRequest userRequest = UserRequestFactory.valid();
     Response response = new RegisterUserClient(SPEC).register(userRequest);
     LoginRequest loginRequest = new LoginRequest(

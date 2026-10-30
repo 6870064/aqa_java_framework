@@ -53,7 +53,7 @@ public class FavoritesTest extends BaseUserApiTest {
       2. Request GET /favorites with the user's token.
       3. Verify the response status is 200 and the list is empty.
       """)
-  void getFavoritesOfNewUserIsEmpty() {
+  void getFavoritesOfNewUserIsEmptyTest() {
     String token = tokenOf(registerUser());
 
     Response response = favorites.getFavorites(token);
@@ -76,7 +76,7 @@ public class FavoritesTest extends BaseUserApiTest {
       4. Request GET /favorites with the token of the second user and verify it holds only its
          own single favorite.
       """)
-  void getFavoritesListsOnlyOwnFavorites() {
+  void getFavoritesListsOnlyOwnFavoritesTest() {
     List<ProductResponse> products = catalogueProducts();
     TestUser first = registerUser();
     TestUser second = registerUser();
@@ -120,7 +120,7 @@ public class FavoritesTest extends BaseUserApiTest {
          product.
       6. Verify GET /favorites lists the favorite.
       """)
-  void addFavoriteReturnsCreatedFavorite() {
+  void addFavoriteReturnsCreatedFavoriteTest() {
     ProductResponse product = catalogueProducts().get(0);
     TestUser user = registerUser();
     String token = tokenOf(user);
@@ -153,7 +153,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. Verify the response status is 409 and the message is "Duplicate Entry".
       4. Verify GET /favorites still holds exactly one favorite.
       """)
-  void addDuplicateFavoriteReturns409() {
+  void addDuplicateFavoriteReturns409Test() {
     ProductResponse product = catalogueProducts().get(0);
     String token = tokenOf(registerUser());
     addFavorite(product.id(), token);
@@ -178,7 +178,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. The second user adds the same product.
       4. Verify the response status is 201 and the favorite belongs to the second user.
       """)
-  void sameProductCanBeFavoriteOfTwoUsers() {
+  void sameProductCanBeFavoriteOfTwoUsersTest() {
     ProductResponse product = catalogueProducts().get(0);
     addFavorite(product.id(), tokenOf(registerUser()));
     TestUser second = registerUser();
@@ -202,7 +202,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. Send POST /favorites with the same product.
       4. Verify the response status is 201 and the new favorite has another id.
       """)
-  void favoriteCanBeAddedAgainAfterDelete() {
+  void favoriteCanBeAddedAgainAfterDeleteTest() {
     ProductResponse product = catalogueProducts().get(0);
     String token = tokenOf(registerUser());
     FavoriteResponse first = addFavorite(product.id(), token);
@@ -233,7 +233,7 @@ public class FavoritesTest extends BaseUserApiTest {
       4. Verify the error body has exactly one key, 'product_id', with at least one message.
       5. Verify GET /favorites is still empty.
       """)
-  void addFavoriteWithInvalidProductReturns422(String caseName, String productId) {
+  void addFavoriteWithInvalidProductReturns422Test(String caseName, String productId) {
     String token = tokenOf(registerUser());
 
     Response response = favorites.create(new FavoriteRequest(productId), token);
@@ -268,7 +268,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. Verify the response status is 404.
       4. Verify the message is "Requested item not found".
       """)
-  void getUnknownFavoriteReturns404() {
+  void getUnknownFavoriteReturns404Test() {
     String token = tokenOf(registerUser());
 
     Response response = favorites.getFavorite("no-such-favorite", token);
@@ -289,7 +289,7 @@ public class FavoritesTest extends BaseUserApiTest {
       2. Request GET /favorites/{id} of that favorite with the token of the second user.
       3. Verify the response status is a client error (4xx).
       """)
-  void getFavoriteOfAnotherUserIsRefused() {
+  void getFavoriteOfAnotherUserIsRefusedTest() {
     FavoriteResponse favorite = addFavorite(catalogueProducts().get(0).id(), tokenOf(registerUser()));
     String strangerToken = tokenOf(registerUser());
 
@@ -313,7 +313,7 @@ public class FavoritesTest extends BaseUserApiTest {
       4. Verify GET /favorites/{id} now returns 404.
       5. Verify GET /favorites is empty.
       """)
-  void deleteFavoriteRemovesFavorite() {
+  void deleteFavoriteRemovesFavoriteTest() {
     String token = tokenOf(registerUser());
     FavoriteResponse favorite = addFavorite(catalogueProducts().get(0).id(), token);
 
@@ -338,7 +338,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. Verify the first user still reads the favorite: GET /favorites/{id} returns 200.
       4. Verify it is still in the list of the first user.
       """)
-  void deleteFavoriteOfAnotherUserKeepsFavorite() {
+  void deleteFavoriteOfAnotherUserKeepsFavoriteTest() {
     String ownerToken = tokenOf(registerUser());
     FavoriteResponse favorite = addFavorite(catalogueProducts().get(0).id(), ownerToken);
     String strangerToken = tokenOf(registerUser());
@@ -364,7 +364,7 @@ public class FavoritesTest extends BaseUserApiTest {
       2. Send DELETE /favorites/{id} of that favorite with the token of the second user.
       3. Verify the response status is a client error (4xx).
       """)
-  void deleteFavoriteOfAnotherUserIsRefused() {
+  void deleteFavoriteOfAnotherUserIsRefusedTest() {
     FavoriteResponse favorite = addFavorite(catalogueProducts().get(0).id(), tokenOf(registerUser()));
     String strangerToken = tokenOf(registerUser());
 
@@ -386,7 +386,7 @@ public class FavoritesTest extends BaseUserApiTest {
       3. Verify the response status is 404.
       4. Verify the message is "Requested item not found".
       """)
-  void deleteUnknownFavoriteReturns404() {
+  void deleteUnknownFavoriteReturns404Test() {
     String token = tokenOf(registerUser());
 
     Response response = favorites.delete("no-such-favorite", token);
@@ -411,7 +411,7 @@ public class FavoritesTest extends BaseUserApiTest {
       1. Send the request of the case under test without a token.
       2. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void requestWithoutTokenReturns401(String caseName, Function<FavoritesClient, Response> request) {
+  void requestWithoutTokenReturns401Test(String caseName, Function<FavoritesClient, Response> request) {
     Response response = request.apply(favorites);
 
     assertThat(response.statusCode()).as("%s without a token", caseName).isEqualTo(401);

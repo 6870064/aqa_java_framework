@@ -55,7 +55,7 @@ public class ProductsWriteTest extends BaseProductsTest {
          request; 'id' is generated.
       5. Read the product with GET /products/{id} and verify it exists with the same name.
       """)
-  void createProductReturnsCreatedProduct() {
+  void createProductReturnsCreatedProductTest() {
     ProductRequest request = ProductRequestFactory.valid(catalogueProduct());
 
     Response response = products.create(request, adminToken());
@@ -89,7 +89,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 201.
       4. Verify the created product has the requested name and no description.
       """)
-  void createProductWithoutDescription() {
+  void createProductWithoutDescriptionTest() {
     ProductRequest request = ProductRequestFactory.validWithoutDescription(catalogueProduct());
 
     Response response = products.create(request, adminToken());
@@ -116,7 +116,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       2. Send POST /products with the admin token.
       3. Verify the response status is 201.
       """)
-  void createProductAtLengthLimit(String caseName, UnaryOperator<ProductRequest> change) {
+  void createProductAtLengthLimitTest(String caseName, UnaryOperator<ProductRequest> change) {
     ProductRequest request = change.apply(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.create(request, adminToken());
@@ -151,7 +151,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       """)
-  void createProductWithInvalidDataReturns422(
+  void createProductWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<ProductRequest> change, String errorField) {
     ProductRequest request = change.apply(ProductRequestFactory.valid(catalogueProduct()));
 
@@ -191,7 +191,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       2. Send POST /products without a token.
       3. Verify the response status is 401.
       """)
-  void createProductWithoutTokenReturns401() {
+  void createProductWithoutTokenReturns401Test() {
     Response response = products.create(ProductRequestFactory.valid(catalogueProduct()), null);
 
     registerIfCreated(response);
@@ -213,7 +213,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       4. Read the product with GET /products/{id} and verify it has the new values.
       5. Verify its category, brand and image did not change.
       """)
-  void updateProductReplacesData() {
+  void updateProductReplacesDataTest() {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
     ProductRequest changed = original
@@ -246,7 +246,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void updateUnknownProductReturns404() {
+  void updateUnknownProductReturns404Test() {
     Response response = products.update("no-such-product",
         ProductRequestFactory.valid(catalogueProduct()), adminToken());
 
@@ -266,7 +266,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 401.
       4. Verify the product still has its old name.
       """)
-  void updateProductWithoutTokenReturns401() {
+  void updateProductWithoutTokenReturns401Test() {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
 
@@ -292,7 +292,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       4. Read the product and verify the price is new while name, description and flags are
          unchanged.
       """)
-  void patchChangesOnlyPrice() {
+  void patchChangesOnlyPriceTest() {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
 
@@ -321,7 +321,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       4. Read the product and verify the name is new while the price and description are
          unchanged.
       """)
-  void patchChangesOnlyName() {
+  void patchChangesOnlyNameTest() {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
     String newName = ProductRequestFactory.uniqueName() + " Spanner";
@@ -354,7 +354,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       5. Read the product and verify its name did not change.
       """)
-  void patchWithInvalidDataReturns422(
+  void patchWithInvalidDataReturns422Test(
       String caseName, ProductPatchRequest changes, String errorField) {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
@@ -389,7 +389,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void patchUnknownProductReturns404() {
+  void patchUnknownProductReturns404Test() {
     Response response = products.patch("no-such-product", ProductPatchRequest.ofPrice(150.5),
         adminToken());
 
@@ -409,7 +409,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 401.
       4. Verify the product still has its old price.
       """)
-  void patchProductWithoutTokenReturns401() {
+  void patchProductWithoutTokenReturns401Test() {
     ProductRequest original = ProductRequestFactory.valid(catalogueProduct());
     ProductResponse created = createProduct(original);
 
@@ -434,7 +434,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       4. Verify GET /products/{id} now returns 404.
       5. Send the same DELETE again and verify it returns 404 too.
       """)
-  void deleteProductRemovesProduct() {
+  void deleteProductRemovesProductTest() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
     String adminToken = adminToken();
 
@@ -461,7 +461,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Verify the product still exists: GET /products/{id} returns 200.
       """)
-  void deleteWithoutValidTokenReturns401(String caseName, String token) {
+  void deleteWithoutValidTokenReturns401Test(String caseName, String token) {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.delete(created.id(), token);
@@ -488,7 +488,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       3. Verify the response status is 403 and the message is "Forbidden".
       4. Verify the product still exists: GET /products/{id} returns 200.
       """)
-  void deleteAsCustomerReturns403() {
+  void deleteAsCustomerReturns403Test() {
     ProductResponse created = createProduct(ProductRequestFactory.valid(catalogueProduct()));
 
     Response response = products.delete(created.id(), customerToken());
@@ -508,7 +508,7 @@ public class ProductsWriteTest extends BaseProductsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void deleteUnknownProductReturns404() {
+  void deleteUnknownProductReturns404Test() {
     Response response = products.delete("no-such-product", adminToken());
 
     assertThat(response.statusCode()).isEqualTo(404);

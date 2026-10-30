@@ -34,7 +34,7 @@ public class ImagesTest extends BaseApiTest {
       3. Verify every image has an id, a file name, a title and the author and source data.
       4. Verify the image ids are unique.
       """)
-  void getImagesReturnsAllImages() {
+  void getImagesReturnsAllImagesTest() {
     Response response = images.getImages();
 
     assertThat(response.statusCode()).as("get all images").isEqualTo(200);
@@ -61,7 +61,7 @@ public class ImagesTest extends BaseApiTest {
       2. Request GET /images and verify the response status is 200.
       3. Verify the image of every product of the page is in the list of images.
       """)
-  void getImagesContainsCatalogueImages() {
+  void getImagesContainsCatalogueImagesTest() {
     List<ProductResponse> catalogue =
         new ProductsClient(SPEC).getProducts(1).as(ProductPage.class).data();
 

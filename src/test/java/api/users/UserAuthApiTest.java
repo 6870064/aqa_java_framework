@@ -30,7 +30,7 @@ public class UserAuthApiTest extends BaseApiTest {
       3. Verify the response status is 200.
       4. Verify the body: non-blank 'access_token', 'token_type' is 'bearer', 'expires_in' is present.
       """)
-  void loginReturnsAccessToken() {
+  void loginReturnsAccessTokenTest() {
     Response response = new UsersClient(SPEC).login(new LoginRequest(
         Config.customerEmail(),
         Config.customerPassword()));
@@ -55,7 +55,7 @@ public class UserAuthApiTest extends BaseApiTest {
       3. Verify the response status is 401.
       4. Verify the body field 'error' is 'Unauthorized'.
       """)
-  void loginWithInvalidCredentials() {
+  void loginWithInvalidCredentialsTest() {
     Response response = new UsersClient(SPEC).login(new LoginRequest(
         "invalid_email@example.com", "qwerty123"));
 

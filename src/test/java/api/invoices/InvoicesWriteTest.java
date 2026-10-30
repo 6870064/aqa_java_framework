@@ -67,7 +67,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       6. Read the invoice with GET /invoices/{id}: status AWAITING_FULFILLMENT and one line with the
          product, quantity 2 and price 20.
       """)
-  void createInvoiceReturnsCreatedInvoice() {
+  void createInvoiceReturnsCreatedInvoiceTest() {
     InvoiceRequest request = validRequest(cartWithProduct(2));
 
     Response response = invoices.create(request, tokenOf(fixtures().buyer()));
@@ -116,7 +116,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       4. Verify the payment method equals the sent one and every detail equals the sent value (a
          cash-on-delivery payment has empty details).
       """)
-  void createInvoiceStoresPayment(String caseName, PaymentRequest payment) {
+  void createInvoiceStoresPaymentTest(String caseName, PaymentRequest payment) {
     InvoiceRequest request = validRequest(cartWithProduct(1)).withPayment(payment);
 
     Response response = invoices.create(request, tokenOf(fixtures().buyer()));
@@ -157,7 +157,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 201.
       4. Verify subtotal 30, discount 15 percent which is 4.5, eco discount 0 and total 25.5.
       """)
-  void createInvoiceAppliesCartDiscount() {
+  void createInvoiceAppliesCartDiscountTest() {
     String cartId = cartWithRentalAndRegularProduct();
 
     Response response = invoices.create(validRequest(cartId), tokenOf(fixtures().buyer()));
@@ -192,7 +192,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly the expected keys, each with at least one message.
       """)
-  void createInvoiceWithInvalidDataReturns422(
+  void createInvoiceWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<InvoiceRequest> change, String[] keys) {
     InvoiceRequest request = change.apply(validRequest(cartWithProduct(1)));
 
@@ -243,7 +243,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       2. Send POST /invoices without a token.
       3. Verify the response status is 401 and the message is "Unauthorized".
       """)
-  void createInvoiceWithoutTokenReturns401() {
+  void createInvoiceWithoutTokenReturns401Test() {
     Response response = invoices.create(validRequest(cartWithProduct(1)), null);
 
     assertThat(response.statusCode()).as("create an invoice without a token").isEqualTo(401);
@@ -264,7 +264,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 404.
       4. Request GET /invoices again and verify the total did not change.
       """)
-  void createInvoiceForUnknownCartStoresNothing() {
+  void createInvoiceForUnknownCartStoresNothingTest() {
     String token = tokenOf(fixtures().buyer());
     int before = invoices.getInvoices(Map.of(), token).as(InvoicePage.class).total();
 
@@ -294,7 +294,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       2. Send POST /invoices with the buyer's token.
       3. Verify the response status is 422.
       """)
-  void createInvoiceWithInvalidPaymentDetailsReturns422(String caseName, PaymentRequest payment) {
+  void createInvoiceWithInvalidPaymentDetailsReturns422Test(String caseName, PaymentRequest payment) {
     InvoiceRequest request = validRequest(cartWithProduct(1)).withPayment(payment);
 
     Response response = invoices.create(request, tokenOf(fixtures().buyer()));
@@ -326,7 +326,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       4. Read the invoice with the admin token and verify it has no user and one line.
       5. Request it with the token of a buyer and verify the status is 404.
       """)
-  void createGuestInvoice() {
+  void createGuestInvoiceTest() {
     InvoiceRequest request = InvoiceRequestFactory.validGuest(cartWithProduct(2),
         fixtures().address());
 
@@ -362,7 +362,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 422.
       4. Verify 'errors' has exactly the expected keys, each with at least one message.
       """)
-  void createGuestInvoiceWithInvalidDataReturns422(
+  void createGuestInvoiceWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<InvoiceRequest> change, String[] keys) {
     InvoiceRequest request = change.apply(
         InvoiceRequestFactory.validGuest(cartWithProduct(1), fixtures().address()));
@@ -405,7 +405,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 200 and the body is {"success": true}.
       4. Read the invoice and verify the new street, while number, status and total are unchanged.
       """)
-  void updateInvoiceReplacesBillingAddress() {
+  void updateInvoiceReplacesBillingAddressTest() {
     InvoiceResponse created = createBuyerInvoice();
     InvoiceRequest changed = validRequest(cartWithProduct(1));
 
@@ -439,7 +439,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 422 and the error body has exactly the expected keys.
       4. Read the invoice and verify its street did not change.
       """)
-  void updateInvoiceWithInvalidDataReturns422(
+  void updateInvoiceWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<InvoiceRequest> change, String[] keys) {
     InvoiceResponse created = createBuyerInvoice();
     InvoiceRequest request = change.apply(validRequest(cartWithProduct(1)));
@@ -479,7 +479,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 404 and the message is "Requested item not found".
       4. Read the invoice and verify its street did not change.
       """)
-  void updateInvoiceOfAnotherUserReturns404(String who) {
+  void updateInvoiceOfAnotherUserReturns404Test(String who) {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.update(created.id(), validRequest(cartWithProduct(1)),
@@ -508,7 +508,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Create an invoice and send PUT /invoices/{id} without a token.
       4. Verify the response status is 401.
       """)
-  void updateUnknownInvoiceReturns404AndWithoutTokenReturns401() {
+  void updateUnknownInvoiceReturns404AndWithoutTokenReturns401Test() {
     InvoiceRequest request = validRequest(cartWithProduct(1));
     InvoiceResponse created = createBuyerInvoice();
 
@@ -536,7 +536,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Read the invoice with the admin token.
       4. Verify the total is still 40, the number and the owner are unchanged.
       """)
-  void updateInvoiceIgnoresProtectedFields() {
+  void updateInvoiceIgnoresProtectedFieldsTest() {
     InvoiceResponse created = createBuyerInvoice();
     Map<String, Object> body = new ObjectMapper().convertValue(
         validRequest(cartWithProduct(1)), new TypeReference<>() { });
@@ -566,7 +566,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       4. Read the invoice and verify the new street, while city, postal code, status and total are
          unchanged.
       """)
-  void patchChangesOnlyStreet() {
+  void patchChangesOnlyStreetTest() {
     InvoiceResponse created = createBuyerInvoice();
     String newStreet = "AQA " + InvoiceRequestFactory.uniqueWord() + " street";
 
@@ -596,7 +596,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 200.
       4. Read the invoice and verify the invoice date is the 2nd of January 2026.
       """)
-  void patchChangesInvoiceDate() {
+  void patchChangesInvoiceDateTest() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.patch(created.id(), InvoicePatchRequest.ofInvoiceDate("2026-01-02"),
@@ -625,7 +625,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       4. Verify the error body has exactly one key, the invalid field, with at least one message.
       5. Read the invoice and verify its street, city and date did not change.
       """)
-  void patchWithInvalidDataReturns422(
+  void patchWithInvalidDataReturns422Test(
       String caseName, InvoicePatchRequest changes, String errorField) {
     InvoiceResponse created = createBuyerInvoice();
     InvoiceResponse before = readAsAdmin(created.id());
@@ -674,7 +674,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 404 and the message is "Requested item not found".
       4. Read the invoice and verify its street did not change.
       """)
-  void patchInvoiceOfAnotherUserReturns404(String who) {
+  void patchInvoiceOfAnotherUserReturns404Test(String who) {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.patch(created.id(), InvoicePatchRequest.ofStreet("Other street 1"),
@@ -699,7 +699,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Create an invoice and send PATCH /invoices/{id} without a token.
       4. Verify the response status is 401.
       """)
-  void patchUnknownInvoiceReturns404AndWithoutTokenReturns401() {
+  void patchUnknownInvoiceReturns404AndWithoutTokenReturns401Test() {
     InvoiceResponse created = createBuyerInvoice();
     InvoicePatchRequest changes = InvoicePatchRequest.ofStreet("Other street 1");
 
@@ -726,7 +726,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
          Austrian).
       3. Verify the response status is 422.
       """)
-  void patchWithCityOfAnotherPlaceReturns422() {
+  void patchWithCityOfAnotherPlaceReturns422Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.patch(created.id(), InvoicePatchRequest.ofCity("Berlin"),
@@ -753,7 +753,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 200 and the body is {"success": true}.
       4. Read the invoice and verify the status and the status message.
       """)
-  void adminSetsStatus(String status) {
+  void adminSetsStatusTest(String status) {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.updateStatus(created.id(),
@@ -787,7 +787,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 422 and 'errors' names the field 'status'.
       4. Read the invoice and verify its status is still AWAITING_FULFILLMENT.
       """)
-  void setInvalidStatusReturns422(String caseName, String status) {
+  void setInvalidStatusReturns422Test(String caseName, String status) {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.updateStatus(created.id(), InvoiceStatusRequest.of(status),
@@ -824,7 +824,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 200 for 5 and 50 characters, and 422 with 'errors' naming
          'status_message' for 4 and 51.
       """)
-  void statusMessageLengthIsChecked(String caseName, String message, boolean accepted) {
+  void statusMessageLengthIsCheckedTest(String caseName, String message, boolean accepted) {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.updateStatus(created.id(),
@@ -860,7 +860,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Create an invoice and send PUT /invoices/{id}/status with SHIPPED and without a token.
       4. Verify the response status is 401 and the invoice status is still AWAITING_FULFILLMENT.
       """)
-  void setStatusOfUnknownInvoiceReturns404AndWithoutTokenReturns401() {
+  void setStatusOfUnknownInvoiceReturns404AndWithoutTokenReturns401Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response unknown = invoices.updateStatus("no-such-invoice",
@@ -888,7 +888,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
       3. Verify the response status is 403.
       4. Read the invoice and verify its status is still AWAITING_FULFILLMENT.
       """)
-  void setStatusAsUserReturns403() {
+  void setStatusAsUserReturns403Test() {
     InvoiceResponse created = createBuyerInvoice();
 
     Response response = invoices.updateStatus(created.id(), InvoiceStatusRequest.of("SHIPPED"),

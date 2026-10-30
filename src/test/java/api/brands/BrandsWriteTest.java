@@ -61,7 +61,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       4. Verify the body: name and slug equal the request; 'id' is generated.
       5. Read the brand with GET /brands/{id} and verify it exists with the same name and slug.
       """)
-  void createBrandReturnsCreatedBrand() {
+  void createBrandReturnsCreatedBrandTest() {
     BrandRequest request = BrandRequestFactory.valid();
 
     Response response = brands.create(request, adminToken());
@@ -89,7 +89,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 201.
       4. Verify the two brands have different ids.
       """)
-  void createBrandWithTakenNameReturns201() {
+  void createBrandWithTakenNameReturns201Test() {
     Brand first = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.create(
@@ -116,7 +116,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Send POST /brands with the admin token.
       3. Verify the response status is 201.
       """)
-  void createBrandWithAcceptedValues(String caseName, UnaryOperator<BrandRequest> change) {
+  void createBrandWithAcceptedValuesTest(String caseName, UnaryOperator<BrandRequest> change) {
     BrandRequest request = change.apply(BrandRequestFactory.valid());
 
     Response response = brands.create(request, adminToken());
@@ -154,7 +154,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 422.
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       """)
-  void createBrandWithInvalidDataReturns422(
+  void createBrandWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<BrandRequest> change, String errorField) {
     BrandRequest request = change.apply(BrandRequestFactory.valid());
 
@@ -193,7 +193,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 409.
       4. Verify the first message of the 'slug' error says the brand already exists.
       """)
-  void createBrandWithTakenSlugReturns409() {
+  void createBrandWithTakenSlugReturns409Test() {
     Brand first = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.create(
@@ -216,7 +216,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Send POST /brands without a token.
       3. Verify the response status is 401.
       """)
-  void createBrandWithoutTokenReturns401() {
+  void createBrandWithoutTokenReturns401Test() {
     Response response = brands.create(BrandRequestFactory.valid(), null);
 
     registerIfCreated(response);
@@ -236,7 +236,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 200 and the body is {"success": true}.
       4. Read the brand with GET /brands/{id} and verify it has the new name and slug.
       """)
-  void updateBrandReplacesData() {
+  void updateBrandReplacesDataTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
     BrandRequest changed = BrandRequestFactory.valid();
 
@@ -266,7 +266,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       5. Read the brand and verify it did not change.
       """)
-  void updateBrandWithInvalidDataReturns422(
+  void updateBrandWithInvalidDataReturns422Test(
       String caseName, UnaryOperator<BrandRequest> change, String errorField) {
     Brand created = createBrand(BrandRequestFactory.valid());
     BrandRequest request = change.apply(BrandRequestFactory.valid());
@@ -301,7 +301,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 409.
       4. Read the first brand and verify it did not change.
       """)
-  void updateBrandWithTakenSlugReturns409() {
+  void updateBrandWithTakenSlugReturns409Test() {
     Brand first = createBrand(BrandRequestFactory.valid());
     Brand second = createBrand(BrandRequestFactory.valid());
 
@@ -323,7 +323,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void updateUnknownBrandReturns404() {
+  void updateUnknownBrandReturns404Test() {
     Response response = brands.update("no-such-brand", BrandRequestFactory.valid(), adminToken());
 
     assertThat(response.statusCode()).as("replace an unknown brand").isEqualTo(404);
@@ -343,7 +343,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 401.
       4. Read the brand and verify it did not change.
       """)
-  void updateBrandWithoutTokenReturns401() {
+  void updateBrandWithoutTokenReturns401Test() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.update(created.id(), BrandRequestFactory.valid(), null);
@@ -366,7 +366,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 200 and the body is {"success": true}.
       4. Read the brand and verify the name is new and the slug is unchanged.
       """)
-  void patchChangesOnlyName() {
+  void patchChangesOnlyNameTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
     String newName = uniqueWord() + " Renamed";
 
@@ -391,7 +391,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 200.
       4. Read the brand and verify the slug is new and the name is unchanged.
       """)
-  void patchChangesOnlySlug() {
+  void patchChangesOnlySlugTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
     String newSlug = uniqueWord();
 
@@ -421,7 +421,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       4. Verify the error body has exactly one key: the invalid field, with at least one message.
       5. Read the brand and verify it did not change.
       """)
-  void patchWithInvalidDataReturns422(
+  void patchWithInvalidDataReturns422Test(
       String caseName, BrandPatchRequest changes, String errorField) {
     Brand created = createBrand(BrandRequestFactory.valid());
 
@@ -460,7 +460,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       4. Verify the first message of the 'slug' error says the brand already exists.
       5. Read the first brand and verify it did not change.
       """)
-  void patchWithTakenSlugReturns409() {
+  void patchWithTakenSlugReturns409Test() {
     Brand first = createBrand(BrandRequestFactory.valid());
     Brand second = createBrand(BrandRequestFactory.valid());
 
@@ -486,7 +486,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Send PATCH /brands/{id} with the admin token and the slug the brand already has.
       3. Verify the response status is 200.
       """)
-  void patchWithOwnSlugReturns200() {
+  void patchWithOwnSlugReturns200Test() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.patch(created.id(), BrandPatchRequest.ofSlug(created.slug()),
@@ -505,7 +505,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void patchUnknownBrandReturns404() {
+  void patchUnknownBrandReturns404Test() {
     Response response = brands.patch("no-such-brand", BrandPatchRequest.ofName("Any name"),
         adminToken());
 
@@ -526,7 +526,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 401.
       4. Read the brand and verify it did not change.
       """)
-  void patchBrandWithoutTokenReturns401() {
+  void patchBrandWithoutTokenReturns401Test() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.patch(created.id(), BrandPatchRequest.ofName("Any name"), null);
@@ -550,7 +550,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       4. Verify GET /brands/{id} now returns 404.
       5. Send the same DELETE again and verify it returns 404 too.
       """)
-  void deleteBrandRemovesBrand() {
+  void deleteBrandRemovesBrandTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
     String adminToken = adminToken();
 
@@ -579,7 +579,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 401 and the message is "Unauthorized".
       4. Verify the brand still exists: GET /brands/{id} returns 200.
       """)
-  void deleteWithoutValidTokenReturns401(String caseName, String token) {
+  void deleteWithoutValidTokenReturns401Test(String caseName, String token) {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.delete(created.id(), token);
@@ -608,7 +608,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       3. Verify the response status is 403 and the message is "Forbidden".
       4. Verify the brand still exists: GET /brands/{id} returns 200.
       """)
-  void deleteAsCustomerReturns403() {
+  void deleteAsCustomerReturns403Test() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
     Response response = brands.delete(created.id(), customerToken());
@@ -630,7 +630,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Requested item not found".
       """)
-  void deleteUnknownBrandReturns404() {
+  void deleteUnknownBrandReturns404Test() {
     Response response = brands.delete("no-such-brand", adminToken());
 
     assertThat(response.statusCode()).as("delete an unknown brand").isEqualTo(404);
@@ -651,7 +651,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
       5. Verify the brand still exists: GET /brands/{id} returns 200.
       6. Delete the product (so that the brand can be cleaned up).
       """)
-  void deleteBrandUsedByProductReturns409() {
+  void deleteBrandUsedByProductReturns409Test() {
     Brand created = createBrand(BrandRequestFactory.valid());
     ProductsClient products = new ProductsClient(SPEC);
     String adminToken = adminToken();

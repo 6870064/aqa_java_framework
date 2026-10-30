@@ -55,7 +55,7 @@ public class CartsWriteTest extends BaseCartsTest {
       2. Verify the response status is 201 and the body has a non-blank 'id'.
       3. Read the cart with GET /carts/{id} and verify it exists and is empty.
       """)
-  void createCartReturnsId() {
+  void createCartReturnsIdTest() {
     Response response = carts.create();
 
     assertThat(response.statusCode()).as("create a cart").isEqualTo(201);
@@ -77,7 +77,7 @@ public class CartsWriteTest extends BaseCartsTest {
       2. Verify the response status is 201.
       3. Read the cart and verify its lat is 52.37 and its lng is 4.9.
       """)
-  void createCartWithCoordinates() {
+  void createCartWithCoordinatesTest() {
     Response response = carts.create(new CartCreateRequest(52.37, 4.9));
 
     assertThat(response.statusCode()).as("create a cart with coordinates").isEqualTo(201);
@@ -99,7 +99,7 @@ public class CartsWriteTest extends BaseCartsTest {
       1. Send POST /carts with the JSON body {"lat": "abc", "lng": "xyz"}.
       2. Verify the response status is 422.
       """)
-  void createCartWithTextCoordinatesReturns422() {
+  void createCartWithTextCoordinatesReturns422Test() {
     Response response = carts.create(Map.of("lat", "abc", "lng", "xyz"));
 
     if (response.statusCode() == 201) {
@@ -121,7 +121,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 200 and the result is "item added or updated".
       4. Read the cart and verify it holds one item with that product and quantity 2.
       """)
-  void addItemAddsProduct() {
+  void addItemAddsProductTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
 
@@ -147,7 +147,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify both responses have status 200.
       4. Read the cart and verify it holds two items: each product with its own quantity.
       """)
-  void addTwoProductsMakesTwoLines() {
+  void addTwoProductsMakesTwoLinesTest() {
     String cartId = createCart();
     ProductResponse first = createOwnProduct();
     ProductResponse second = createOwnProduct();
@@ -180,7 +180,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify both responses have status 200.
       4. Read the cart and verify it holds one item for the product with quantity 5.
       """)
-  void addSameProductTwiceSumsQuantity() {
+  void addSameProductTwiceSumsQuantityTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
 
@@ -207,7 +207,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 200.
       4. Read the cart and verify the item has that quantity.
       """)
-  void addItemWithQuantityAtLimit(int quantity) {
+  void addItemWithQuantityAtLimitTest(int quantity) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
 
@@ -238,7 +238,7 @@ public class CartsWriteTest extends BaseCartsTest {
       4. Verify 'errors' has exactly one key, the invalid field, with at least one message.
       5. Read the cart and verify it is still empty.
       """)
-  void addItemWithInvalidDataReturns422(
+  void addItemWithInvalidDataReturns422Test(
       String caseName, Function<String, CartItemRequest> request, String errorField) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
@@ -280,7 +280,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 422.
       4. Verify 'errors' has exactly one key: 'quantity'.
       """)
-  void addItemWithNonIntegerQuantityReturns422(Object quantity) {
+  void addItemWithNonIntegerQuantityReturns422Test(Object quantity) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
 
@@ -307,7 +307,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 404.
       4. Verify the message is "Cart not found".
       """)
-  void addItemToUnknownCartReturns404() {
+  void addItemToUnknownCartReturns404Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = carts.addItem("no-such-cart", new CartItemRequest(product.id(), 1));
@@ -328,7 +328,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 400 and the message says only one Thor Hammer is allowed.
       4. Read the cart and verify it is still empty.
       """)
-  void addTwoThorHammersReturns400() {
+  void addTwoThorHammersReturns400Test() {
     String cartId = createCart();
 
     Response response = carts.addItem(cartId, new CartItemRequest(thorHammerId(), 2));
@@ -352,7 +352,7 @@ public class CartsWriteTest extends BaseCartsTest {
       4. Verify the response status is 400 and the message says only one Thor Hammer is allowed.
       5. Read the cart and verify the Thor Hammer is still there once, with quantity 1.
       """)
-  void addThorHammerTwiceReturns400() {
+  void addThorHammerTwiceReturns400Test() {
     String cartId = createCart();
     String thorHammerId = thorHammerId();
     Response first = carts.addItem(cartId, new CartItemRequest(thorHammerId, 1));
@@ -381,7 +381,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 200 and the result is "item added or updated".
       4. Read the cart and verify the item has quantity 7 (not 9).
       """)
-  void updateQuantitySetsQuantity() {
+  void updateQuantitySetsQuantityTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 2);
@@ -410,7 +410,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 200.
       4. Read the cart and verify the item has that quantity.
       """)
-  void updateQuantityAtLimit(int quantity) {
+  void updateQuantityAtLimitTest(int quantity) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 2);
@@ -440,7 +440,7 @@ public class CartsWriteTest extends BaseCartsTest {
       4. Verify 'errors' has exactly one key, the invalid field, with at least one message.
       5. Read the cart and verify the item still has quantity 2.
       """)
-  void updateQuantityWithInvalidDataReturns422(
+  void updateQuantityWithInvalidDataReturns422Test(
       String caseName, Function<String, CartItemRequest> request, String errorField) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
@@ -474,7 +474,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 422.
       4. Verify 'errors' has exactly one key: 'quantity'.
       """)
-  void updateQuantityWithNonIntegerReturns422(Object quantity) {
+  void updateQuantityWithNonIntegerReturns422Test(Object quantity) {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 2);
@@ -497,7 +497,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 404.
       4. Verify the message is "Cart doesn't exist".
       """)
-  void updateQuantityInUnknownCartReturns404() {
+  void updateQuantityInUnknownCartReturns404Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = carts.updateQuantity("no-such-cart", new CartItemRequest(product.id(), 3));
@@ -518,7 +518,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 400 and the message says only one Thor Hammer is allowed.
       4. Read the cart and verify the Thor Hammer still has quantity 1.
       """)
-  void updateQuantityOfThorHammerToTwoReturns400() {
+  void updateQuantityOfThorHammerToTwoReturns400Test() {
     String cartId = createCart();
     String thorHammerId = thorHammerId();
     addToCart(cartId, thorHammerId, 1);
@@ -545,7 +545,7 @@ public class CartsWriteTest extends BaseCartsTest {
       2. Send PUT /carts/{id}/product/quantity with the product id and quantity 3.
       3. Verify the response status is 404.
       """)
-  void updateQuantityOfProductNotInCartReturns404() {
+  void updateQuantityOfProductNotInCartReturns404Test() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
 
@@ -568,7 +568,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 204 and the body is empty.
       4. Read the cart and verify only the second product is left.
       """)
-  void removeProductRemovesOnlyThatProduct() {
+  void removeProductRemovesOnlyThatProductTest() {
     String cartId = createCart();
     ProductResponse first = createOwnProduct();
     ProductResponse second = createOwnProduct();
@@ -595,7 +595,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 204.
       4. Read the cart and verify the first product is still there.
       """)
-  void removeProductNotInCartReturns204() {
+  void removeProductNotInCartReturns204Test() {
     String cartId = createCart();
     ProductResponse inCart = createOwnProduct();
     ProductResponse notInCart = createOwnProduct();
@@ -621,7 +621,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Verify the response status is 404.
       4. Verify the message is "Cart doesnt exists".
       """)
-  void removeProductFromUnknownCartReturns404() {
+  void removeProductFromUnknownCartReturns404Test() {
     ProductResponse product = createOwnProduct();
 
     Response response = carts.removeProduct("no-such-cart", product.id());
@@ -646,7 +646,7 @@ public class CartsWriteTest extends BaseCartsTest {
       4. Verify GET /carts/{id} now returns 404.
       5. Send the same DELETE again and verify it returns 404 too.
       """)
-  void deleteCartRemovesCart() {
+  void deleteCartRemovesCartTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 1);
@@ -670,7 +670,7 @@ public class CartsWriteTest extends BaseCartsTest {
       3. Send PUT /carts/{id}/product/quantity: verify the status is 404.
       4. Send DELETE /carts/{id}/product/{productId}: verify the status is 404.
       """)
-  void deletedCartIsNotFoundByOtherEndpoints() {
+  void deletedCartIsNotFoundByOtherEndpointsTest() {
     String cartId = createCart();
     ProductResponse product = createOwnProduct();
     addToCart(cartId, product.id(), 1);
@@ -696,7 +696,7 @@ public class CartsWriteTest extends BaseCartsTest {
       2. Verify the response status is 404.
       3. Verify the message is "Cart doesnt exists".
       """)
-  void deleteUnknownCartReturns404() {
+  void deleteUnknownCartReturns404Test() {
     Response response = carts.delete("no-such-cart");
 
     assertThat(response.statusCode()).as("delete an unknown cart").isEqualTo(404);
