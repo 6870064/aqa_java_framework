@@ -26,6 +26,7 @@ import static helpers.ProductSpecRequestFactory.MAX_VALUE_LENGTH;
 import static helpers.ProductSpecRequestFactory.nameOfLength;
 import static helpers.ProductSpecRequestFactory.ofLength;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of the product specifications: {@code POST} (add), {@code PUT}
@@ -69,13 +70,14 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
 
     assertThat(response.statusCode()).isEqualTo(201);
     ProductSpec created = response.as(ProductSpec.class);
-    assertThat(created.id()).isNotBlank();
-    assertThat(created.productId()).isEqualTo(product.id());
-    assertThat(created.specName()).isEqualTo(request.specName());
-    assertThat(created.specValue()).isEqualTo(request.specValue());
-    assertThat(created.specUnit()).isEqualTo(request.specUnit());
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(created.id()).isNotBlank(),
+        () -> assertThat(created.productId()).isEqualTo(product.id()),
+        () -> assertThat(created.specName()).isEqualTo(request.specName()),
+        () -> assertThat(created.specValue()).isEqualTo(request.specValue()),
+        () -> assertThat(created.specUnit()).isEqualTo(request.specUnit()),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   /**
@@ -97,9 +99,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
 
     assertThat(response.statusCode()).isEqualTo(201);
     ProductSpec created = response.as(ProductSpec.class);
-    assertThat(created.specName()).isEqualTo(request.specName());
-    assertThat(created.specValue()).isEqualTo(request.specValue());
-    assertThat(created.specUnit()).isNull();
+    assertAll(
+        () -> assertThat(created.specName()).isEqualTo(request.specName()),
+        () -> assertThat(created.specValue()).isEqualTo(request.specValue()),
+        () -> assertThat(created.specUnit()).isNull());
   }
 
   /**
@@ -186,9 +189,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
         change.apply(ProductSpecRequestFactory.valid()), adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("errors")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList("errors." + errorField)).isNotEmpty();
-    assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("errors")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList("errors." + errorField)).isNotEmpty(),
+        () -> assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty());
   }
 
   static Stream<Arguments> invalidSpecs() {
@@ -227,8 +231,9 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.create(product.id(), ProductSpecRequestFactory.valid(), token);
 
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized");
-    assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized"),
+        () -> assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty());
   }
 
   /**
@@ -250,8 +255,9 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.create(product.id(), ProductSpecRequestFactory.valid(),
         customerToken());
 
-    assertThat(response.statusCode()).isEqualTo(403);
-    assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty();
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(403),
+        () -> assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty());
   }
 
   /**
@@ -298,10 +304,11 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).isTrue();
     ProductSpec read = specs.getSpec(product.id(), created.id()).as(ProductSpec.class);
-    assertThat(read.specName()).isEqualTo(request.specName());
-    assertThat(read.specValue()).isEqualTo("7");
-    assertThat(read.specUnit()).isEqualTo("cm");
-    assertThat(read.productId()).isEqualTo(product.id());
+    assertAll(
+        () -> assertThat(read.specName()).isEqualTo(request.specName()),
+        () -> assertThat(read.specValue()).isEqualTo("7"),
+        () -> assertThat(read.specUnit()).isEqualTo("cm"),
+        () -> assertThat(read.productId()).isEqualTo(product.id()));
   }
 
   /**
@@ -325,9 +332,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductSpec read = specs.getSpec(product.id(), created.id()).as(ProductSpec.class);
-    assertThat(read.specValue()).isEqualTo("43");
-    assertThat(read.specName()).isEqualTo(created.specName());
-    assertThat(read.specUnit()).isEqualTo(created.specUnit());
+    assertAll(
+        () -> assertThat(read.specValue()).isEqualTo("43"),
+        () -> assertThat(read.specName()).isEqualTo(created.specName()),
+        () -> assertThat(read.specUnit()).isEqualTo(created.specUnit()));
   }
 
   /**
@@ -356,10 +364,11 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.update(product.id(), created.id(), request, adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("errors")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList("errors." + errorField)).isNotEmpty();
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("errors")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList("errors." + errorField)).isNotEmpty(),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   static Stream<Arguments> invalidUpdates() {
@@ -415,9 +424,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
         ProductSpecUpdateRequest.ofValue("hijacked"), adminToken());
 
     assertThat(response.statusCode()).isEqualTo(404);
-    assertThat(response.jsonPath().getString("message")).isEqualTo(NOT_FOUND);
-    assertThat(specs.getSpec(owner.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo(NOT_FOUND),
+        () -> assertThat(specs.getSpec(owner.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   /**
@@ -444,9 +454,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
         ProductSpecUpdateRequest.ofValue("hijacked"), token);
 
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized");
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized"),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   /**
@@ -469,9 +480,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.update(product.id(), created.id(),
         ProductSpecUpdateRequest.ofValue("hijacked"), customerToken());
 
-    assertThat(response.statusCode()).isEqualTo(403);
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(403),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   // ---------------------------------------------------------------- DELETE /products/{id}/specs/{specId}
@@ -495,9 +507,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.delete(product.id(), created.id(), adminToken());
 
     assertThat(response.statusCode()).isEqualTo(204);
-    assertThat(response.asString()).isEmpty();
-    assertThat(specs.getSpec(product.id(), created.id()).statusCode()).isEqualTo(404);
-    assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty();
+    assertAll(
+        () -> assertThat(response.asString()).isEmpty(),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).statusCode()).isEqualTo(404),
+        () -> assertThat(specs.getSpecs(product.id()).as(ProductSpec[].class)).isEmpty());
   }
 
   /**
@@ -523,9 +536,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
     Response response = specs.delete(product.id(), created.id(), token);
 
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized");
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized"),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   /**
@@ -547,9 +561,10 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
 
     Response response = specs.delete(product.id(), created.id(), customerToken());
 
-    assertThat(response.statusCode()).isEqualTo(403);
-    assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(403),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).as(ProductSpec.class))
+            .isEqualTo(created));
   }
 
   /**
@@ -593,11 +608,12 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
 
     int deleteStatus = products.delete(product.id(), adminToken()).statusCode();
 
-    assertThat(deleteStatus).isEqualTo(204);
-    assertThat(specs.getSpec(product.id(), created.id()).statusCode()).isEqualTo(404);
-    assertThat(List.of(specs.getSpecNames().as(ProductSpecName[].class)))
-        .extracting(ProductSpecName::name)
-        .doesNotContain(created.specName());
+    assertAll(
+        () -> assertThat(deleteStatus).isEqualTo(204),
+        () -> assertThat(specs.getSpec(product.id(), created.id()).statusCode()).isEqualTo(404),
+        () -> assertThat(List.of(specs.getSpecNames().as(ProductSpecName[].class)))
+            .extracting(ProductSpecName::name)
+            .doesNotContain(created.specName()));
   }
 
   // ---------------------------------------------------------------- shared case sources

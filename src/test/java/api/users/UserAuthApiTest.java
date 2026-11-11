@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import tags.Smoke;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * API tests for user authentication ({@code POST /users/login}).
@@ -37,9 +38,10 @@ public class UserAuthApiTest extends BaseApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     LoginResponse login = response.as(LoginResponse.class);
-    assertThat(login.accessToken()).isNotBlank();
-    assertThat(login.tokenType()).isEqualTo("bearer");
-    assertThat(login.expiresIn()).isNotNull();
+    assertAll(
+        () -> assertThat(login.accessToken()).isNotBlank(),
+        () -> assertThat(login.tokenType()).isEqualTo("bearer"),
+        () -> assertThat(login.expiresIn()).isNotNull());
   }
 
 

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public class GetAllUsersTests extends BaseAuthApiTest {
 
@@ -37,15 +38,17 @@ public class GetAllUsersTests extends BaseAuthApiTest {
     assertThat(response.statusCode()).isEqualTo(200);
     UsersPage page = response.as(UsersPage.class);
 
-    assertThat(page.currentPage()).isEqualTo(pageNumber);
-    assertThat(page.data()).isNotEmpty().hasSizeLessThanOrEqualTo(page.perPage());
-    assertThat(page.lastPage())
-        .isEqualTo((int) Math.ceil((double) page.total() / page.perPage()));
-    assertThat(page.from()).isEqualTo(pageNumber);
-    assertThat(page.to()).isEqualTo(page.data().size());
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(pageNumber),
+        () -> assertThat(page.data()).isNotEmpty().hasSizeLessThanOrEqualTo(page.perPage()),
+        () -> assertThat(page.lastPage())
+            .isEqualTo((int) Math.ceil((double) page.total() / page.perPage())),
+        () -> assertThat(page.from()).isEqualTo(pageNumber),
+        () -> assertThat(page.to()).isEqualTo(page.data().size()));
 
-    assertThat(page.data()).extracting(UserListItem::id).doesNotHaveDuplicates();
-    assertThat(response.asString()).doesNotContain("\"password\"");
+    assertAll(
+        () -> assertThat(page.data()).extracting(UserListItem::id).doesNotHaveDuplicates(),
+        () -> assertThat(response.asString()).doesNotContain("\"password\""));
   }
 
   /**

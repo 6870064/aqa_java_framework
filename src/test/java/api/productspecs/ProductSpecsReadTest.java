@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of the product specifications: the specifications of a product,
@@ -160,8 +161,9 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
     Response response = specs.getSpec(other.id(), spec.id());
 
     assertThat(response.statusCode()).isEqualTo(404);
-    assertThat(response.jsonPath().getString("message")).isEqualTo(NOT_FOUND);
-    assertThat(specs.getSpec(owner.id(), spec.id()).statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo(NOT_FOUND),
+        () -> assertThat(specs.getSpec(owner.id(), spec.id()).statusCode()).isEqualTo(200));
   }
 
   // ---------------------------------------------------------------- GET /product-specs/names
@@ -183,13 +185,14 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<ProductSpecName> names = List.of(response.as(ProductSpecName[].class));
-    assertThat(names).isNotEmpty().allSatisfy(entry -> {
-      assertThat(entry.name()).isNotBlank();
-      assertThat(entry.values()).isNotEmpty();
-    });
-    assertThat(names).extracting(ProductSpecName::name)
-        .doesNotHaveDuplicates()
-        .isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER);
+    assertAll(
+        () -> assertThat(names).isNotEmpty().allSatisfy(entry -> {
+          assertThat(entry.name()).isNotBlank();
+          assertThat(entry.values()).isNotEmpty();
+        }),
+        () -> assertThat(names).extracting(ProductSpecName::name)
+            .doesNotHaveDuplicates()
+            .isSortedAccordingTo(String.CASE_INSENSITIVE_ORDER));
   }
 
   /**
@@ -242,8 +245,9 @@ public class ProductSpecsReadTest extends BaseProductSpecsTest {
 
     int deleteStatus = specs.delete(product.id(), spec.id(), adminToken()).statusCode();
 
-    assertThat(deleteStatus).isEqualTo(204);
-    assertThat(namesOf(specs.getSpecNames())).doesNotContain(spec.specName());
+    assertAll(
+        () -> assertThat(deleteStatus).isEqualTo(204),
+        () -> assertThat(namesOf(specs.getSpecNames())).doesNotContain(spec.specName()));
   }
 
   // ---------------------------------------------------------------- helpers

@@ -45,6 +45,14 @@ public class BasePage {
     return driver.getCurrentUrl();
   }
 
+  /**
+   * Waits until the field is visible, clears it and types the text.
+   *
+   * <p>Not for {@code input[type=file]}: clearing a file input can fail, send the path directly.
+   *
+   * @param locator the input or textarea to fill
+   * @param text    value to type
+   */
   @Step("Fill in the field with '{text}'")
   protected void fill(By locator, String text) {
     WebElement field =
@@ -53,7 +61,12 @@ public class BasePage {
     field.sendKeys(text);
   }
 
-  @Step
+  /**
+   * Returns the header component shared by all pages.
+   *
+   * @return the page header
+   */
+  @Step("Take the page header")
   public Header header() {
     return new Header();
   }

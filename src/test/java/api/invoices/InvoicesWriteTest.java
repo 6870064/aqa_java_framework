@@ -28,6 +28,7 @@ import static helpers.InvoiceRequestFactory.MAX_CITY_LENGTH;
 import static helpers.InvoiceRequestFactory.MAX_STREET_LENGTH;
 import static helpers.InvoiceRequestFactory.ofLength;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /invoices}: creating an invoice ({@code POST}, also as a
@@ -74,29 +75,44 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("create an invoice").isEqualTo(201);
     InvoiceResponse created = response.as(InvoiceResponse.class);
-    assertThat(created.id()).as("id of the created invoice").isNotBlank();
-    assertThat(created.userId()).as("buyer of the invoice").isEqualTo(fixtures().buyer().id());
-    assertThat(created.invoiceNumber()).as("invoice number").matches("INV-\\d+");
-    assertThat(created.billingStreet()).as("billing street").isEqualTo(request.billingStreet());
-    assertThat(created.billingCity()).as("billing city").isEqualTo(request.billingCity());
-    assertThat(created.billingState()).as("billing state").isEqualTo(request.billingState());
-    assertThat(created.billingCountry()).as("billing country")
-        .isEqualTo(request.billingCountry());
-    assertThat(created.billingPostalCode()).as("billing postal code")
-        .isEqualTo(request.billingPostalCode());
-    assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(40.0);
-    assertThat(created.total()).as("invoice total").isEqualTo(40.0);
-    assertThat(created.additionalDiscountAmount()).as("cart discount amount").isZero();
-    assertThat(created.ecoDiscountAmount()).as("eco discount amount").isZero();
+    assertAll(
+        () -> assertThat(created.id()).as("id of the created invoice").isNotBlank(),
+        () -> assertThat(created.userId())
+            .as("buyer of the invoice")
+            .isEqualTo(fixtures().buyer().id()),
+        () -> assertThat(created.invoiceNumber()).as("invoice number").matches("INV-\\d+"),
+        () -> assertThat(created.billingStreet())
+            .as("billing street")
+            .isEqualTo(request.billingStreet()),
+        () -> assertThat(created.billingCity())
+            .as("billing city")
+            .isEqualTo(request.billingCity()),
+        () -> assertThat(created.billingState())
+            .as("billing state")
+            .isEqualTo(request.billingState()),
+        () -> assertThat(created.billingCountry()).as("billing country")
+            .isEqualTo(request.billingCountry()),
+        () -> assertThat(created.billingPostalCode()).as("billing postal code")
+            .isEqualTo(request.billingPostalCode()),
+        () -> assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(40.0),
+        () -> assertThat(created.total()).as("invoice total").isEqualTo(40.0),
+        () -> assertThat(created.additionalDiscountAmount()).as("cart discount amount").isZero(),
+        () -> assertThat(created.ecoDiscountAmount()).as("eco discount amount").isZero());
 
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT");
-    assertThat(read.invoicelines()).as("invoice lines").singleElement().satisfies(line -> {
-      assertThat(line.productId()).as("product of the line").isEqualTo(fixtures().product().id());
-      assertThat(line.quantity()).as("quantity of the line").isEqualTo(2);
-      assertThat(line.unitPrice()).as("unit price of the line")
-          .isEqualTo(InvoiceFixtures.PRODUCT_PRICE);
-    });
+    assertAll(
+        () -> assertThat(read.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT"),
+        () -> assertThat(read.invoicelines())
+            .as("invoice lines")
+            .singleElement()
+            .satisfies(line -> {
+              assertThat(line.productId())
+                  .as("product of the line")
+                  .isEqualTo(fixtures().product().id());
+              assertThat(line.quantity()).as("quantity of the line").isEqualTo(2);
+              assertThat(line.unitPrice()).as("unit price of the line")
+                  .isEqualTo(InvoiceFixtures.PRODUCT_PRICE);
+            }));
   }
 
   /**
@@ -165,12 +181,15 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("create an invoice with a cart discount")
         .isEqualTo(201);
     InvoiceResponse created = response.as(InvoiceResponse.class);
-    assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(30.0);
-    assertThat(created.additionalDiscountPercentage()).as("cart discount percentage")
-        .isEqualTo(15.0);
-    assertThat(created.additionalDiscountAmount()).as("cart discount amount").isEqualTo(4.5);
-    assertThat(created.ecoDiscountAmount()).as("eco discount amount").isZero();
-    assertThat(created.total()).as("invoice total").isEqualTo(25.5);
+    assertAll(
+        () -> assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(30.0),
+        () -> assertThat(created.additionalDiscountPercentage()).as("cart discount percentage")
+            .isEqualTo(15.0),
+        () -> assertThat(created.additionalDiscountAmount())
+            .as("cart discount amount")
+            .isEqualTo(4.5),
+        () -> assertThat(created.ecoDiscountAmount()).as("eco discount amount").isZero(),
+        () -> assertThat(created.total()).as("invoice total").isEqualTo(25.5));
   }
 
   /**
@@ -201,9 +220,10 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("create an invoice with invalid data (%s)", caseName)
         .isEqualTo(422);
     Map<String, Object> errors = response.jsonPath().getMap("$");
-    assertThat(errors).as("fields with errors").containsOnlyKeys(keys);
-    assertThat(errors.values()).as("error messages").allSatisfy(messages ->
-        assertThat((List<?>) messages).as("messages of one field").isNotEmpty());
+    assertAll(
+        () -> assertThat(errors).as("fields with errors").containsOnlyKeys(keys),
+        () -> assertThat(errors.values()).as("error messages").allSatisfy(messages ->
+            assertThat((List<?>) messages).as("messages of one field").isNotEmpty()));
   }
 
   static Stream<Arguments> invalidInvoices() {
@@ -270,11 +290,12 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
 
     Response response = invoices.create(validRequest("no-such-cart"), token);
 
-    assertThat(response.statusCode()).as("create an invoice for an unknown cart")
-        .isEqualTo(404);
-    assertThat(invoices.getInvoices(Map.of(), token).as(InvoicePage.class).total())
-        .as("total of invoices after the rejected request")
-        .isEqualTo(before);
+    assertAll(
+        () -> assertThat(response.statusCode()).as("create an invoice for an unknown cart")
+            .isEqualTo(404),
+        () -> assertThat(invoices.getInvoices(Map.of(), token).as(InvoicePage.class).total())
+            .as("total of invoices after the rejected request")
+            .isEqualTo(before));
   }
 
   /**
@@ -334,15 +355,18 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("create a guest invoice").isEqualTo(201);
     InvoiceResponse created = response.as(InvoiceResponse.class);
-    assertThat(created.userId()).as("user of the created invoice").isNull();
-    assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(40.0);
-    assertThat(created.total()).as("invoice total").isEqualTo(40.0);
+    assertAll(
+        () -> assertThat(created.userId()).as("user of the created invoice").isNull(),
+        () -> assertThat(created.subtotal()).as("invoice subtotal").isEqualTo(40.0),
+        () -> assertThat(created.total()).as("invoice total").isEqualTo(40.0));
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.userId()).as("user of the read invoice").isNull();
-    assertThat(read.invoicelines()).as("invoice lines").hasSize(1);
-    assertThat(invoices.getInvoice(created.id(), tokenOf(fixtures().buyer())).statusCode())
-        .as("get the guest invoice as a buyer")
-        .isEqualTo(404);
+    assertAll(
+        () -> assertThat(read.userId()).as("user of the read invoice").isNull(),
+        () -> assertThat(read.invoicelines()).as("invoice lines").hasSize(1),
+        () -> assertThat(
+                invoices.getInvoice(created.id(), tokenOf(fixtures().buyer())).statusCode())
+            .as("get the guest invoice as a buyer")
+            .isEqualTo(404));
   }
 
   /**
@@ -372,9 +396,10 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("create a guest invoice with invalid data (%s)", caseName)
         .isEqualTo(422);
     Map<String, Object> errors = response.jsonPath().getMap("errors");
-    assertThat(errors).as("fields with errors").containsOnlyKeys(keys);
-    assertThat(errors.values()).as("error messages").allSatisfy(messages ->
-        assertThat((List<?>) messages).as("messages of one field").isNotEmpty());
+    assertAll(
+        () -> assertThat(errors).as("fields with errors").containsOnlyKeys(keys),
+        () -> assertThat(errors.values()).as("error messages").allSatisfy(messages ->
+            assertThat((List<?>) messages).as("messages of one field").isNotEmpty()));
   }
 
   static Stream<Arguments> invalidGuestInvoices() {
@@ -414,12 +439,15 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("replace the invoice").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.billingStreet()).as("billing street after the replace")
-        .isEqualTo(changed.billingStreet());
-    assertThat(read.invoiceNumber()).as("invoice number (unchanged)")
-        .isEqualTo(created.invoiceNumber());
-    assertThat(read.status()).as("invoice status (unchanged)").isEqualTo("AWAITING_FULFILLMENT");
-    assertThat(read.total()).as("invoice total (unchanged)").isEqualTo(40.0);
+    assertAll(
+        () -> assertThat(read.billingStreet()).as("billing street after the replace")
+            .isEqualTo(changed.billingStreet()),
+        () -> assertThat(read.invoiceNumber()).as("invoice number (unchanged)")
+            .isEqualTo(created.invoiceNumber()),
+        () -> assertThat(read.status())
+            .as("invoice status (unchanged)")
+            .isEqualTo("AWAITING_FULFILLMENT"),
+        () -> assertThat(read.total()).as("invoice total (unchanged)").isEqualTo(40.0));
   }
 
   /**
@@ -448,10 +476,13 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("replace the invoice with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors").containsOnlyKeys(keys);
-    assertThat(readAsAdmin(created.id()).billingStreet())
-        .as("billing street after the rejected replace")
-        .isEqualTo(created.billingStreet());
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$"))
+            .as("fields with errors")
+            .containsOnlyKeys(keys),
+        () -> assertThat(readAsAdmin(created.id()).billingStreet())
+            .as("billing street after the rejected replace")
+            .isEqualTo(created.billingStreet()));
   }
 
   static Stream<Arguments> invalidUpdates() {
@@ -486,11 +517,12 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
         tokenOfNonBuyer(who));
 
     assertThat(response.statusCode()).as("replace the invoice as %s", who).isEqualTo(404);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo(NOT_FOUND);
-    assertThat(readAsAdmin(created.id()).billingStreet())
-        .as("billing street after the rejected replace")
-        .isEqualTo(created.billingStreet());
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo(NOT_FOUND),
+        () -> assertThat(readAsAdmin(created.id()).billingStreet())
+            .as("billing street after the rejected replace")
+            .isEqualTo(created.billingStreet()));
   }
 
   static Stream<Arguments> peopleWhoAreNotTheBuyer() {
@@ -516,10 +548,11 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     Response anonymous = invoices.update(created.id(), request, null);
 
     assertThat(unknown.statusCode()).as("replace an unknown invoice").isEqualTo(404);
-    assertThat(unknown.jsonPath().getString("message")).as("error message")
-        .isEqualTo(NOT_FOUND);
-    assertThat(anonymous.statusCode()).as("replace the invoice without a token")
-        .isEqualTo(401);
+    assertAll(
+        () -> assertThat(unknown.jsonPath().getString("message")).as("error message")
+            .isEqualTo(NOT_FOUND),
+        () -> assertThat(anonymous.statusCode()).as("replace the invoice without a token")
+            .isEqualTo(401));
   }
 
   /**
@@ -547,9 +580,14 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     invoices.update(created.id(), body, tokenOf(fixtures().buyer()));
 
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.total()).as("invoice total").isEqualTo(40.0);
-    assertThat(read.invoiceNumber()).as("invoice number").isEqualTo(created.invoiceNumber());
-    assertThat(read.userId()).as("buyer of the invoice").isEqualTo(fixtures().buyer().id());
+    assertAll(
+        () -> assertThat(read.total()).as("invoice total").isEqualTo(40.0),
+        () -> assertThat(read.invoiceNumber())
+            .as("invoice number")
+            .isEqualTo(created.invoiceNumber()),
+        () -> assertThat(read.userId())
+            .as("buyer of the invoice")
+            .isEqualTo(fixtures().buyer().id()));
   }
 
   // ---------------------------------------------------------------- PATCH /invoices/{id}
@@ -576,13 +614,18 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("patch the street").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.billingStreet()).as("billing street after the patch").isEqualTo(newStreet);
-    assertThat(read.billingCity()).as("billing city (unchanged)")
-        .isEqualTo(created.billingCity());
-    assertThat(read.billingPostalCode()).as("billing postal code (unchanged)")
-        .isEqualTo(created.billingPostalCode());
-    assertThat(read.status()).as("invoice status (unchanged)").isEqualTo("AWAITING_FULFILLMENT");
-    assertThat(read.total()).as("invoice total (unchanged)").isEqualTo(40.0);
+    assertAll(
+        () -> assertThat(read.billingStreet())
+            .as("billing street after the patch")
+            .isEqualTo(newStreet),
+        () -> assertThat(read.billingCity()).as("billing city (unchanged)")
+            .isEqualTo(created.billingCity()),
+        () -> assertThat(read.billingPostalCode()).as("billing postal code (unchanged)")
+            .isEqualTo(created.billingPostalCode()),
+        () -> assertThat(read.status())
+            .as("invoice status (unchanged)")
+            .isEqualTo("AWAITING_FULFILLMENT"),
+        () -> assertThat(read.total()).as("invoice total (unchanged)").isEqualTo(40.0));
   }
 
   /**
@@ -602,9 +645,11 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     Response response = invoices.patch(created.id(), InvoicePatchRequest.ofInvoiceDate("2026-01-02"),
         tokenOf(fixtures().buyer()));
 
-    assertThat(response.statusCode()).as("patch the invoice date").isEqualTo(200);
-    assertThat(readAsAdmin(created.id()).invoiceDate()).as("invoice date after the patch")
-        .startsWith("2026-01-02");
+    assertAll(
+        () -> assertThat(response.statusCode()).as("patch the invoice date").isEqualTo(200),
+        () -> assertThat(readAsAdmin(created.id()).invoiceDate())
+            .as("invoice date after the patch")
+            .startsWith("2026-01-02"));
   }
 
   /**
@@ -634,17 +679,19 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("patch the invoice with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty());
     InvoiceResponse after = readAsAdmin(created.id());
-    assertThat(after.billingStreet()).as("billing street after the rejected patch")
-        .isEqualTo(before.billingStreet());
-    assertThat(after.billingCity()).as("billing city after the rejected patch")
-        .isEqualTo(before.billingCity());
-    assertThat(after.invoiceDate()).as("invoice date after the rejected patch")
-        .isEqualTo(before.invoiceDate());
+    assertAll(
+        () -> assertThat(after.billingStreet()).as("billing street after the rejected patch")
+            .isEqualTo(before.billingStreet()),
+        () -> assertThat(after.billingCity()).as("billing city after the rejected patch")
+            .isEqualTo(before.billingCity()),
+        () -> assertThat(after.invoiceDate()).as("invoice date after the rejected patch")
+            .isEqualTo(before.invoiceDate()));
   }
 
   static Stream<Arguments> invalidPatches() {
@@ -681,11 +728,12 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
         tokenOfNonBuyer(who));
 
     assertThat(response.statusCode()).as("patch the invoice as %s", who).isEqualTo(404);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo(NOT_FOUND);
-    assertThat(readAsAdmin(created.id()).billingStreet())
-        .as("billing street after the rejected patch")
-        .isEqualTo(created.billingStreet());
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo(NOT_FOUND),
+        () -> assertThat(readAsAdmin(created.id()).billingStreet())
+            .as("billing street after the rejected patch")
+            .isEqualTo(created.billingStreet()));
   }
 
   /**
@@ -707,10 +755,11 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     Response anonymous = invoices.patch(created.id(), changes, null);
 
     assertThat(unknown.statusCode()).as("patch an unknown invoice").isEqualTo(404);
-    assertThat(unknown.jsonPath().getString("message")).as("error message")
-        .isEqualTo(NOT_FOUND);
-    assertThat(anonymous.statusCode()).as("patch the invoice without a token")
-        .isEqualTo(401);
+    assertAll(
+        () -> assertThat(unknown.jsonPath().getString("message")).as("error message")
+            .isEqualTo(NOT_FOUND),
+        () -> assertThat(anonymous.statusCode()).as("patch the invoice without a token")
+            .isEqualTo(401));
   }
 
   /**
@@ -762,8 +811,11 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     assertThat(response.statusCode()).as("set the status %s", status).isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     InvoiceResponse read = readAsAdmin(created.id());
-    assertThat(read.status()).as("invoice status after the update").isEqualTo(status);
-    assertThat(read.statusMessage()).as("status message").isEqualTo("Set by an API test");
+    assertAll(
+        () -> assertThat(read.status()).as("invoice status after the update").isEqualTo(status),
+        () -> assertThat(read.statusMessage())
+            .as("status message")
+            .isEqualTo("Set by an API test"));
   }
 
   static Stream<Arguments> statuses() {
@@ -794,10 +846,13 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
         adminToken());
 
     assertThat(response.statusCode()).as("set an invalid status (%s)", caseName).isEqualTo(422);
-    assertThat(response.jsonPath().getList("errors.status")).as("error messages of 'status'")
-        .isNotEmpty();
-    assertThat(readAsAdmin(created.id()).status()).as("invoice status after the rejected update")
-        .isEqualTo("AWAITING_FULFILLMENT");
+    assertAll(
+        () -> assertThat(response.jsonPath().getList("errors.status"))
+            .as("error messages of 'status'")
+            .isNotEmpty(),
+        () -> assertThat(readAsAdmin(created.id()).status())
+            .as("invoice status after the rejected update")
+            .isEqualTo("AWAITING_FULFILLMENT"));
   }
 
   static Stream<Arguments> invalidStatuses() {
@@ -869,11 +924,15 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
         null);
 
     assertThat(unknown.statusCode()).as("set the status of an unknown invoice").isEqualTo(404);
-    assertThat(unknown.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Invoice not found");
-    assertThat(anonymous.statusCode()).as("set the status without a token").isEqualTo(401);
-    assertThat(readAsAdmin(created.id()).status()).as("invoice status after the rejected update")
-        .isEqualTo("AWAITING_FULFILLMENT");
+    assertAll(
+        () -> assertThat(unknown.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Invoice not found"),
+        () -> assertThat(anonymous.statusCode())
+            .as("set the status without a token")
+            .isEqualTo(401),
+        () -> assertThat(readAsAdmin(created.id()).status())
+            .as("invoice status after the rejected update")
+            .isEqualTo("AWAITING_FULFILLMENT"));
   }
 
   /**
@@ -894,9 +953,13 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
     Response response = invoices.updateStatus(created.id(), InvoiceStatusRequest.of("SHIPPED"),
         tokenOf(fixtures().other()));
 
-    assertThat(response.statusCode()).as("set the status as a non-admin").isEqualTo(403);
-    assertThat(readAsAdmin(created.id()).status()).as("invoice status after the rejected update")
-        .isEqualTo("AWAITING_FULFILLMENT");
+    assertAll(
+        () -> assertThat(response.statusCode())
+            .as("set the status as a non-admin")
+            .isEqualTo(403),
+        () -> assertThat(readAsAdmin(created.id()).status())
+            .as("invoice status after the rejected update")
+            .isEqualTo("AWAITING_FULFILLMENT"));
   }
 
   // ---------------------------------------------------------------- helpers

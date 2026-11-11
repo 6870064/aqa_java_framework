@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of {@code /categories}: the flat list, the tree (all roots, one
@@ -56,16 +57,17 @@ public class CategoriesReadTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("get all categories").isEqualTo(200);
     List<Category> all = List.of(response.as(Category[].class));
-    assertThat(all).as("all categories").allSatisfy(category -> {
-      assertThat(category.id()).as("category id").isNotBlank();
-      assertThat(category.name()).as("category name").isNotBlank();
-      assertThat(category.slug()).as("category slug").isNotBlank();
-      assertThat(category.subCategories()).as("sub categories in the flat list").isNull();
-    });
-    assertThat(all).as("seeded roots")
-        .filteredOn(category -> SEEDED_ROOTS.contains(category.name()))
-        .hasSize(SEEDED_ROOTS.size())
-        .allSatisfy(root -> assertThat(root.parentId()).as("parent of a root").isNull());
+    assertAll(
+        () -> assertThat(all).as("all categories").allSatisfy(category -> {
+          assertThat(category.id()).as("category id").isNotBlank();
+          assertThat(category.name()).as("category name").isNotBlank();
+          assertThat(category.slug()).as("category slug").isNotBlank();
+          assertThat(category.subCategories()).as("sub categories in the flat list").isNull();
+        }),
+        () -> assertThat(all).as("seeded roots")
+            .filteredOn(category -> SEEDED_ROOTS.contains(category.name()))
+            .hasSize(SEEDED_ROOTS.size())
+            .allSatisfy(root -> assertThat(root.parentId()).as("parent of a root").isNull()));
     List<String> ids = all.stream().map(Category::id).toList();
     assertThat(all).as("categories with a parent")
         .filteredOn(category -> category.parentId() != null)
@@ -94,15 +96,16 @@ public class CategoriesReadTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("get all categories").isEqualTo(200);
     List<Category> all = List.of(response.as(Category[].class));
-    assertThat(all).as("the created root in the list")
-        .filteredOn(category -> category.id().equals(root.id()))
-        .singleElement()
-        .satisfies(found -> assertThat(found.parentId()).as("parent of the root").isNull());
-    assertThat(all).as("the created child in the list")
-        .filteredOn(category -> category.id().equals(child.id()))
-        .singleElement()
-        .satisfies(found -> assertThat(found.parentId()).as("parent of the child")
-            .isEqualTo(root.id()));
+    assertAll(
+        () -> assertThat(all).as("the created root in the list")
+            .filteredOn(category -> category.id().equals(root.id()))
+            .singleElement()
+            .satisfies(found -> assertThat(found.parentId()).as("parent of the root").isNull()),
+        () -> assertThat(all).as("the created child in the list")
+            .filteredOn(category -> category.id().equals(child.id()))
+            .singleElement()
+            .satisfies(found -> assertThat(found.parentId()).as("parent of the child")
+                .isEqualTo(root.id())));
   }
 
   // ---------------------------------------------------------------- GET /categories/tree
@@ -126,12 +129,13 @@ public class CategoriesReadTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("get the category tree").isEqualTo(200);
     List<Category> roots = List.of(response.as(Category[].class));
-    assertThat(roots).as("top-level categories").allSatisfy(root -> {
-      assertThat(root.parentId()).as("parent of a top-level category").isNull();
-      assertThat(root.subCategories()).as("sub categories of a top-level category").isNotNull();
-    });
-    assertThat(roots).as("names of top-level categories").extracting(Category::name)
-        .contains(SEEDED_ROOTS.toArray(String[]::new));
+    assertAll(
+        () -> assertThat(roots).as("top-level categories").allSatisfy(root -> {
+          assertThat(root.parentId()).as("parent of a top-level category").isNull();
+          assertThat(root.subCategories()).as("sub categories of a top-level category").isNotNull();
+        }),
+        () -> assertThat(roots).as("names of top-level categories").extracting(Category::name)
+            .contains(SEEDED_ROOTS.toArray(String[]::new)));
     Category handTools = byName(roots, SEEDED_ROOT);
     assertThat(handTools.subCategories()).as("children of Hand Tools")
         .filteredOn(child -> child.name().equals(SEEDED_CHILD))
@@ -161,13 +165,14 @@ public class CategoriesReadTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("get the category tree").isEqualTo(200);
     List<Category> roots = List.of(response.as(Category[].class));
-    assertThat(roots).as("ids of top-level categories").extracting(Category::id)
-        .contains(root.id()).doesNotContain(child.id());
-    assertThat(roots).as("the created root in the tree")
-        .filteredOn(found -> found.id().equals(root.id()))
-        .singleElement()
-        .satisfies(found -> assertThat(found.subCategories()).as("children of the root")
-            .extracting(Category::id).containsExactly(child.id()));
+    assertAll(
+        () -> assertThat(roots).as("ids of top-level categories").extracting(Category::id)
+            .contains(root.id()).doesNotContain(child.id()),
+        () -> assertThat(roots).as("the created root in the tree")
+            .filteredOn(found -> found.id().equals(root.id()))
+            .singleElement()
+            .satisfies(found -> assertThat(found.subCategories()).as("children of the root")
+                .extracting(Category::id).containsExactly(child.id())));
   }
 
   /**
@@ -239,10 +244,13 @@ public class CategoriesReadTest extends BaseCategoriesTest {
     Response response = categories.queryTree(Map.of());
 
     assertThat(response.statusCode()).as("QUERY the tree").isEqualTo(200);
-    assertThat(List.of(response.as(Category[].class))).as("ids of top-level categories")
-        .extracting(Category::id)
-        .containsExactlyElementsOf(expected.stream().map(Category::id).toList());
-    assertThat(response.header("Accept-Query")).as("Accept-Query header").isEqualTo(JSON);
+    assertAll(
+        () -> assertThat(List.of(response.as(Category[].class))).as("ids of top-level categories")
+            .extracting(Category::id)
+            .containsExactlyElementsOf(expected.stream().map(Category::id).toList()),
+        () -> assertThat(response.header("Accept-Query"))
+            .as("Accept-Query header")
+            .isEqualTo(JSON));
   }
 
   /**
@@ -305,15 +313,17 @@ public class CategoriesReadTest extends BaseCategoriesTest {
 
     assertThat(rootResponse.statusCode()).as("get the root category tree").isEqualTo(200);
     Category foundRoot = rootResponse.as(Category.class);
-    assertThat(foundRoot.name()).as("name of the root").isEqualTo(rootRequest.name());
-    assertThat(foundRoot.slug()).as("slug of the root").isEqualTo(rootRequest.slug());
-    assertThat(foundRoot.parentId()).as("parent of the root").isNull();
-    assertThat(foundRoot.subCategories()).as("children of the root")
-        .extracting(Category::id).containsExactly(child.id());
+    assertAll(
+        () -> assertThat(foundRoot.name()).as("name of the root").isEqualTo(rootRequest.name()),
+        () -> assertThat(foundRoot.slug()).as("slug of the root").isEqualTo(rootRequest.slug()),
+        () -> assertThat(foundRoot.parentId()).as("parent of the root").isNull(),
+        () -> assertThat(foundRoot.subCategories()).as("children of the root")
+            .extracting(Category::id).containsExactly(child.id()));
 
     Category foundChild = categories.getCategoryTree(child.id()).as(Category.class);
-    assertThat(foundChild.parentId()).as("parent of the child").isEqualTo(root.id());
-    assertThat(foundChild.subCategories()).as("children of the child").isEmpty();
+    assertAll(
+        () -> assertThat(foundChild.parentId()).as("parent of the child").isEqualTo(root.id()),
+        () -> assertThat(foundChild.subCategories()).as("children of the child").isEmpty());
   }
 
   /**

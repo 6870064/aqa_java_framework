@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of {@code /messages}: the list ({@code GET /messages}, all messages
@@ -48,10 +49,11 @@ public class MessagesReadTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessagePage page = response.as(MessagePage.class);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isZero();
-    assertThat(page.from()).isNull();
-    assertThat(page.to()).isNull();
+    assertAll(
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isZero(),
+        () -> assertThat(page.from()).isNull(),
+        () -> assertThat(page.to()).isNull());
   }
 
   /**
@@ -81,17 +83,19 @@ public class MessagesReadTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessagePage page = response.as(MessagePage.class);
-    assertThat(page.data()).extracting(MessageResponse::id)
-        .containsExactlyInAnyOrder(firstA.id(), firstB.id());
-    assertThat(page.data()).allSatisfy(message -> assertThat(message.userId()).isEqualTo(first.id()));
-    assertThat(page.currentPage()).isEqualTo(1);
-    assertThat(page.perPage()).isEqualTo(15);
-    assertThat(page.from()).isEqualTo(1);
-    assertThat(page.to()).isEqualTo(2);
-    assertThat(page.lastPage()).isEqualTo(1);
-    assertThat(page.total()).isEqualTo(2);
-    assertThat(messages.getMessages(Map.of(), secondToken).as(MessagePage.class).data())
-        .extracting(MessageResponse::id).containsExactly(other.id());
+    assertAll(
+        () -> assertThat(page.data()).extracting(MessageResponse::id)
+            .containsExactlyInAnyOrder(firstA.id(), firstB.id()),
+        () -> assertThat(page.data())
+            .allSatisfy(message -> assertThat(message.userId()).isEqualTo(first.id())),
+        () -> assertThat(page.currentPage()).isEqualTo(1),
+        () -> assertThat(page.perPage()).isEqualTo(15),
+        () -> assertThat(page.from()).isEqualTo(1),
+        () -> assertThat(page.to()).isEqualTo(2),
+        () -> assertThat(page.lastPage()).isEqualTo(1),
+        () -> assertThat(page.total()).isEqualTo(2),
+        () -> assertThat(messages.getMessages(Map.of(), secondToken).as(MessagePage.class).data())
+            .extracting(MessageResponse::id).containsExactly(other.id()));
   }
 
   /**
@@ -113,9 +117,10 @@ public class MessagesReadTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessagePage page = response.as(MessagePage.class);
-    assertThat(page.currentPage()).isEqualTo(2);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isEqualTo(1);
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(2),
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isEqualTo(1));
   }
 
   /**
@@ -139,16 +144,17 @@ public class MessagesReadTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessagePage page = response.as(MessagePage.class);
-    assertThat(page.data()).filteredOn(message -> message.id().equals(ofUser.id()))
-        .singleElement().satisfies(found -> {
-          assertThat(found.userId()).isEqualTo(user.id());
-          assertThat(found.user().email()).isEqualTo(user.email());
-        });
-    assertThat(page.data()).filteredOn(message -> message.id().equals(anonymous.id()))
-        .singleElement().satisfies(found -> {
-          assertThat(found.userId()).isNull();
-          assertThat(found.user()).isNull();
-        });
+    assertAll(
+        () -> assertThat(page.data()).filteredOn(message -> message.id().equals(ofUser.id()))
+            .singleElement().satisfies(found -> {
+              assertThat(found.userId()).isEqualTo(user.id());
+              assertThat(found.user().email()).isEqualTo(user.email());
+            }),
+        () -> assertThat(page.data()).filteredOn(message -> message.id().equals(anonymous.id()))
+            .singleElement().satisfies(found -> {
+              assertThat(found.userId()).isNull();
+              assertThat(found.user()).isNull();
+            }));
   }
 
   /**
@@ -192,14 +198,15 @@ public class MessagesReadTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessageResponse message = response.as(MessageResponse.class);
-    assertThat(message.id()).isEqualTo(sent.id());
-    assertThat(message.subject()).isEqualTo(request.subject());
-    assertThat(message.message()).isEqualTo(request.message());
-    assertThat(message.status()).isEqualTo("NEW");
-    assertThat(message.createdAt()).isNotBlank();
-    assertThat(message.userId()).isEqualTo(user.id());
-    assertThat(message.user().email()).isEqualTo(user.email());
-    assertThat(message.replies()).isEmpty();
+    assertAll(
+        () -> assertThat(message.id()).isEqualTo(sent.id()),
+        () -> assertThat(message.subject()).isEqualTo(request.subject()),
+        () -> assertThat(message.message()).isEqualTo(request.message()),
+        () -> assertThat(message.status()).isEqualTo("NEW"),
+        () -> assertThat(message.createdAt()).isNotBlank(),
+        () -> assertThat(message.userId()).isEqualTo(user.id()),
+        () -> assertThat(message.user().email()).isEqualTo(user.email()),
+        () -> assertThat(message.replies()).isEmpty());
   }
 
   /**
@@ -226,12 +233,15 @@ public class MessagesReadTest extends BaseMessagesTest {
     Response anonymousResponse = messages.getMessage(anonymous.id(), adminToken);
 
     assertThat(userResponse.statusCode()).isEqualTo(200);
-    assertThat(userResponse.as(MessageResponse.class).user().email()).isEqualTo(user.email());
-    assertThat(anonymousResponse.statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(userResponse.as(MessageResponse.class).user().email())
+            .isEqualTo(user.email()),
+        () -> assertThat(anonymousResponse.statusCode()).isEqualTo(200));
     MessageResponse found = anonymousResponse.as(MessageResponse.class);
-    assertThat(found.name()).isEqualTo(anonymousRequest.name());
-    assertThat(found.email()).isEqualTo(anonymousRequest.email());
-    assertThat(found.user()).isNull();
+    assertAll(
+        () -> assertThat(found.name()).isEqualTo(anonymousRequest.name()),
+        () -> assertThat(found.email()).isEqualTo(anonymousRequest.email()),
+        () -> assertThat(found.user()).isNull());
   }
 
   /**

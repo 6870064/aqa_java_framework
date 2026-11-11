@@ -22,6 +22,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /carts}: create a cart, add an item, set the quantity of
@@ -63,8 +64,9 @@ public class CartsWriteTest extends BaseCartsTest {
     deleteCartAfterTest(cartId);
     assertThat(cartId).as("id of the new cart").isNotBlank();
     CartResponse cart = readCart(cartId);
-    assertThat(cart.id()).as("id of the read cart").isEqualTo(cartId);
-    assertThat(cart.cartItems()).as("items of a new cart").isEmpty();
+    assertAll(
+        () -> assertThat(cart.id()).as("id of the read cart").isEqualTo(cartId),
+        () -> assertThat(cart.cartItems()).as("items of a new cart").isEmpty());
   }
 
   /**
@@ -84,8 +86,9 @@ public class CartsWriteTest extends BaseCartsTest {
     String cartId = response.jsonPath().getString("id");
     deleteCartAfterTest(cartId);
     CartResponse cart = readCart(cartId);
-    assertThat(cart.lat()).as("latitude of the cart").isEqualTo(52.37);
-    assertThat(cart.lng()).as("longitude of the cart").isEqualTo(4.9);
+    assertAll(
+        () -> assertThat(cart.lat()).as("latitude of the cart").isEqualTo(52.37),
+        () -> assertThat(cart.lng()).as("longitude of the cart").isEqualTo(4.9));
   }
 
   /**
@@ -128,12 +131,17 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.addItem(cartId, new CartItemRequest(product.id(), 2));
 
     assertThat(response.statusCode()).as("add a product to the cart").isEqualTo(200);
-    assertThat(response.jsonPath().getString("result")).as("result of adding the product")
-        .isEqualTo(ITEM_ADDED);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement().satisfies(item -> {
-      assertThat(item.productId()).as("product id of the item").isEqualTo(product.id());
-      assertThat(item.quantity()).as("quantity of the item").isEqualTo(2);
-    });
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("result"))
+            .as("result of adding the product")
+            .isEqualTo(ITEM_ADDED),
+        () -> assertThat(readCart(cartId).cartItems())
+            .as("cart items")
+            .singleElement()
+            .satisfies(item -> {
+              assertThat(item.productId()).as("product id of the item").isEqualTo(product.id());
+              assertThat(item.quantity()).as("quantity of the item").isEqualTo(2);
+            }));
   }
 
   /**
@@ -155,18 +163,20 @@ public class CartsWriteTest extends BaseCartsTest {
     Response firstResponse = carts.addItem(cartId, new CartItemRequest(first.id(), 1));
     Response secondResponse = carts.addItem(cartId, new CartItemRequest(second.id(), 4));
 
-    assertThat(firstResponse.statusCode()).as("add the first product").isEqualTo(200);
-    assertThat(secondResponse.statusCode()).as("add the second product").isEqualTo(200);
+    assertAll(
+        () -> assertThat(firstResponse.statusCode()).as("add the first product").isEqualTo(200),
+        () -> assertThat(secondResponse.statusCode()).as("add the second product").isEqualTo(200));
     List<CartItem> items = readCart(cartId).cartItems();
-    assertThat(items).as("cart items").hasSize(2);
-    assertThat(items).as("cart items of the first product")
-        .filteredOn(item -> item.productId().equals(first.id()))
-        .singleElement().satisfies(item -> assertThat(item.quantity())
-            .as("quantity of the first product").isEqualTo(1));
-    assertThat(items).as("cart items of the second product")
-        .filteredOn(item -> item.productId().equals(second.id()))
-        .singleElement().satisfies(item -> assertThat(item.quantity())
-            .as("quantity of the second product").isEqualTo(4));
+    assertAll(
+        () -> assertThat(items).as("cart items").hasSize(2),
+        () -> assertThat(items).as("cart items of the first product")
+            .filteredOn(item -> item.productId().equals(first.id()))
+            .singleElement().satisfies(item -> assertThat(item.quantity())
+                .as("quantity of the first product").isEqualTo(1)),
+        () -> assertThat(items).as("cart items of the second product")
+            .filteredOn(item -> item.productId().equals(second.id()))
+            .singleElement().satisfies(item -> assertThat(item.quantity())
+                .as("quantity of the second product").isEqualTo(4)));
   }
 
   /**
@@ -187,10 +197,13 @@ public class CartsWriteTest extends BaseCartsTest {
     Response first = carts.addItem(cartId, new CartItemRequest(product.id(), 2));
     Response second = carts.addItem(cartId, new CartItemRequest(product.id(), 3));
 
-    assertThat(first.statusCode()).as("add the product the first time").isEqualTo(200);
-    assertThat(second.statusCode()).as("add the same product the second time").isEqualTo(200);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("summed quantity").isEqualTo(5));
+    assertAll(
+        () -> assertThat(first.statusCode()).as("add the product the first time").isEqualTo(200),
+        () -> assertThat(second.statusCode())
+            .as("add the same product the second time")
+            .isEqualTo(200),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("summed quantity").isEqualTo(5)));
   }
 
   /**
@@ -213,11 +226,12 @@ public class CartsWriteTest extends BaseCartsTest {
 
     Response response = carts.addItem(cartId, new CartItemRequest(product.id(), quantity));
 
-    assertThat(response.statusCode()).as("add a product with quantity %d", quantity)
-        .isEqualTo(200);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity of the item")
-            .isEqualTo(quantity));
+    assertAll(
+        () -> assertThat(response.statusCode()).as("add a product with quantity %d", quantity)
+            .isEqualTo(200),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity of the item")
+                .isEqualTo(quantity)));
   }
 
   /**
@@ -247,12 +261,13 @@ public class CartsWriteTest extends BaseCartsTest {
 
     assertThat(response.statusCode()).as("add a product with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("errors")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList("errors." + errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
-    assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
-        .isEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("errors")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList("errors." + errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty(),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
+            .isEmpty());
   }
 
   static Stream<Arguments> invalidItems() {
@@ -334,10 +349,11 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.addItem(cartId, new CartItemRequest(thorHammerId(), 2));
 
     assertThat(response.statusCode()).as("add two Thor Hammers at once").isEqualTo(400);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo(ONE_THOR_HAMMER);
-    assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
-        .isEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo(ONE_THOR_HAMMER),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
+            .isEmpty());
   }
 
   /**
@@ -361,11 +377,12 @@ public class CartsWriteTest extends BaseCartsTest {
 
     assertThat(first.statusCode()).as("add the Thor Hammer the first time").isEqualTo(200);
     assertThat(second.statusCode()).as("add the Thor Hammer the second time").isEqualTo(400);
-    assertThat(second.jsonPath().getString("message")).as("error message")
-        .isEqualTo(ONE_THOR_HAMMER);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity of the Thor Hammer")
-            .isEqualTo(1));
+    assertAll(
+        () -> assertThat(second.jsonPath().getString("message")).as("error message")
+            .isEqualTo(ONE_THOR_HAMMER),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity of the Thor Hammer")
+                .isEqualTo(1)));
   }
 
   // ---------------------------------------------------------------- PUT /carts/{id}/product/quantity
@@ -389,11 +406,13 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.updateQuantity(cartId, new CartItemRequest(product.id(), 7));
 
     assertThat(response.statusCode()).as("set the quantity of the product").isEqualTo(200);
-    assertThat(response.jsonPath().getString("result")).as("result of setting the quantity")
-        .isEqualTo(ITEM_ADDED);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity set, not added")
-            .isEqualTo(7));
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("result"))
+            .as("result of setting the quantity")
+            .isEqualTo(ITEM_ADDED),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity set, not added")
+                .isEqualTo(7)));
   }
 
   /**
@@ -417,10 +436,13 @@ public class CartsWriteTest extends BaseCartsTest {
 
     Response response = carts.updateQuantity(cartId, new CartItemRequest(product.id(), quantity));
 
-    assertThat(response.statusCode()).as("set the quantity to %d", quantity).isEqualTo(200);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity of the item")
-            .isEqualTo(quantity));
+    assertAll(
+        () -> assertThat(response.statusCode())
+            .as("set the quantity to %d", quantity)
+            .isEqualTo(200),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity of the item")
+                .isEqualTo(quantity)));
   }
 
   /**
@@ -450,14 +472,15 @@ public class CartsWriteTest extends BaseCartsTest {
 
     assertThat(response.statusCode()).as("set the quantity with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("errors")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList("errors." + errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
-    assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
-        .singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity is unchanged")
-            .isEqualTo(2));
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("errors")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList("errors." + errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty(),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items after the rejected request")
+            .singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity is unchanged")
+                .isEqualTo(2)));
   }
 
   /**
@@ -526,11 +549,12 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.updateQuantity(cartId, new CartItemRequest(thorHammerId, 2));
 
     assertThat(response.statusCode()).as("set the Thor Hammer quantity to 2").isEqualTo(400);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo(ONE_THOR_HAMMER);
-    assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
-        .satisfies(item -> assertThat(item.quantity()).as("quantity is unchanged")
-            .isEqualTo(1));
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo(ONE_THOR_HAMMER),
+        () -> assertThat(readCart(cartId).cartItems()).as("cart items").singleElement()
+            .satisfies(item -> assertThat(item.quantity()).as("quantity is unchanged")
+                .isEqualTo(1)));
   }
 
   /**
@@ -578,10 +602,11 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.removeProduct(cartId, first.id());
 
     assertThat(response.statusCode()).as("remove the first product").isEqualTo(204);
-    assertThat(response.asString()).as("response body").isEmpty();
-    assertThat(readCart(cartId).cartItems()).as("items left in the cart")
-        .extracting(CartItem::productId)
-        .containsExactly(second.id());
+    assertAll(
+        () -> assertThat(response.asString()).as("response body").isEmpty(),
+        () -> assertThat(readCart(cartId).cartItems()).as("items left in the cart")
+            .extracting(CartItem::productId)
+            .containsExactly(second.id()));
   }
 
   /**
@@ -603,11 +628,12 @@ public class CartsWriteTest extends BaseCartsTest {
 
     Response response = carts.removeProduct(cartId, notInCart.id());
 
-    assertThat(response.statusCode()).as("remove a product that is not in the cart")
-        .isEqualTo(204);
-    assertThat(readCart(cartId).cartItems()).as("items left in the cart")
-        .extracting(CartItem::productId)
-        .containsExactly(inCart.id());
+    assertAll(
+        () -> assertThat(response.statusCode()).as("remove a product that is not in the cart")
+            .isEqualTo(204),
+        () -> assertThat(readCart(cartId).cartItems()).as("items left in the cart")
+            .extracting(CartItem::productId)
+            .containsExactly(inCart.id()));
   }
 
   /**
@@ -654,8 +680,11 @@ public class CartsWriteTest extends BaseCartsTest {
     Response response = carts.delete(cartId);
 
     assertThat(response.statusCode()).as("delete the cart").isEqualTo(204);
-    assertThat(response.asString()).as("response body").isEmpty();
-    assertThat(carts.getCart(cartId).statusCode()).as("get the deleted cart").isEqualTo(404);
+    assertAll(
+        () -> assertThat(response.asString()).as("response body").isEmpty(),
+        () -> assertThat(carts.getCart(cartId).statusCode())
+            .as("get the deleted cart")
+            .isEqualTo(404));
     assertThat(carts.delete(cartId).statusCode()).as("delete the cart again").isEqualTo(404);
   }
 

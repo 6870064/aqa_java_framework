@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of {@code /products}: the catalogue list with paging, filters and
@@ -58,19 +59,21 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.currentPage()).isEqualTo(1);
-    assertThat(page.perPage()).isEqualTo(PAGE_SIZE);
-    assertThat(page.from()).isEqualTo(1);
-    assertThat(page.to()).isEqualTo(PAGE_SIZE);
-    assertThat(page.lastPage()).isEqualTo((int) Math.ceil(page.total() / (double) PAGE_SIZE));
-    assertThat(page.data()).hasSize(PAGE_SIZE).allSatisfy(product -> {
-      assertThat(product.id()).isNotBlank();
-      assertThat(product.name()).isNotBlank();
-      assertThat(product.price()).isNotNull();
-      assertThat(product.category()).isNotNull();
-      assertThat(product.brand()).isNotNull();
-      assertThat(product.productImage()).isNotNull();
-    });
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(1),
+        () -> assertThat(page.perPage()).isEqualTo(PAGE_SIZE),
+        () -> assertThat(page.from()).isEqualTo(1),
+        () -> assertThat(page.to()).isEqualTo(PAGE_SIZE),
+        () -> assertThat(page.lastPage())
+            .isEqualTo((int) Math.ceil(page.total() / (double) PAGE_SIZE)),
+        () -> assertThat(page.data()).hasSize(PAGE_SIZE).allSatisfy(product -> {
+          assertThat(product.id()).isNotBlank();
+          assertThat(product.name()).isNotBlank();
+          assertThat(product.price()).isNotNull();
+          assertThat(product.category()).isNotNull();
+          assertThat(product.brand()).isNotNull();
+          assertThat(product.productImage()).isNotNull();
+        }));
   }
 
   /**
@@ -88,14 +91,16 @@ public class ProductsReadTest extends BaseProductsTest {
     Response firstResponse = products.getProducts(1);
     Response secondResponse = products.getProducts(2);
 
-    assertThat(firstResponse.statusCode()).isEqualTo(200);
-    assertThat(secondResponse.statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(firstResponse.statusCode()).isEqualTo(200),
+        () -> assertThat(secondResponse.statusCode()).isEqualTo(200));
     ProductPage first = firstResponse.as(ProductPage.class);
     ProductPage second = secondResponse.as(ProductPage.class);
-    assertThat(second.currentPage()).isEqualTo(2);
-    assertThat(second.from()).isEqualTo(PAGE_SIZE + 1);
-    assertThat(second.to()).isEqualTo(2 * PAGE_SIZE);
-    assertThat(ids(second)).doesNotContainAnyElementsOf(ids(first));
+    assertAll(
+        () -> assertThat(second.currentPage()).isEqualTo(2),
+        () -> assertThat(second.from()).isEqualTo(PAGE_SIZE + 1),
+        () -> assertThat(second.to()).isEqualTo(2 * PAGE_SIZE),
+        () -> assertThat(ids(second)).doesNotContainAnyElementsOf(ids(first)));
   }
 
   /**
@@ -116,8 +121,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage last = response.as(ProductPage.class);
-    assertThat(last.currentPage()).isEqualTo(first.lastPage());
-    assertThat(last.data()).hasSize(first.total() - PAGE_SIZE * (first.lastPage() - 1));
+    assertAll(
+        () -> assertThat(last.currentPage()).isEqualTo(first.lastPage()),
+        () -> assertThat(last.data()).hasSize(first.total() - PAGE_SIZE * (first.lastPage() - 1)));
   }
 
   /**
@@ -138,10 +144,11 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.currentPage()).isEqualTo(beyondLast);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.from()).isNull();
-    assertThat(page.to()).isNull();
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(beyondLast),
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.from()).isNull(),
+        () -> assertThat(page.to()).isNull());
   }
 
   /**
@@ -162,8 +169,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage result = response.as(ProductPage.class);
-    assertThat(result.currentPage()).isEqualTo(1);
-    assertThat(result.data()).hasSize(PAGE_SIZE);
+    assertAll(
+        () -> assertThat(result.currentPage()).isEqualTo(1),
+        () -> assertThat(result.data()).hasSize(PAGE_SIZE));
   }
 
   /**
@@ -225,8 +233,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isZero();
+    assertAll(
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isZero());
   }
 
   /**
@@ -244,11 +253,12 @@ public class ProductsReadTest extends BaseProductsTest {
     Response response = products.getProducts(Map.of("is_rental", true));
 
     assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(response.as(ProductPage.class).data())
-        .isNotEmpty()
-        .allSatisfy(product -> assertThat(product.rental()).isTrue());
-    assertThat(products.getProducts(1).as(ProductPage.class).data())
-        .allSatisfy(product -> assertThat(product.rental()).isFalse());
+    assertAll(
+        () -> assertThat(response.as(ProductPage.class).data())
+            .isNotEmpty()
+            .allSatisfy(product -> assertThat(product.rental()).isTrue()),
+        () -> assertThat(products.getProducts(1).as(ProductPage.class).data())
+            .allSatisfy(product -> assertThat(product.rental()).isFalse()));
   }
 
   /**
@@ -345,9 +355,10 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage actual = response.as(ProductPage.class);
-    assertThat(actual.currentPage()).isEqualTo(2);
-    assertThat(ids(actual)).containsExactlyElementsOf(ids(expected));
-    assertThat(response.header("Accept-Query")).isEqualTo(JSON);
+    assertAll(
+        () -> assertThat(actual.currentPage()).isEqualTo(2),
+        () -> assertThat(ids(actual)).containsExactlyElementsOf(ids(expected)),
+        () -> assertThat(response.header("Accept-Query")).isEqualTo(JSON));
   }
 
   /**
@@ -369,10 +380,11 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage actual = response.as(ProductPage.class);
-    assertThat(actual.data())
-        .isNotEmpty()
-        .allSatisfy(product -> assertThat(product.brand().id()).isEqualTo(brandId));
-    assertThat(actual.total()).isEqualTo(expected.total());
+    assertAll(
+        () -> assertThat(actual.data())
+            .isNotEmpty()
+            .allSatisfy(product -> assertThat(product.brand().id()).isEqualTo(brandId)),
+        () -> assertThat(actual.total()).isEqualTo(expected.total()));
   }
 
   /**
@@ -390,8 +402,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.currentPage()).isEqualTo(1);
-    assertThat(page.data()).hasSize(PAGE_SIZE);
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(1),
+        () -> assertThat(page.data()).hasSize(PAGE_SIZE));
   }
 
   /**
@@ -433,16 +446,17 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductResponse product = response.as(ProductResponse.class);
-    assertThat(product.id()).isEqualTo(created.id());
-    assertThat(product.name()).isEqualTo(request.name());
-    assertThat(product.description()).isEqualTo(request.description());
-    assertThat(product.price()).isEqualTo(request.price());
-    assertThat(product.locationOffer()).isEqualTo(request.locationOffer());
-    assertThat(product.rental()).isEqualTo(request.rental());
-    assertThat(product.category().id()).isEqualTo(request.categoryId());
-    assertThat(product.brand().id()).isEqualTo(request.brandId());
-    assertThat(product.productImage().id()).isEqualTo(request.productImageId());
-    assertThat(product.specs()).isEmpty();
+    assertAll(
+        () -> assertThat(product.id()).isEqualTo(created.id()),
+        () -> assertThat(product.name()).isEqualTo(request.name()),
+        () -> assertThat(product.description()).isEqualTo(request.description()),
+        () -> assertThat(product.price()).isEqualTo(request.price()),
+        () -> assertThat(product.locationOffer()).isEqualTo(request.locationOffer()),
+        () -> assertThat(product.rental()).isEqualTo(request.rental()),
+        () -> assertThat(product.category().id()).isEqualTo(request.categoryId()),
+        () -> assertThat(product.brand().id()).isEqualTo(request.brandId()),
+        () -> assertThat(product.productImage().id()).isEqualTo(request.productImageId()),
+        () -> assertThat(product.specs()).isEmpty());
   }
 
   /**
@@ -486,11 +500,14 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<ProductResponse> related = List.of(response.as(ProductResponse[].class));
-    assertThat(related).hasSizeLessThanOrEqualTo(10)
-        .allSatisfy(item -> assertThat(item.category().id()).isEqualTo(product.category().id()));
-    assertThat(related).extracting(ProductResponse::id)
-        .contains(sibling.id())
-        .doesNotContain(product.id());
+    assertAll(
+        () -> assertThat(related)
+            .hasSizeLessThanOrEqualTo(10)
+            .allSatisfy(item ->
+                assertThat(item.category().id()).isEqualTo(product.category().id())),
+        () -> assertThat(related).extracting(ProductResponse::id)
+            .contains(sibling.id())
+            .doesNotContain(product.id()));
   }
 
   /**
@@ -533,11 +550,12 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.total()).isEqualTo(1);
-    assertThat(page.data()).singleElement().satisfies(found -> {
-      assertThat(found.id()).isEqualTo(created.id());
-      assertThat(found.name()).isEqualTo(created.name());
-    });
+    assertAll(
+        () -> assertThat(page.total()).isEqualTo(1),
+        () -> assertThat(page.data()).singleElement().satisfies(found -> {
+          assertThat(found.id()).isEqualTo(created.id());
+          assertThat(found.name()).isEqualTo(created.name());
+        }));
   }
 
   /**
@@ -621,8 +639,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isZero();
+    assertAll(
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isZero());
   }
 
   static Stream<Arguments> queriesWithoutResults() {
@@ -652,9 +671,10 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.currentPage()).isEqualTo(2);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isEqualTo(1);
+    assertAll(
+        () -> assertThat(page.currentPage()).isEqualTo(2),
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isEqualTo(1));
   }
 
   // ---------------------------------------------------------------- QUERY /products/search
@@ -694,8 +714,9 @@ public class ProductsReadTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductPage page = response.as(ProductPage.class);
-    assertThat(page.data()).isEmpty();
-    assertThat(page.total()).isZero();
+    assertAll(
+        () -> assertThat(page.data()).isEmpty(),
+        () -> assertThat(page.total()).isZero());
   }
 
   /**

@@ -29,6 +29,7 @@ import static helpers.MessageRequestFactory.MAX_NAME_LENGTH;
 import static helpers.MessageRequestFactory.MAX_SUBJECT_LENGTH;
 import static helpers.MessageRequestFactory.ofLength;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /messages}: sending a contact message ({@code POST},
@@ -71,16 +72,18 @@ public class MessagesWriteTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessageResponse sent = response.as(MessageResponse.class);
-    assertThat(sent.name()).isEqualTo(request.name());
-    assertThat(sent.email()).isEqualTo(request.email());
-    assertThat(sent.subject()).isEqualTo(request.subject());
-    assertThat(sent.message()).isEqualTo(request.message());
-    assertThat(sent.status()).isEqualTo("NEW");
-    assertThat(sent.id()).isNotBlank();
-    assertThat(sent.createdAt()).isNotBlank();
-    assertThat(sent.userId()).isNull();
-    assertThat(messages.getMessage(sent.id(), adminToken()).as(MessageResponse.class).subject())
-        .isEqualTo(request.subject());
+    assertAll(
+        () -> assertThat(sent.name()).isEqualTo(request.name()),
+        () -> assertThat(sent.email()).isEqualTo(request.email()),
+        () -> assertThat(sent.subject()).isEqualTo(request.subject()),
+        () -> assertThat(sent.message()).isEqualTo(request.message()),
+        () -> assertThat(sent.status()).isEqualTo("NEW"),
+        () -> assertThat(sent.id()).isNotBlank(),
+        () -> assertThat(sent.createdAt()).isNotBlank(),
+        () -> assertThat(sent.userId()).isNull(),
+        () -> assertThat(
+                messages.getMessage(sent.id(), adminToken()).as(MessageResponse.class).subject())
+            .isEqualTo(request.subject()));
   }
 
   /**
@@ -105,14 +108,15 @@ public class MessagesWriteTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     MessageResponse sent = response.as(MessageResponse.class);
-    assertThat(sent.userId()).isEqualTo(user.id());
-    assertThat(sent.subject()).isEqualTo(request.subject());
-    assertThat(sent.message()).isEqualTo(request.message());
-    assertThat(sent.status()).isEqualTo("NEW");
-    assertThat(sent.name()).isNull();
-    assertThat(sent.email()).isNull();
-    assertThat(messages.getMessages(Map.of(), token).as(MessagePage.class).data())
-        .extracting(MessageResponse::id).containsExactly(sent.id());
+    assertAll(
+        () -> assertThat(sent.userId()).isEqualTo(user.id()),
+        () -> assertThat(sent.subject()).isEqualTo(request.subject()),
+        () -> assertThat(sent.message()).isEqualTo(request.message()),
+        () -> assertThat(sent.status()).isEqualTo("NEW"),
+        () -> assertThat(sent.name()).isNull(),
+        () -> assertThat(sent.email()).isNull(),
+        () -> assertThat(messages.getMessages(Map.of(), token).as(MessagePage.class).data())
+            .extracting(MessageResponse::id).containsExactly(sent.id()));
   }
 
   /**
@@ -197,8 +201,9 @@ public class MessagesWriteTest extends BaseMessagesTest {
     Response response = messages.send(request, null);
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField)).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField)).isNotEmpty());
   }
 
   static Stream<Arguments> invalidMessages() {
@@ -378,16 +383,18 @@ public class MessagesWriteTest extends BaseMessagesTest {
 
     assertThat(response.statusCode()).isEqualTo(201);
     ReplyResponse created = response.as(ReplyResponse.class);
-    assertThat(created.message()).isEqualTo(reply.message());
-    assertThat(created.id()).isNotBlank();
-    assertThat(created.createdAt()).isNotBlank();
+    assertAll(
+        () -> assertThat(created.message()).isEqualTo(reply.message()),
+        () -> assertThat(created.id()).isNotBlank(),
+        () -> assertThat(created.createdAt()).isNotBlank());
     MessageResponse read = messages.getMessage(sent.id(), token).as(MessageResponse.class);
-    assertThat(read.status()).isEqualTo("IN_PROGRESS");
-    assertThat(read.replies()).singleElement().satisfies(found -> {
-      assertThat(found.id()).isEqualTo(created.id());
-      assertThat(found.message()).isEqualTo(reply.message());
-      assertThat(found.user().email()).isEqualTo(Config.adminEmail());
-    });
+    assertAll(
+        () -> assertThat(read.status()).isEqualTo("IN_PROGRESS"),
+        () -> assertThat(read.replies()).singleElement().satisfies(found -> {
+          assertThat(found.id()).isEqualTo(created.id());
+          assertThat(found.message()).isEqualTo(reply.message());
+          assertThat(found.user().email()).isEqualTo(Config.adminEmail());
+        }));
   }
 
   /**
@@ -435,11 +442,13 @@ public class MessagesWriteTest extends BaseMessagesTest {
     Response response = messages.reply(sent.id(), new MessageReplyRequest(text), adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).containsOnlyKeys("message");
-    assertThat(response.jsonPath().getList("message")).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).containsOnlyKeys("message"),
+        () -> assertThat(response.jsonPath().getList("message")).isNotEmpty());
     MessageResponse read = messages.getMessage(sent.id(), token).as(MessageResponse.class);
-    assertThat(read.replies()).isEmpty();
-    assertThat(read.status()).isEqualTo("NEW");
+    assertAll(
+        () -> assertThat(read.replies()).isEmpty(),
+        () -> assertThat(read.status()).isEqualTo("NEW"));
   }
 
   static Stream<Arguments> invalidReplyTexts() {
@@ -542,9 +551,10 @@ public class MessagesWriteTest extends BaseMessagesTest {
     Response response = messages.updateStatus(sent.id(), new MessageStatusRequest(to), adminToken);
 
     assertThat(response.statusCode()).isEqualTo(200);
-    assertThat(response.jsonPath().getBoolean("success")).isTrue();
-    assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
-        .isEqualTo(to);
+    assertAll(
+        () -> assertThat(response.jsonPath().getBoolean("success")).isTrue(),
+        () -> assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
+            .isEqualTo(to));
   }
 
   static Stream<Arguments> statusChanges() {
@@ -580,9 +590,10 @@ public class MessagesWriteTest extends BaseMessagesTest {
         adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getList("errors.status")).isNotEmpty();
-    assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
-        .isEqualTo("NEW");
+    assertAll(
+        () -> assertThat(response.jsonPath().getList("errors.status")).isNotEmpty(),
+        () -> assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
+            .isEqualTo("NEW"));
   }
 
   static Stream<Arguments> invalidStatuses() {
@@ -627,9 +638,11 @@ public class MessagesWriteTest extends BaseMessagesTest {
     Response response = messages.updateStatus(sent.id(), new MessageStatusRequest("RESOLVED"), null);
 
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized");
-    assertThat(messages.getMessage(sent.id(), adminToken()).as(MessageResponse.class).status())
-        .isEqualTo("NEW");
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized"),
+        () -> assertThat(
+                messages.getMessage(sent.id(), adminToken()).as(MessageResponse.class).status())
+            .isEqualTo("NEW"));
   }
 
   /**
@@ -651,9 +664,10 @@ public class MessagesWriteTest extends BaseMessagesTest {
     Response response = messages.updateStatus(sent.id(), new MessageStatusRequest("RESOLVED"),
         token);
 
-    assertThat(response.statusCode()).isEqualTo(403);
-    assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
-        .isEqualTo("NEW");
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(403),
+        () -> assertThat(messages.getMessage(sent.id(), token).as(MessageResponse.class).status())
+            .isEqualTo("NEW"));
   }
 
   // ---------------------------------------------------------------- helpers

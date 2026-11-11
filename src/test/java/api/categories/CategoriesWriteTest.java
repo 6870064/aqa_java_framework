@@ -27,6 +27,7 @@ import static helpers.CategoryRequestFactory.ofLength;
 import static helpers.CategoryRequestFactory.slugOfLength;
 import static helpers.CategoryRequestFactory.uniqueWord;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /categories}: {@code POST} (create), {@code PUT}
@@ -71,17 +72,23 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("create a category").isEqualTo(201);
     Category created = response.as(Category.class);
     deleteAfterTest(created.id());
-    assertThat(created.id()).as("id of the created category").isNotBlank();
-    assertThat(created.name()).as("name of the created category").isEqualTo(request.name());
-    assertThat(created.slug()).as("slug of the created category").isEqualTo(request.slug());
+    assertAll(
+        () -> assertThat(created.id()).as("id of the created category").isNotBlank(),
+        () -> assertThat(created.name())
+            .as("name of the created category")
+            .isEqualTo(request.name()),
+        () -> assertThat(created.slug())
+            .as("slug of the created category")
+            .isEqualTo(request.slug()));
 
     Response read = categories.getCategoryTree(created.id());
     assertThat(read.statusCode()).as("get the created category").isEqualTo(200);
     Category found = read.as(Category.class);
-    assertThat(found.name()).as("name of the read category").isEqualTo(request.name());
-    assertThat(found.slug()).as("slug of the read category").isEqualTo(request.slug());
-    assertThat(found.parentId()).as("parent of the read category").isNull();
-    assertThat(found.subCategories()).as("children of the read category").isEmpty();
+    assertAll(
+        () -> assertThat(found.name()).as("name of the read category").isEqualTo(request.name()),
+        () -> assertThat(found.slug()).as("slug of the read category").isEqualTo(request.slug()),
+        () -> assertThat(found.parentId()).as("parent of the read category").isNull(),
+        () -> assertThat(found.subCategories()).as("children of the read category").isEmpty());
   }
 
   /**
@@ -105,10 +112,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("create a child category").isEqualTo(201);
     Category child = response.as(Category.class);
     deleteAfterTest(child.id());
-    assertThat(child.parentId()).as("parent of the child").isEqualTo(root.id());
-    assertThat(categories.getCategoryTree(root.id()).as(Category.class).subCategories())
-        .as("children of the root")
-        .extracting(Category::id).containsExactly(child.id());
+    assertAll(
+        () -> assertThat(child.parentId()).as("parent of the child").isEqualTo(root.id()),
+        () -> assertThat(categories.getCategoryTree(root.id()).as(Category.class).subCategories())
+            .as("children of the root")
+            .extracting(Category::id).containsExactly(child.id()));
   }
 
   /**
@@ -131,8 +139,9 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("create a category with a taken name").isEqualTo(201);
     Category second = response.as(Category.class);
     deleteAfterTest(second.id());
-    assertThat(second.name()).as("name of the second category").isEqualTo(first.name());
-    assertThat(second.id()).as("id of the second category").isNotEqualTo(first.id());
+    assertAll(
+        () -> assertThat(second.name()).as("name of the second category").isEqualTo(first.name()),
+        () -> assertThat(second.id()).as("id of the second category").isNotEqualTo(first.id()));
   }
 
   /**
@@ -196,10 +205,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     registerIfCreated(response);
     assertThat(response.statusCode()).as("create a category with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty());
   }
 
   static Stream<Arguments> invalidCategories() {
@@ -301,9 +311,10 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("replace the category").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.name()).as("name after the replace").isEqualTo(changed.name());
-    assertThat(read.slug()).as("slug after the replace").isEqualTo(changed.slug());
-    assertThat(read.parentId()).as("parent after the replace").isEqualTo(parent.id());
+    assertAll(
+        () -> assertThat(read.name()).as("name after the replace").isEqualTo(changed.name()),
+        () -> assertThat(read.slug()).as("slug after the replace").isEqualTo(changed.slug()),
+        () -> assertThat(read.parentId()).as("parent after the replace").isEqualTo(parent.id()));
   }
 
   /**
@@ -327,8 +338,9 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("replace the category with its own slug")
         .isEqualTo(200);
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.name()).as("name after the replace").isEqualTo(changed.name());
-    assertThat(read.slug()).as("slug after the replace").isEqualTo(category.slug());
+    assertAll(
+        () -> assertThat(read.name()).as("name after the replace").isEqualTo(changed.name()),
+        () -> assertThat(read.slug()).as("slug after the replace").isEqualTo(category.slug()));
   }
 
   /**
@@ -358,13 +370,14 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("replace the category with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
-    assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
-        .as("name after the rejected replace")
-        .isEqualTo(category.name());
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty(),
+        () -> assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
+            .as("name after the rejected replace")
+            .isEqualTo(category.name()));
   }
 
   static Stream<Arguments> invalidUpdates() {
@@ -393,11 +406,12 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.update(second.id(),
         CategoryRequestFactory.valid().withSlug(first.slug()), adminToken());
 
-    assertThat(response.statusCode()).as("replace the category with a taken slug")
-        .isEqualTo(409);
-    assertThat(categories.getCategoryTree(second.id()).as(Category.class).slug())
-        .as("slug after the rejected replace")
-        .isEqualTo(second.slug());
+    assertAll(
+        () -> assertThat(response.statusCode()).as("replace the category with a taken slug")
+            .isEqualTo(409),
+        () -> assertThat(categories.getCategoryTree(second.id()).as(Category.class).slug())
+            .as("slug after the rejected replace")
+            .isEqualTo(second.slug()));
   }
 
   /**
@@ -436,11 +450,12 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     Response response = categories.update(category.id(), CategoryRequestFactory.valid(), null);
 
-    assertThat(response.statusCode()).as("replace the category without a token")
-        .isEqualTo(401);
-    assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
-        .as("name after the rejected replace")
-        .isEqualTo(category.name());
+    assertAll(
+        () -> assertThat(response.statusCode()).as("replace the category without a token")
+            .isEqualTo(401),
+        () -> assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
+            .as("name after the rejected replace")
+            .isEqualTo(category.name()));
   }
 
   // ---------------------------------------------------------------- PATCH /categories/{id}
@@ -466,8 +481,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     assertThat(response.statusCode()).as("patch the name").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.name()).as("name after the patch").isEqualTo(newName);
-    assertThat(read.slug()).as("slug after the patch (unchanged)").isEqualTo(category.slug());
+    assertAll(
+        () -> assertThat(read.name()).as("name after the patch").isEqualTo(newName),
+        () -> assertThat(read.slug())
+            .as("slug after the patch (unchanged)")
+            .isEqualTo(category.slug()));
   }
 
   /**
@@ -490,8 +508,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("patch the slug").isEqualTo(200);
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.slug()).as("slug after the patch").isEqualTo(newSlug);
-    assertThat(read.name()).as("name after the patch (unchanged)").isEqualTo(category.name());
+    assertAll(
+        () -> assertThat(read.slug()).as("slug after the patch").isEqualTo(newSlug),
+        () -> assertThat(read.name())
+            .as("name after the patch (unchanged)")
+            .isEqualTo(category.name()));
   }
 
   /**
@@ -517,12 +538,18 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("patch the parent").isEqualTo(200);
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.parentId()).as("parent after the patch").isEqualTo(parent.id());
-    assertThat(read.name()).as("name after the patch (unchanged)").isEqualTo(category.name());
-    assertThat(read.slug()).as("slug after the patch (unchanged)").isEqualTo(category.slug());
-    assertThat(categories.getCategoryTree(parent.id()).as(Category.class).subCategories())
-        .as("children of the new parent")
-        .extracting(Category::id).containsExactly(category.id());
+    assertAll(
+        () -> assertThat(read.parentId()).as("parent after the patch").isEqualTo(parent.id()),
+        () -> assertThat(read.name())
+            .as("name after the patch (unchanged)")
+            .isEqualTo(category.name()),
+        () -> assertThat(read.slug())
+            .as("slug after the patch (unchanged)")
+            .isEqualTo(category.slug()),
+        () -> assertThat(categories.getCategoryTree(parent.id()).as(Category.class).subCategories())
+            .as("children of the new parent")
+            .extracting(Category::id)
+            .containsExactly(category.id()));
   }
 
   /**
@@ -551,13 +578,19 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("patch the category with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty());
     Category read = categories.getCategoryTree(category.id()).as(Category.class);
-    assertThat(read.name()).as("name after the rejected patch").isEqualTo(category.name());
-    assertThat(read.slug()).as("slug after the rejected patch").isEqualTo(category.slug());
+    assertAll(
+        () -> assertThat(read.name())
+            .as("name after the rejected patch")
+            .isEqualTo(category.name()),
+        () -> assertThat(read.slug())
+            .as("slug after the rejected patch")
+            .isEqualTo(category.slug()));
   }
 
   static Stream<Arguments> invalidPatches() {
@@ -592,11 +625,12 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("patch the category with a taken slug")
         .isEqualTo(409);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys("slug");
-    assertThat(categories.getCategoryTree(second.id()).as(Category.class).slug())
-        .as("slug after the rejected patch")
-        .isEqualTo(second.slug());
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys("slug"),
+        () -> assertThat(categories.getCategoryTree(second.id()).as(Category.class).slug())
+            .as("slug after the rejected patch")
+            .isEqualTo(second.slug()));
   }
 
   /**
@@ -643,10 +677,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.patch(category.id(),
         CategoryPatchRequest.ofParentId(category.id()), adminToken());
 
-    assertThat(response.statusCode()).as("patch the category with itself as the parent")
-        .isBetween(400, 499);
-    assertThat(categories.getCategoryTree(category.id()).statusCode())
-        .as("get the category tree after the patch").isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.statusCode()).as("patch the category with itself as the parent")
+            .isBetween(400, 499),
+        () -> assertThat(categories.getCategoryTree(category.id()).statusCode())
+            .as("get the category tree after the patch").isEqualTo(200));
   }
 
   /**
@@ -686,11 +721,12 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.patch(category.id(),
         CategoryPatchRequest.ofName(uniqueWord()), null);
 
-    assertThat(response.statusCode()).as("patch the category without a token")
-        .isEqualTo(401);
-    assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
-        .as("name after the rejected patch")
-        .isEqualTo(category.name());
+    assertAll(
+        () -> assertThat(response.statusCode()).as("patch the category without a token")
+            .isEqualTo(401),
+        () -> assertThat(categories.getCategoryTree(category.id()).as(Category.class).name())
+            .as("name after the rejected patch")
+            .isEqualTo(category.name()));
   }
 
   // ---------------------------------------------------------------- DELETE /categories/{id}
@@ -714,9 +750,10 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.delete(created.id(), adminToken);
 
     assertThat(response.statusCode()).as("delete the category").isEqualTo(204);
-    assertThat(response.asString()).as("response body").isEmpty();
-    assertThat(categories.getCategoryTree(created.id()).statusCode())
-        .as("get the deleted category").isEqualTo(404);
+    assertAll(
+        () -> assertThat(response.asString()).as("response body").isEmpty(),
+        () -> assertThat(categories.getCategoryTree(created.id()).statusCode())
+            .as("get the deleted category").isEqualTo(404));
     assertThat(categories.delete(created.id(), adminToken).statusCode())
         .as("delete the category again").isEqualTo(404);
   }
@@ -765,12 +802,13 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
 
     assertThat(response.statusCode()).as("delete a category that has a subcategory")
         .isEqualTo(409);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .contains("used elsewhere");
-    assertThat(categories.getCategoryTree(root.id()).statusCode())
-        .as("get the root after the rejected delete").isEqualTo(200);
-    assertThat(categories.getCategoryTree(child.id()).statusCode())
-        .as("get the child after the rejected delete").isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .contains("used elsewhere"),
+        () -> assertThat(categories.getCategoryTree(root.id()).statusCode())
+            .as("get the root after the rejected delete").isEqualTo(200),
+        () -> assertThat(categories.getCategoryTree(child.id()).statusCode())
+            .as("get the child after the rejected delete").isEqualTo(200));
   }
 
   /**
@@ -832,10 +870,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.delete(created.id(), token);
 
     assertThat(response.statusCode()).as("delete the category (%s)", caseName).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Unauthorized");
-    assertThat(categories.getCategoryTree(created.id()).statusCode())
-        .as("get the category after the rejected delete").isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Unauthorized"),
+        () -> assertThat(categories.getCategoryTree(created.id()).statusCode())
+            .as("get the category after the rejected delete").isEqualTo(200));
   }
 
   static Stream<Arguments> unauthenticatedTokens() {
@@ -861,10 +900,11 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
     Response response = categories.delete(created.id(), customerToken());
 
     assertThat(response.statusCode()).as("delete the category as a customer").isEqualTo(403);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Forbidden");
-    assertThat(categories.getCategoryTree(created.id()).statusCode())
-        .as("get the category after the rejected delete").isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Forbidden"),
+        () -> assertThat(categories.getCategoryTree(created.id()).statusCode())
+            .as("get the category after the rejected delete").isEqualTo(200));
   }
 
   /**

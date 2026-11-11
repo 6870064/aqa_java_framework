@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of {@code /brands}: the list of all brands, one brand, and the
@@ -52,13 +53,14 @@ public class BrandsReadTest extends BaseBrandsTest {
 
     assertThat(response.statusCode()).as("get all brands").isEqualTo(200);
     List<Brand> all = List.of(response.as(Brand[].class));
-    assertThat(all).as("all brands").allSatisfy(brand -> {
-      assertThat(brand.id()).as("brand id").isNotBlank();
-      assertThat(brand.name()).as("brand name").isNotBlank();
-      assertThat(brand.slug()).as("brand slug").isNotBlank();
-    });
-    assertThat(all).as("names of all brands").extracting(Brand::name)
-        .contains(SEEDED_BRAND, OTHER_SEEDED_BRAND);
+    assertAll(
+        () -> assertThat(all).as("all brands").allSatisfy(brand -> {
+          assertThat(brand.id()).as("brand id").isNotBlank();
+          assertThat(brand.name()).as("brand name").isNotBlank();
+          assertThat(brand.slug()).as("brand slug").isNotBlank();
+        }),
+        () -> assertThat(all).as("names of all brands").extracting(Brand::name)
+            .contains(SEEDED_BRAND, OTHER_SEEDED_BRAND));
   }
 
   /**
@@ -102,9 +104,10 @@ public class BrandsReadTest extends BaseBrandsTest {
 
     assertThat(response.statusCode()).as("get the brand").isEqualTo(200);
     Brand brand = response.as(Brand.class);
-    assertThat(brand.id()).as("brand id").isEqualTo(created.id());
-    assertThat(brand.name()).as("brand name").isEqualTo(request.name());
-    assertThat(brand.slug()).as("brand slug").isEqualTo(request.slug());
+    assertAll(
+        () -> assertThat(brand.id()).as("brand id").isEqualTo(created.id()),
+        () -> assertThat(brand.name()).as("brand name").isEqualTo(request.name()),
+        () -> assertThat(brand.slug()).as("brand slug").isEqualTo(request.slug()));
   }
 
   /**
@@ -301,8 +304,13 @@ public class BrandsReadTest extends BaseBrandsTest {
     Response response = brands.querySearch(Map.of("q", firstWord(created.name())));
 
     assertThat(response.statusCode()).as("QUERY search").isEqualTo(200);
-    assertThat(List.of(response.as(Brand[].class))).as("brands found").containsExactly(created);
-    assertThat(response.header("Accept-Query")).as("Accept-Query header").isEqualTo(JSON);
+    assertAll(
+        () -> assertThat(List.of(response.as(Brand[].class)))
+            .as("brands found")
+            .containsExactly(created),
+        () -> assertThat(response.header("Accept-Query"))
+            .as("Accept-Query header")
+            .isEqualTo(JSON));
   }
 
   /**

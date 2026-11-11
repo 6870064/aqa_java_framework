@@ -6,7 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import pages.InvoiceDetailsPage;
 import pages.model.InvoiceDetails;
-import pages.model.PaymentMethod;
+import enums.PaymentMethod;
 
 import java.math.BigDecimal;
 import java.util.Comparator;

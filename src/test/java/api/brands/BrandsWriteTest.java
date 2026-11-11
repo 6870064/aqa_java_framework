@@ -27,6 +27,7 @@ import static helpers.BrandRequestFactory.ofLength;
 import static helpers.BrandRequestFactory.slugOfLength;
 import static helpers.BrandRequestFactory.uniqueWord;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /brands}: {@code POST} (create), {@code PUT} (replace),
@@ -69,9 +70,14 @@ public class BrandsWriteTest extends BaseBrandsTest {
     assertThat(response.statusCode()).as("create a brand").isEqualTo(201);
     Brand created = response.as(Brand.class);
     deleteAfterTest(created.id());
-    assertThat(created.id()).as("id of the created brand").isNotBlank();
-    assertThat(created.name()).as("name of the created brand").isEqualTo(request.name());
-    assertThat(created.slug()).as("slug of the created brand").isEqualTo(request.slug());
+    assertAll(
+        () -> assertThat(created.id()).as("id of the created brand").isNotBlank(),
+        () -> assertThat(created.name())
+            .as("name of the created brand")
+            .isEqualTo(request.name()),
+        () -> assertThat(created.slug())
+            .as("slug of the created brand")
+            .isEqualTo(request.slug()));
 
     Response read = brands.getBrand(created.id());
     assertThat(read.statusCode()).as("get the created brand").isEqualTo(200);
@@ -98,8 +104,9 @@ public class BrandsWriteTest extends BaseBrandsTest {
     assertThat(response.statusCode()).as("create a brand with a taken name").isEqualTo(201);
     Brand second = response.as(Brand.class);
     deleteAfterTest(second.id());
-    assertThat(second.name()).as("name of the second brand").isEqualTo(first.name());
-    assertThat(second.id()).as("id of the second brand").isNotEqualTo(first.id());
+    assertAll(
+        () -> assertThat(second.name()).as("name of the second brand").isEqualTo(first.name()),
+        () -> assertThat(second.id()).as("id of the second brand").isNotEqualTo(first.id()));
   }
 
   /**
@@ -163,10 +170,11 @@ public class BrandsWriteTest extends BaseBrandsTest {
     registerIfCreated(response);
     assertThat(response.statusCode()).as("create a brand with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty());
   }
 
   static Stream<Arguments> invalidBrands() {
@@ -245,8 +253,9 @@ public class BrandsWriteTest extends BaseBrandsTest {
     assertThat(response.statusCode()).as("replace the brand").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     Brand read = brands.getBrand(created.id()).as(Brand.class);
-    assertThat(read.name()).as("name after the replace").isEqualTo(changed.name());
-    assertThat(read.slug()).as("slug after the replace").isEqualTo(changed.slug());
+    assertAll(
+        () -> assertThat(read.name()).as("name after the replace").isEqualTo(changed.name()),
+        () -> assertThat(read.slug()).as("slug after the replace").isEqualTo(changed.slug()));
   }
 
   /**
@@ -275,12 +284,14 @@ public class BrandsWriteTest extends BaseBrandsTest {
 
     assertThat(response.statusCode()).as("replace the brand with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
-    assertThat(brands.getBrand(created.id()).as(Brand.class)).as("brand after the rejected replace")
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty(),
+        () -> assertThat(brands.getBrand(created.id()).as(Brand.class))
+            .as("brand after the rejected replace")
+            .isEqualTo(created));
   }
 
   static Stream<Arguments> invalidUpdates() {
@@ -308,9 +319,13 @@ public class BrandsWriteTest extends BaseBrandsTest {
     Response response = brands.update(first.id(),
         BrandRequestFactory.valid().withSlug(second.slug()), adminToken());
 
-    assertThat(response.statusCode()).as("replace the brand with a taken slug").isEqualTo(409);
-    assertThat(brands.getBrand(first.id()).as(Brand.class)).as("brand after the rejected replace")
-        .isEqualTo(first);
+    assertAll(
+        () -> assertThat(response.statusCode())
+            .as("replace the brand with a taken slug")
+            .isEqualTo(409),
+        () -> assertThat(brands.getBrand(first.id()).as(Brand.class))
+            .as("brand after the rejected replace")
+            .isEqualTo(first));
   }
 
   /**
@@ -348,9 +363,13 @@ public class BrandsWriteTest extends BaseBrandsTest {
 
     Response response = brands.update(created.id(), BrandRequestFactory.valid(), null);
 
-    assertThat(response.statusCode()).as("replace the brand without a token").isEqualTo(401);
-    assertThat(brands.getBrand(created.id()).as(Brand.class)).as("brand after the rejected replace")
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.statusCode())
+            .as("replace the brand without a token")
+            .isEqualTo(401),
+        () -> assertThat(brands.getBrand(created.id()).as(Brand.class))
+            .as("brand after the rejected replace")
+            .isEqualTo(created));
   }
 
   // ---------------------------------------------------------------- PATCH /brands/{id}
@@ -376,8 +395,11 @@ public class BrandsWriteTest extends BaseBrandsTest {
     assertThat(response.statusCode()).as("patch the name").isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).as("'success' flag").isTrue();
     Brand read = brands.getBrand(created.id()).as(Brand.class);
-    assertThat(read.name()).as("name after the patch").isEqualTo(newName);
-    assertThat(read.slug()).as("slug after the patch (unchanged)").isEqualTo(created.slug());
+    assertAll(
+        () -> assertThat(read.name()).as("name after the patch").isEqualTo(newName),
+        () -> assertThat(read.slug())
+            .as("slug after the patch (unchanged)")
+            .isEqualTo(created.slug()));
   }
 
   /**
@@ -400,8 +422,11 @@ public class BrandsWriteTest extends BaseBrandsTest {
 
     assertThat(response.statusCode()).as("patch the slug").isEqualTo(200);
     Brand read = brands.getBrand(created.id()).as(Brand.class);
-    assertThat(read.slug()).as("slug after the patch").isEqualTo(newSlug);
-    assertThat(read.name()).as("name after the patch (unchanged)").isEqualTo(created.name());
+    assertAll(
+        () -> assertThat(read.slug()).as("slug after the patch").isEqualTo(newSlug),
+        () -> assertThat(read.name())
+            .as("name after the patch (unchanged)")
+            .isEqualTo(created.name()));
   }
 
   /**
@@ -429,12 +454,14 @@ public class BrandsWriteTest extends BaseBrandsTest {
 
     assertThat(response.statusCode()).as("patch the brand with invalid data (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField))
-        .as("error messages of '%s'", errorField).isNotEmpty();
-    assertThat(brands.getBrand(created.id()).as(Brand.class)).as("brand after the rejected patch")
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField))
+            .as("error messages of '%s'", errorField).isNotEmpty(),
+        () -> assertThat(brands.getBrand(created.id()).as(Brand.class))
+            .as("brand after the rejected patch")
+            .isEqualTo(created));
   }
 
   static Stream<Arguments> invalidPatches() {
@@ -468,10 +495,12 @@ public class BrandsWriteTest extends BaseBrandsTest {
         adminToken());
 
     assertThat(response.statusCode()).as("patch the brand with a taken slug").isEqualTo(409);
-    assertThat(response.jsonPath().getString("slug[0]")).as("slug error message")
-        .contains("already exists");
-    assertThat(brands.getBrand(first.id()).as(Brand.class)).as("brand after the rejected patch")
-        .isEqualTo(first);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("slug[0]")).as("slug error message")
+            .contains("already exists"),
+        () -> assertThat(brands.getBrand(first.id()).as(Brand.class))
+            .as("brand after the rejected patch")
+            .isEqualTo(first));
   }
 
   /**
@@ -531,9 +560,13 @@ public class BrandsWriteTest extends BaseBrandsTest {
 
     Response response = brands.patch(created.id(), BrandPatchRequest.ofName("Any name"), null);
 
-    assertThat(response.statusCode()).as("patch the brand without a token").isEqualTo(401);
-    assertThat(brands.getBrand(created.id()).as(Brand.class)).as("brand after the rejected patch")
-        .isEqualTo(created);
+    assertAll(
+        () -> assertThat(response.statusCode())
+            .as("patch the brand without a token")
+            .isEqualTo(401),
+        () -> assertThat(brands.getBrand(created.id()).as(Brand.class))
+            .as("brand after the rejected patch")
+            .isEqualTo(created));
   }
 
   // ---------------------------------------------------------------- DELETE /brands/{id}
@@ -557,9 +590,10 @@ public class BrandsWriteTest extends BaseBrandsTest {
     Response response = brands.delete(created.id(), adminToken);
 
     assertThat(response.statusCode()).as("delete the brand").isEqualTo(204);
-    assertThat(response.asString()).as("response body").isEmpty();
-    assertThat(brands.getBrand(created.id()).statusCode()).as("get the deleted brand")
-        .isEqualTo(404);
+    assertAll(
+        () -> assertThat(response.asString()).as("response body").isEmpty(),
+        () -> assertThat(brands.getBrand(created.id()).statusCode()).as("get the deleted brand")
+            .isEqualTo(404));
     assertThat(brands.delete(created.id(), adminToken).statusCode())
         .as("delete the brand again").isEqualTo(404);
   }
@@ -585,10 +619,12 @@ public class BrandsWriteTest extends BaseBrandsTest {
     Response response = brands.delete(created.id(), token);
 
     assertThat(response.statusCode()).as("delete the brand (%s)", caseName).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Unauthorized");
-    assertThat(brands.getBrand(created.id()).statusCode()).as("get the brand after the delete")
-        .isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Unauthorized"),
+        () -> assertThat(brands.getBrand(created.id()).statusCode())
+            .as("get the brand after the delete")
+            .isEqualTo(200));
   }
 
   static Stream<Arguments> unauthenticatedTokens() {
@@ -614,10 +650,12 @@ public class BrandsWriteTest extends BaseBrandsTest {
     Response response = brands.delete(created.id(), customerToken());
 
     assertThat(response.statusCode()).as("delete the brand as a customer").isEqualTo(403);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Forbidden");
-    assertThat(brands.getBrand(created.id()).statusCode()).as("get the brand after the delete")
-        .isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Forbidden"),
+        () -> assertThat(brands.getBrand(created.id()).statusCode())
+            .as("get the brand after the delete")
+            .isEqualTo(200));
   }
 
   /**

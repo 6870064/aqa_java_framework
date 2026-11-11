@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of {@code GET /postcode-lookup}, the public address lookup by country and postcode.
@@ -47,12 +48,13 @@ public class PostcodeLookupTest extends BaseApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     PostcodeLookupResponse address = response.as(PostcodeLookupResponse.class);
-    assertThat(address.street()).isNotBlank();
-    assertThat(address.houseNumber()).isNotBlank();
-    assertThat(address.city()).isNotBlank();
-    assertThat(address.state()).isNotBlank();
-    assertThat(address.country()).isEqualTo("AT");
-    assertThat(address.postcode()).isEqualTo("1010");
+    assertAll(
+        () -> assertThat(address.street()).isNotBlank(),
+        () -> assertThat(address.houseNumber()).isNotBlank(),
+        () -> assertThat(address.city()).isNotBlank(),
+        () -> assertThat(address.state()).isNotBlank(),
+        () -> assertThat(address.country()).isEqualTo("AT"),
+        () -> assertThat(address.postcode()).isEqualTo("1010"));
   }
 
   /**
@@ -76,9 +78,10 @@ public class PostcodeLookupTest extends BaseApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     PostcodeLookupResponse address = response.as(PostcodeLookupResponse.class);
-    assertThat(address.country()).isEqualTo(country);
-    assertThat(address.postcode()).isEqualTo(postcode);
-    assertThat(address.city()).isNotBlank();
+    assertAll(
+        () -> assertThat(address.country()).isEqualTo(country),
+        () -> assertThat(address.postcode()).isEqualTo(postcode),
+        () -> assertThat(address.city()).isNotBlank());
   }
 
   static Stream<Arguments> validPostcodes() {
