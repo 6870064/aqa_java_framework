@@ -115,6 +115,20 @@ public final class Config {
   }
 
   /**
+   * Password of the seeded customer accounts that the load tests log in with
+   * ({@code customer@...}, {@code customer2@...}; they share one password).
+   *
+   * <p>Property {@code perfUserPassword}, env {@code PERF_USER_PASSWORD}. No default, so the
+   * password never appears in the code or in git.
+   *
+   * @return password of the perf users
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String perfUserPassword() {
+    return required("perfUserPassword", "PERF_USER_PASSWORD");
+  }
+
+  /**
    * Email of the admin test account, used to clean up users created by tests.
    *
    * <p>Property {@code adminEmail}, env {@code ADMIN_EMAIL}. No default.

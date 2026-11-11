@@ -18,6 +18,12 @@ spec:
       type: string
       default: local
       options: [local, public]
+    perf:
+      description: >-
+        Also run perf-smoke: one Gatling checkout user on its own sprint5-performance stand
+        (local env only; numbers are a regression guard, not a benchmark)
+      type: boolean
+      default: false
 ---
 stages:
   - build
@@ -227,6 +233,32 @@ test-ui:
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
     - !reference [.run-tests, script]
+
+# Load smoke (Gatling, profile perf): one virtual user goes through login -> products -> cart -> checkout
+# on its own stand built from the sprint5-performance images. Runs only when the input `perf` is on.
+perf-smoke:
+  extends: .toolshop-test
+  timeout: 20m
+  variables:
+    # the same docker-compose.prod.yml as the functional jobs, but the images of the performance build
+    SPRINT: sprint5-performance
+  rules:
+    - if: '"$[[ inputs.env ]]" == "public"'
+      when: never
+    - if: '"$[[ inputs.perf ]]" != "true"'
+      when: never
+    - when: on_success
+  script:
+    - !reference [.stand-up, script]
+    - cd "$CI_PROJECT_DIR"
+    # smoke profile = 1 user; p95 threshold is loose: the runner also hosts the whole stand (dind)
+    - mvn $MAVEN_CLI_OPTS -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=smoke -Dp95Ms=1500
+  artifacts:
+    name: gatling-$CI_JOB_NAME
+    when: always
+    expire_in: 1 week
+    paths:
+      - target/gatling/
 
 # The same API tests against the public site. Only smoke: the site is a shared demo that belongs to somebody else.
 # The full suite creates invoices, messages, brands and categories there, ReportsRateLimitTest sends
