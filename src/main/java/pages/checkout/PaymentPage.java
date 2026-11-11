@@ -5,7 +5,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import pages.BasePage;
-import pages.model.PaymentMethod;
+import enums.PaymentMethod;
 
 /**
  * Fourth step of the checkout: the payment method.

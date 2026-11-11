@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public class RegisterUserTest extends BaseApiTest {
 
@@ -92,14 +93,15 @@ public class RegisterUserTest extends BaseApiTest {
 
     assertThat(response.statusCode()).isEqualTo(201);
     UserResponse user = response.as(UserResponse.class);
-    assertThat(user)
-        .usingRecursiveComparison()
-            .comparingOnlyFields("firstName", "lastName", "phone",
-                "dob", "email", "address")
-                .isEqualTo(userRequest);
-    assertThat(user.id()).isNotBlank();
-    assertThat(user.createdAt()).isNotBlank();
-    assertThat(response.jsonPath().getMap("$")).doesNotContainKey("password");
+    assertAll(
+        () -> assertThat(user)
+            .usingRecursiveComparison()
+                .comparingOnlyFields("firstName", "lastName", "phone",
+                    "dob", "email", "address")
+                    .isEqualTo(userRequest),
+        () -> assertThat(user.id()).isNotBlank(),
+        () -> assertThat(user.createdAt()).isNotBlank(),
+        () -> assertThat(response.jsonPath().getMap("$")).doesNotContainKey("password"));
   }
 
   /**
@@ -123,8 +125,9 @@ public class RegisterUserTest extends BaseApiTest {
     Response response = new RegisterUserClient(SPEC).register(request);
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField)).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField)).isNotEmpty());
   }
 
   /**

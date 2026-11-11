@@ -20,6 +20,7 @@ import static helpers.ProductRequestFactory.MAX_DESCRIPTION_LENGTH;
 import static helpers.ProductRequestFactory.MAX_NAME_LENGTH;
 import static helpers.ProductRequestFactory.ofLength;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the write endpoints of {@code /products}: {@code POST} (create), {@code PUT} (replace),
@@ -63,15 +64,16 @@ public class ProductsWriteTest extends BaseProductsTest {
     assertThat(response.statusCode()).isEqualTo(201);
     ProductResponse created = response.as(ProductResponse.class);
     deleteAfterTest(created.id());
-    assertThat(created.id()).isNotBlank();
-    assertThat(created.name()).isEqualTo(request.name());
-    assertThat(created.description()).isEqualTo(request.description());
-    assertThat(created.price()).isEqualTo(request.price());
-    assertThat(created.locationOffer()).isEqualTo(request.locationOffer());
-    assertThat(created.rental()).isEqualTo(request.rental());
-    assertThat(created.category().id()).isEqualTo(request.categoryId());
-    assertThat(created.brand().id()).isEqualTo(request.brandId());
-    assertThat(created.productImage().id()).isEqualTo(request.productImageId());
+    assertAll(
+        () -> assertThat(created.id()).isNotBlank(),
+        () -> assertThat(created.name()).isEqualTo(request.name()),
+        () -> assertThat(created.description()).isEqualTo(request.description()),
+        () -> assertThat(created.price()).isEqualTo(request.price()),
+        () -> assertThat(created.locationOffer()).isEqualTo(request.locationOffer()),
+        () -> assertThat(created.rental()).isEqualTo(request.rental()),
+        () -> assertThat(created.category().id()).isEqualTo(request.categoryId()),
+        () -> assertThat(created.brand().id()).isEqualTo(request.brandId()),
+        () -> assertThat(created.productImage().id()).isEqualTo(request.productImageId()));
 
     Response read = products.getProduct(created.id());
     assertThat(read.statusCode()).isEqualTo(200);
@@ -97,8 +99,9 @@ public class ProductsWriteTest extends BaseProductsTest {
     assertThat(response.statusCode()).isEqualTo(201);
     ProductResponse created = response.as(ProductResponse.class);
     deleteAfterTest(created.id());
-    assertThat(created.name()).isEqualTo(request.name());
-    assertThat(created.description()).isNull();
+    assertAll(
+        () -> assertThat(created.name()).isEqualTo(request.name()),
+        () -> assertThat(created.description()).isNull());
   }
 
   /**
@@ -159,8 +162,9 @@ public class ProductsWriteTest extends BaseProductsTest {
 
     registerIfCreated(response);
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField)).isNotEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField)).isNotEmpty());
   }
 
   static Stream<Arguments> invalidProducts() {
@@ -227,13 +231,14 @@ public class ProductsWriteTest extends BaseProductsTest {
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).isTrue();
     ProductResponse read = products.getProduct(created.id()).as(ProductResponse.class);
-    assertThat(read.name()).isEqualTo(changed.name());
-    assertThat(read.description()).isEqualTo(changed.description());
-    assertThat(read.price()).isEqualTo(changed.price());
-    assertThat(read.locationOffer()).isTrue();
-    assertThat(read.category().id()).isEqualTo(original.categoryId());
-    assertThat(read.brand().id()).isEqualTo(original.brandId());
-    assertThat(read.productImage().id()).isEqualTo(original.productImageId());
+    assertAll(
+        () -> assertThat(read.name()).isEqualTo(changed.name()),
+        () -> assertThat(read.description()).isEqualTo(changed.description()),
+        () -> assertThat(read.price()).isEqualTo(changed.price()),
+        () -> assertThat(read.locationOffer()).isTrue(),
+        () -> assertThat(read.category().id()).isEqualTo(original.categoryId()),
+        () -> assertThat(read.brand().id()).isEqualTo(original.brandId()),
+        () -> assertThat(read.productImage().id()).isEqualTo(original.productImageId()));
   }
 
   /**
@@ -273,9 +278,10 @@ public class ProductsWriteTest extends BaseProductsTest {
     Response response = products.update(created.id(),
         original.withName(ProductRequestFactory.uniqueName()), null);
 
-    assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(products.getProduct(created.id()).as(ProductResponse.class).name())
-        .isEqualTo(original.name());
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(401),
+        () -> assertThat(products.getProduct(created.id()).as(ProductResponse.class).name())
+            .isEqualTo(original.name()));
   }
 
   // ---------------------------------------------------------------- PATCH /products/{id}
@@ -302,11 +308,12 @@ public class ProductsWriteTest extends BaseProductsTest {
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.jsonPath().getBoolean("success")).isTrue();
     ProductResponse read = products.getProduct(created.id()).as(ProductResponse.class);
-    assertThat(read.price()).isEqualTo(150.5);
-    assertThat(read.name()).isEqualTo(original.name());
-    assertThat(read.description()).isEqualTo(original.description());
-    assertThat(read.locationOffer()).isEqualTo(original.locationOffer());
-    assertThat(read.rental()).isEqualTo(original.rental());
+    assertAll(
+        () -> assertThat(read.price()).isEqualTo(150.5),
+        () -> assertThat(read.name()).isEqualTo(original.name()),
+        () -> assertThat(read.description()).isEqualTo(original.description()),
+        () -> assertThat(read.locationOffer()).isEqualTo(original.locationOffer()),
+        () -> assertThat(read.rental()).isEqualTo(original.rental()));
   }
 
   /**
@@ -331,9 +338,10 @@ public class ProductsWriteTest extends BaseProductsTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     ProductResponse read = products.getProduct(created.id()).as(ProductResponse.class);
-    assertThat(read.name()).isEqualTo(newName);
-    assertThat(read.price()).isEqualTo(original.price());
-    assertThat(read.description()).isEqualTo(original.description());
+    assertAll(
+        () -> assertThat(read.name()).isEqualTo(newName),
+        () -> assertThat(read.price()).isEqualTo(original.price()),
+        () -> assertThat(read.description()).isEqualTo(original.description()));
   }
 
   /**
@@ -362,10 +370,11 @@ public class ProductsWriteTest extends BaseProductsTest {
     Response response = products.patch(created.id(), changes, adminToken());
 
     assertThat(response.statusCode()).isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField);
-    assertThat(response.jsonPath().getList(errorField)).isNotEmpty();
-    assertThat(products.getProduct(created.id()).as(ProductResponse.class).name())
-        .isEqualTo(original.name());
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).containsOnlyKeys(errorField),
+        () -> assertThat(response.jsonPath().getList(errorField)).isNotEmpty(),
+        () -> assertThat(products.getProduct(created.id()).as(ProductResponse.class).name())
+            .isEqualTo(original.name()));
   }
 
   static Stream<Arguments> invalidPatches() {
@@ -415,9 +424,10 @@ public class ProductsWriteTest extends BaseProductsTest {
 
     Response response = products.patch(created.id(), ProductPatchRequest.ofPrice(150.5), null);
 
-    assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(products.getProduct(created.id()).as(ProductResponse.class).price())
-        .isEqualTo(original.price());
+    assertAll(
+        () -> assertThat(response.statusCode()).isEqualTo(401),
+        () -> assertThat(products.getProduct(created.id()).as(ProductResponse.class).price())
+            .isEqualTo(original.price()));
   }
 
   // ---------------------------------------------------------------- DELETE /products/{id}
@@ -441,8 +451,9 @@ public class ProductsWriteTest extends BaseProductsTest {
     Response response = products.delete(created.id(), adminToken);
 
     assertThat(response.statusCode()).isEqualTo(204);
-    assertThat(response.asString()).isEmpty();
-    assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(404);
+    assertAll(
+        () -> assertThat(response.asString()).isEmpty(),
+        () -> assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(404));
     assertThat(products.delete(created.id(), adminToken).statusCode()).isEqualTo(404);
   }
 
@@ -467,8 +478,9 @@ public class ProductsWriteTest extends BaseProductsTest {
     Response response = products.delete(created.id(), token);
 
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized");
-    assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Unauthorized"),
+        () -> assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(200));
   }
 
   static Stream<Arguments> unauthenticatedTokens() {
@@ -494,8 +506,9 @@ public class ProductsWriteTest extends BaseProductsTest {
     Response response = products.delete(created.id(), customerToken());
 
     assertThat(response.statusCode()).isEqualTo(403);
-    assertThat(response.jsonPath().getString("message")).isEqualTo("Forbidden");
-    assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).isEqualTo("Forbidden"),
+        () -> assertThat(products.getProduct(created.id()).statusCode()).isEqualTo(200));
   }
 
   /**

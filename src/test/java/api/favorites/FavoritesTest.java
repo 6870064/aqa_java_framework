@@ -21,6 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the {@code /favorites} endpoints: the favorite products of the logged-in user. Every
@@ -90,18 +91,19 @@ public class FavoritesTest extends BaseUserApiTest {
 
     assertThat(response.statusCode()).as("get the favorites of the first user").isEqualTo(200);
     List<FavoriteResponse> own = List.of(response.as(FavoriteResponse[].class));
-    assertThat(own).as("product ids of the first user's favorites")
-        .extracting(FavoriteResponse::productId)
-        .containsExactlyInAnyOrder(products.get(0).id(), products.get(1).id());
-    assertThat(own).as("favorites of the first user").allSatisfy(favorite -> {
-      assertThat(favorite.userId()).as("user of the favorite").isEqualTo(first.id());
-      assertThat(favorite.product().id()).as("product id inside the favorite")
-          .isEqualTo(favorite.productId());
-      assertThat(favorite.product().name()).as("product name inside the favorite").isNotBlank();
-    });
-    assertThat(List.of(favorites.getFavorites(secondToken).as(FavoriteResponse[].class)))
-        .as("product ids of the second user's favorites")
-        .extracting(FavoriteResponse::productId).containsExactly(products.get(0).id());
+    assertAll(
+        () -> assertThat(own).as("product ids of the first user's favorites")
+            .extracting(FavoriteResponse::productId)
+            .containsExactlyInAnyOrder(products.get(0).id(), products.get(1).id()),
+        () -> assertThat(own).as("favorites of the first user").allSatisfy(favorite -> {
+          assertThat(favorite.userId()).as("user of the favorite").isEqualTo(first.id());
+          assertThat(favorite.product().id()).as("product id inside the favorite")
+              .isEqualTo(favorite.productId());
+          assertThat(favorite.product().name()).as("product name inside the favorite").isNotBlank();
+        }),
+        () -> assertThat(List.of(favorites.getFavorites(secondToken).as(FavoriteResponse[].class)))
+            .as("product ids of the second user's favorites")
+            .extracting(FavoriteResponse::productId).containsExactly(products.get(0).id()));
   }
 
   // ---------------------------------------------------------------- POST /favorites
@@ -129,17 +131,23 @@ public class FavoritesTest extends BaseUserApiTest {
 
     assertThat(response.statusCode()).as("add a favorite").isEqualTo(201);
     FavoriteResponse created = response.as(FavoriteResponse.class);
-    assertThat(created.id()).as("id of the created favorite").isNotBlank();
-    assertThat(created.productId()).as("product of the created favorite")
-        .isEqualTo(product.id());
-    assertThat(created.userId()).as("user of the created favorite").isEqualTo(user.id());
+    assertAll(
+        () -> assertThat(created.id()).as("id of the created favorite").isNotBlank(),
+        () -> assertThat(created.productId()).as("product of the created favorite")
+            .isEqualTo(product.id()),
+        () -> assertThat(created.userId())
+            .as("user of the created favorite")
+            .isEqualTo(user.id()));
 
     Response read = favorites.getFavorite(created.id(), token);
     assertThat(read.statusCode()).as("get the created favorite").isEqualTo(200);
-    assertThat(read.as(FavoriteResponse.class)).as("the read favorite").isEqualTo(created);
-    assertThat(List.of(favorites.getFavorites(token).as(FavoriteResponse[].class)))
-        .as("ids of the user's favorites")
-        .extracting(FavoriteResponse::id).containsExactly(created.id());
+    assertAll(
+        () -> assertThat(read.as(FavoriteResponse.class))
+            .as("the read favorite")
+            .isEqualTo(created),
+        () -> assertThat(List.of(favorites.getFavorites(token).as(FavoriteResponse[].class)))
+            .as("ids of the user's favorites")
+            .extracting(FavoriteResponse::id).containsExactly(created.id()));
   }
 
   /**
@@ -161,10 +169,11 @@ public class FavoritesTest extends BaseUserApiTest {
     Response response = favorites.create(new FavoriteRequest(product.id()), token);
 
     assertThat(response.statusCode()).as("add the same favorite again").isEqualTo(409);
-    assertThat(response.jsonPath().getString("message")).as("error message")
-        .isEqualTo("Duplicate Entry");
-    assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
-        .as("favorites after the rejected request").hasSize(1);
+    assertAll(
+        () -> assertThat(response.jsonPath().getString("message")).as("error message")
+            .isEqualTo("Duplicate Entry"),
+        () -> assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
+            .as("favorites after the rejected request").hasSize(1));
   }
 
   /**
@@ -240,12 +249,14 @@ public class FavoritesTest extends BaseUserApiTest {
 
     assertThat(response.statusCode()).as("add a favorite with an invalid product (%s)", caseName)
         .isEqualTo(422);
-    assertThat(response.jsonPath().getMap("$")).as("fields with errors")
-        .containsOnlyKeys("product_id");
-    assertThat(response.jsonPath().getList("product_id")).as("error messages of 'product_id'")
-        .isNotEmpty();
-    assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
-        .as("favorites after the rejected request").isEmpty();
+    assertAll(
+        () -> assertThat(response.jsonPath().getMap("$")).as("fields with errors")
+            .containsOnlyKeys("product_id"),
+        () -> assertThat(response.jsonPath().getList("product_id"))
+            .as("error messages of 'product_id'")
+            .isNotEmpty(),
+        () -> assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
+            .as("favorites after the rejected request").isEmpty());
   }
 
   static Stream<Arguments> invalidProductIds() {
@@ -320,11 +331,12 @@ public class FavoritesTest extends BaseUserApiTest {
     Response response = favorites.delete(favorite.id(), token);
 
     assertThat(response.statusCode()).as("delete the favorite").isEqualTo(204);
-    assertThat(response.asString()).as("response body").isEmpty();
-    assertThat(favorites.getFavorite(favorite.id(), token).statusCode())
-        .as("get the deleted favorite").isEqualTo(404);
-    assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
-        .as("favorites after the delete").isEmpty();
+    assertAll(
+        () -> assertThat(response.asString()).as("response body").isEmpty(),
+        () -> assertThat(favorites.getFavorite(favorite.id(), token).statusCode())
+            .as("get the deleted favorite").isEqualTo(404),
+        () -> assertThat(favorites.getFavorites(token).as(FavoriteResponse[].class))
+            .as("favorites after the delete").isEmpty());
   }
 
   /**
@@ -345,11 +357,12 @@ public class FavoritesTest extends BaseUserApiTest {
 
     favorites.delete(favorite.id(), strangerToken);
 
-    assertThat(favorites.getFavorite(favorite.id(), ownerToken).statusCode())
-        .as("get the favorite after another user's delete").isEqualTo(200);
-    assertThat(List.of(favorites.getFavorites(ownerToken).as(FavoriteResponse[].class)))
-        .as("ids of the owner's favorites")
-        .extracting(FavoriteResponse::id).containsExactly(favorite.id());
+    assertAll(
+        () -> assertThat(favorites.getFavorite(favorite.id(), ownerToken).statusCode())
+            .as("get the favorite after another user's delete").isEqualTo(200),
+        () -> assertThat(List.of(favorites.getFavorites(ownerToken).as(FavoriteResponse[].class)))
+            .as("ids of the owner's favorites")
+            .extracting(FavoriteResponse::id).containsExactly(favorite.id()));
   }
 
   /**

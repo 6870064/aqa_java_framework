@@ -9,6 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of {@code GET /carts/{cartId}}, the only read endpoint of {@code /carts}. Carts are
@@ -36,11 +37,14 @@ public class CartsReadTest extends BaseCartsTest {
 
     assertThat(response.statusCode()).as("get the cart").isEqualTo(200);
     CartResponse cart = response.as(CartResponse.class);
-    assertThat(cart.id()).as("cart id").isEqualTo(cartId);
-    assertThat(cart.cartItems()).as("items of a new cart").isEmpty();
-    assertThat(cart.additionalDiscountPercentage()).as("cart discount of a new cart").isNull();
-    assertThat(cart.lat()).as("latitude of a new cart").isNull();
-    assertThat(cart.lng()).as("longitude of a new cart").isNull();
+    assertAll(
+        () -> assertThat(cart.id()).as("cart id").isEqualTo(cartId),
+        () -> assertThat(cart.cartItems()).as("items of a new cart").isEmpty(),
+        () -> assertThat(cart.additionalDiscountPercentage())
+            .as("cart discount of a new cart")
+            .isNull(),
+        () -> assertThat(cart.lat()).as("latitude of a new cart").isNull(),
+        () -> assertThat(cart.lng()).as("longitude of a new cart").isNull());
   }
 
   /**

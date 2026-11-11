@@ -19,7 +19,7 @@ import pages.ProductPage;
 import pages.checkout.CartPage;
 import pages.checkout.OrderConfirmationPage;
 import pages.model.BillingAddress;
-import pages.model.PaymentMethod;
+import enums.PaymentMethod;
 import ui.support.ApiOrders;
 import ui.support.TestCustomer;
 
@@ -29,6 +29,7 @@ import java.util.Map;
 import static api.base.BaseApiTest.SPEC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * UI test of the purchase: a customer finds a product, buys it through the checkout and the order
@@ -110,15 +111,16 @@ public class PurchaseProductTest extends BaseUITest {
     productPage.addToCart(productAmount);
 
     CartPage cartPage = productPage.openCart();
-    assertThat(cartPage.getQuantity(productTitle))
-        .as("Quantity of '%s' in the cart", productTitle)
-        .isEqualTo(productAmount);
-    assertThat(cartPage.getUnitPrice(productTitle))
-        .as("Unit price of '%s' in the cart", productTitle)
-        .isEqualByComparingTo(expectedUnitPrice);
-    assertThat(cartPage.getLinePrice(productTitle))
-        .as("Line price of '%s' in the cart", productTitle)
-        .isEqualByComparingTo(expectedTotal);
+    assertAll(
+        () -> assertThat(cartPage.getQuantity(productTitle))
+            .as("Quantity of '%s' in the cart", productTitle)
+            .isEqualTo(productAmount),
+        () -> assertThat(cartPage.getUnitPrice(productTitle))
+            .as("Unit price of '%s' in the cart", productTitle)
+            .isEqualByComparingTo(expectedUnitPrice),
+        () -> assertThat(cartPage.getLinePrice(productTitle))
+            .as("Line price of '%s' in the cart", productTitle)
+            .isEqualByComparingTo(expectedTotal));
 
     OrderConfirmationPage confirmation = cartPage
         .proceedToSignIn()

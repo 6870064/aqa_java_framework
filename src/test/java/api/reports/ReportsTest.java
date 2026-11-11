@@ -35,6 +35,7 @@ import static api.client.ReportsClient.TOTAL_SALES_OF_YEARS;
 import static api.client.ReportsClient.TOTAL_SALES_PER_COUNTRY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the {@code /reports} endpoints: seven read-only admin reports.
@@ -128,11 +129,12 @@ public class ReportsTest extends BaseAuthApiTest {
     assertThat(response.statusCode()).isEqualTo(200);
     assertThat(response.contentType()).contains("application/json");
     List<CountrySales> rows = List.of(response.as(CountrySales[].class));
-    assertThat(rows).isNotEmpty().allSatisfy(row -> {
-      assertThat(row.billingCountry()).isNotBlank();
-      assertThat(row.totalSales()).isNotNegative();
-    });
-    assertThat(rows).extracting(CountrySales::billingCountry).doesNotHaveDuplicates();
+    assertAll(
+        () -> assertThat(rows).isNotEmpty().allSatisfy(row -> {
+          assertThat(row.billingCountry()).isNotBlank();
+          assertThat(row.totalSales()).isNotNegative();
+        }),
+        () -> assertThat(rows).extracting(CountrySales::billingCountry).doesNotHaveDuplicates());
   }
 
   // ---------------------------------------------------------------- top10-purchased-products
@@ -153,13 +155,14 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<ProductPurchases> rows = List.of(response.as(ProductPurchases[].class));
-    assertThat(rows).isNotEmpty().hasSizeLessThanOrEqualTo(10).allSatisfy(row -> {
-      assertThat(row.name()).isNotBlank();
-      assertThat(row.count()).isPositive();
-    });
-    assertThat(rows).isSortedAccordingTo(
-        Comparator.comparing(ProductPurchases::count).reversed());
-    assertThat(rows).extracting(ProductPurchases::name).doesNotHaveDuplicates();
+    assertAll(
+        () -> assertThat(rows).isNotEmpty().hasSizeLessThanOrEqualTo(10).allSatisfy(row -> {
+          assertThat(row.name()).isNotBlank();
+          assertThat(row.count()).isPositive();
+        }),
+        () -> assertThat(rows).isSortedAccordingTo(
+            Comparator.comparing(ProductPurchases::count).reversed()),
+        () -> assertThat(rows).extracting(ProductPurchases::name).doesNotHaveDuplicates());
   }
 
   // ---------------------------------------------------------------- top10-best-selling-categories
@@ -180,13 +183,14 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<CategoryEarnings> rows = List.of(response.as(CategoryEarnings[].class));
-    assertThat(rows).isNotEmpty().hasSizeLessThanOrEqualTo(10).allSatisfy(row -> {
-      assertThat(row.categoryName()).isNotBlank();
-      assertThat(row.totalEarned()).isNotNegative();
-    });
-    assertThat(rows).isSortedAccordingTo(
-        Comparator.comparing(CategoryEarnings::totalEarned).reversed());
-    assertThat(rows).extracting(CategoryEarnings::categoryName).doesNotHaveDuplicates();
+    assertAll(
+        () -> assertThat(rows).isNotEmpty().hasSizeLessThanOrEqualTo(10).allSatisfy(row -> {
+          assertThat(row.categoryName()).isNotBlank();
+          assertThat(row.totalEarned()).isNotNegative();
+        }),
+        () -> assertThat(rows).isSortedAccordingTo(
+            Comparator.comparing(CategoryEarnings::totalEarned).reversed()),
+        () -> assertThat(rows).extracting(CategoryEarnings::categoryName).doesNotHaveDuplicates());
   }
 
   // ---------------------------------------------------------------- total-sales-of-years
@@ -209,8 +213,11 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<YearSales> rows = List.of(response.as(YearSales[].class));
-    assertThat(rows).extracting(YearSales::year).containsExactly(currentYear - 1, currentYear);
-    assertThat(rows).allSatisfy(row -> assertThat(row.total()).isNotNegative());
+    assertAll(
+        () -> assertThat(rows)
+            .extracting(YearSales::year)
+            .containsExactly(currentYear - 1, currentYear),
+        () -> assertThat(rows).allSatisfy(row -> assertThat(row.total()).isNotNegative()));
   }
 
   /**
@@ -236,10 +243,11 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<YearSales> rows = List.of(response.as(YearSales[].class));
-    assertThat(rows).extracting(YearSales::year)
-        .containsExactlyElementsOf(
-            IntStream.rangeClosed(currentYear - years, currentYear).boxed().toList());
-    assertThat(rows).allSatisfy(row -> assertThat(row.total()).isNotNegative());
+    assertAll(
+        () -> assertThat(rows).extracting(YearSales::year)
+            .containsExactlyElementsOf(
+                IntStream.rangeClosed(currentYear - years, currentYear).boxed().toList()),
+        () -> assertThat(rows).allSatisfy(row -> assertThat(row.total()).isNotNegative()));
   }
 
   /**
@@ -292,15 +300,16 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<MonthSales> rows = List.of(response.as(MonthSales[].class));
-    assertThat(rows).extracting(MonthSales::month).containsExactlyElementsOf(
-        IntStream.rangeClosed(1, MONTHS).boxed().toList());
-    assertThat(rows).allSatisfy(row -> {
-      assertThat(row.amount()).isNotNegative();
-      assertThat(row.average()).isNotNegative();
-      if (row.amount() == 0) {
-        assertThat(row.average()).isZero();
-      }
-    });
+    assertAll(
+        () -> assertThat(rows).extracting(MonthSales::month).containsExactlyElementsOf(
+            IntStream.rangeClosed(1, MONTHS).boxed().toList()),
+        () -> assertThat(rows).allSatisfy(row -> {
+          assertThat(row.amount()).isNotNegative();
+          assertThat(row.average()).isNotNegative();
+          if (row.amount() == 0) {
+            assertThat(row.average()).isZero();
+          }
+        }));
   }
 
   /**
@@ -343,8 +352,9 @@ public class ReportsTest extends BaseAuthApiTest {
     Response yearly = reports.totalSalesOfYears(token);
     Response monthly = reports.averageSalesPerMonth(lastYear, token);
 
-    assertThat(yearly.statusCode()).isEqualTo(200);
-    assertThat(monthly.statusCode()).isEqualTo(200);
+    assertAll(
+        () -> assertThat(yearly.statusCode()).isEqualTo(200),
+        () -> assertThat(monthly.statusCode()).isEqualTo(200));
     BigDecimal yearTotal = Stream.of(yearly.as(YearSales[].class))
         .filter(row -> row.year() == lastYear)
         .map(YearSales::total)
@@ -374,15 +384,16 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<WeekSales> rows = List.of(response.as(WeekSales[].class));
-    assertThat(rows).extracting(WeekSales::week).containsExactlyElementsOf(
-        IntStream.rangeClosed(1, WEEKS).boxed().toList());
-    assertThat(rows).allSatisfy(row -> {
-      assertThat(row.amount()).isNotNegative();
-      assertThat(row.average()).isNotNegative();
-      if (row.amount() == 0) {
-        assertThat(row.average()).isZero();
-      }
-    });
+    assertAll(
+        () -> assertThat(rows).extracting(WeekSales::week).containsExactlyElementsOf(
+            IntStream.rangeClosed(1, WEEKS).boxed().toList()),
+        () -> assertThat(rows).allSatisfy(row -> {
+          assertThat(row.amount()).isNotNegative();
+          assertThat(row.average()).isNotNegative();
+          if (row.amount() == 0) {
+            assertThat(row.average()).isZero();
+          }
+        }));
   }
 
   /**
@@ -423,10 +434,11 @@ public class ReportsTest extends BaseAuthApiTest {
 
     assertThat(response.statusCode()).isEqualTo(200);
     List<CountryCustomers> rows = List.of(response.as(CountryCustomers[].class));
-    assertThat(rows).isNotEmpty().allSatisfy(row -> {
-      assertThat(row.country()).isNotBlank();
-      assertThat(row.amount()).isPositive();
-    });
-    assertThat(rows).extracting(CountryCustomers::country).doesNotHaveDuplicates();
+    assertAll(
+        () -> assertThat(rows).isNotEmpty().allSatisfy(row -> {
+          assertThat(row.country()).isNotBlank();
+          assertThat(row.amount()).isPositive();
+        }),
+        () -> assertThat(rows).extracting(CountryCustomers::country).doesNotHaveDuplicates());
   }
 }

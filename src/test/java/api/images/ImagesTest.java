@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of {@code GET /images}, the public list of the product pictures. The endpoint is
@@ -39,16 +40,20 @@ public class ImagesTest extends BaseApiTest {
 
     assertThat(response.statusCode()).as("get all images").isEqualTo(200);
     List<ProductImage> all = List.of(response.as(ProductImage[].class));
-    assertThat(all).as("all images").isNotEmpty().allSatisfy(image -> {
-      assertThat(image.id()).as("image id").isNotBlank();
-      assertThat(image.fileName()).as("image file name").isNotBlank();
-      assertThat(image.title()).as("image title").isNotBlank();
-      assertThat(image.byName()).as("image author name").isNotBlank();
-      assertThat(image.byUrl()).as("image author url").isNotBlank();
-      assertThat(image.sourceName()).as("image source name").isNotBlank();
-      assertThat(image.sourceUrl()).as("image source url").isNotBlank();
-    });
-    assertThat(all).as("image ids").extracting(ProductImage::id).doesNotHaveDuplicates();
+    assertAll(
+        () -> assertThat(all).as("all images").isNotEmpty().allSatisfy(image -> {
+          assertThat(image.id()).as("image id").isNotBlank();
+          assertThat(image.fileName()).as("image file name").isNotBlank();
+          assertThat(image.title()).as("image title").isNotBlank();
+          assertThat(image.byName()).as("image author name").isNotBlank();
+          assertThat(image.byUrl()).as("image author url").isNotBlank();
+          assertThat(image.sourceName()).as("image source name").isNotBlank();
+          assertThat(image.sourceUrl()).as("image source url").isNotBlank();
+        }),
+        () -> assertThat(all)
+            .as("image ids")
+            .extracting(ProductImage::id)
+            .doesNotHaveDuplicates());
   }
 
   /**

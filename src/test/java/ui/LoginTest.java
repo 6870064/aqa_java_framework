@@ -14,6 +14,7 @@ import tags.Smoke;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * UI test for the Toolshop login flow.
@@ -60,15 +61,20 @@ class LoginTest extends BaseUITest {
         .open()
         .loginAs(email, password);
 
-    assertThat(accountPage.getTitle()).as("account page heading after login")
-        .isEqualTo("My account");
-    assertThat(accountPage.getCurrentUrl()).as("URL after login").endsWith("/account");
+    assertAll(
+        () -> assertThat(accountPage.getTitle()).as("account page heading after login")
+            .isEqualTo("My account"),
+        () -> assertThat(accountPage.getCurrentUrl()).as("URL after login").endsWith("/account"));
 
     LoginPage loginPage = accountPage.logout();
 
-    assertThat(loginPage.getCurrentUrl()).as("URL after logout").endsWith("/auth/login");
-    assertThat(loginPage.isSignInLinkDisplayed()).as("'Sign in' link in the header after logout")
-        .isTrue();
+    assertAll(
+        () -> assertThat(loginPage.getCurrentUrl())
+            .as("URL after logout")
+            .endsWith("/auth/login"),
+        () -> assertThat(loginPage.isSignInLinkDisplayed())
+            .as("'Sign in' link in the header after logout")
+            .isTrue());
   }
 
   @ParameterizedTest(name = "{0}")
@@ -86,13 +92,14 @@ class LoginTest extends BaseUITest {
         .open()
         .submitCredentials(email, password);
 
-    assertThat(loginPage.getLoginError()).as("login error message")
-        .isEqualTo("Invalid email or password");
-    assertThat(loginPage.getCurrentUrl()).as("URL after rejected login")
-        .endsWith("/auth/login");
-    assertThat(loginPage.isSignInLinkDisplayed())
-        .as("'Sign in' link in the header after rejected login (no session created)")
-        .isTrue();
+    assertAll(
+        () -> assertThat(loginPage.getLoginError()).as("login error message")
+            .isEqualTo("Invalid email or password"),
+        () -> assertThat(loginPage.getCurrentUrl()).as("URL after rejected login")
+            .endsWith("/auth/login"),
+        () -> assertThat(loginPage.isSignInLinkDisplayed())
+            .as("'Sign in' link in the header after rejected login (no session created)")
+            .isTrue());
   }
 
   @ParameterizedTest(name = "{0}")

@@ -1,4 +1,4 @@
-package pages.model;
+package enums;
 
 /**
  * Payment methods of the checkout.

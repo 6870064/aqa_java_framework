@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Tests of the read endpoints of {@code /invoices}: the list, one invoice, the search (also with
@@ -67,11 +68,12 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("get the buyer's invoices").isEqualTo(200);
     InvoicePage page = response.as(InvoicePage.class);
-    assertThat(page.data()).as("invoice ids on the page").extracting(InvoiceResponse::id)
-        .contains(own.id()).doesNotContain(foreign.id());
-    assertThat(page.data()).as("invoices on the page").allSatisfy(invoice ->
-        assertThat(invoice.userId()).as("buyer of the invoice")
-            .isEqualTo(fixtures().buyer().id()));
+    assertAll(
+        () -> assertThat(page.data()).as("invoice ids on the page").extracting(InvoiceResponse::id)
+            .contains(own.id()).doesNotContain(foreign.id()),
+        () -> assertThat(page.data()).as("invoices on the page").allSatisfy(invoice ->
+            assertThat(invoice.userId()).as("buyer of the invoice")
+                .isEqualTo(fixtures().buyer().id())));
   }
 
   /**
@@ -96,25 +98,26 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("get the invoices").isEqualTo(200);
     InvoicePage page = response.as(InvoicePage.class);
-    assertThat(page.currentPage()).as("current page").isEqualTo(1);
-    assertThat(page.perPage()).as("invoices per page").isEqualTo(15);
-    assertThat(page.lastPage()).as("last page")
-        .isEqualTo((int) Math.ceil(page.total() / 15.0));
-    assertThat(page.data()).as("the created invoice on the page")
-        .filteredOn(invoice -> invoice.id().equals(created.id()))
-        .singleElement().satisfies(invoice -> {
-          assertThat(invoice.invoiceNumber()).as("invoice number")
-              .isEqualTo(created.invoiceNumber());
-          assertThat(invoice.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT");
-          assertThat(invoice.total()).as("invoice total").isEqualTo(40.0);
-          assertThat(invoice.billingStreet()).as("billing street")
-              .isEqualTo(created.billingStreet());
-          assertThat(invoice.invoicelines()).as("invoice lines").hasSize(1);
-          assertThat(invoice.payment().paymentMethod()).as("payment method")
-              .isEqualTo("cash-on-delivery");
-          assertThat(invoice.payment().paymentDetails()).as("payment details in the list")
-              .isNull();
-        });
+    assertAll(
+        () -> assertThat(page.currentPage()).as("current page").isEqualTo(1),
+        () -> assertThat(page.perPage()).as("invoices per page").isEqualTo(15),
+        () -> assertThat(page.lastPage()).as("last page")
+            .isEqualTo((int) Math.ceil(page.total() / 15.0)),
+        () -> assertThat(page.data()).as("the created invoice on the page")
+            .filteredOn(invoice -> invoice.id().equals(created.id()))
+            .singleElement().satisfies(invoice -> {
+              assertThat(invoice.invoiceNumber()).as("invoice number")
+                  .isEqualTo(created.invoiceNumber());
+              assertThat(invoice.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT");
+              assertThat(invoice.total()).as("invoice total").isEqualTo(40.0);
+              assertThat(invoice.billingStreet()).as("billing street")
+                  .isEqualTo(created.billingStreet());
+              assertThat(invoice.invoicelines()).as("invoice lines").hasSize(1);
+              assertThat(invoice.payment().paymentMethod()).as("payment method")
+                  .isEqualTo("cash-on-delivery");
+              assertThat(invoice.payment().paymentDetails()).as("payment details in the list")
+                  .isNull();
+            }));
     Response beyond = invoices.getInvoices(Map.of("page", page.lastPage() + 1), token);
     assertThat(beyond.statusCode()).as("get the page after the last one").isEqualTo(200);
     assertThat(beyond.as(InvoicePage.class).data()).as("invoices after the last page")
@@ -143,12 +146,13 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("get the invoices as an admin").isEqualTo(200);
     InvoicePage page = response.as(InvoicePage.class);
-    assertThat(page.data()).as("invoice ids on the page").extracting(InvoiceResponse::id)
-        .contains(buyers.id(), others.id(), guest.id());
-    assertThat(page.data()).as("the guest invoice on the page")
-        .filteredOn(invoice -> invoice.id().equals(guest.id()))
-        .singleElement().satisfies(invoice -> assertThat(invoice.userId())
-            .as("user of the guest invoice").isNull());
+    assertAll(
+        () -> assertThat(page.data()).as("invoice ids on the page").extracting(InvoiceResponse::id)
+            .contains(buyers.id(), others.id(), guest.id()),
+        () -> assertThat(page.data()).as("the guest invoice on the page")
+            .filteredOn(invoice -> invoice.id().equals(guest.id()))
+            .singleElement().satisfies(invoice -> assertThat(invoice.userId())
+                .as("user of the guest invoice").isNull()));
   }
 
   /**
@@ -192,28 +196,46 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("get the invoice").isEqualTo(200);
     InvoiceResponse invoice = response.as(InvoiceResponse.class);
-    assertThat(invoice.id()).as("invoice id").isEqualTo(created.id());
-    assertThat(invoice.invoiceNumber()).as("invoice number").isEqualTo(created.invoiceNumber());
-    assertThat(invoice.userId()).as("buyer of the invoice").isEqualTo(fixtures().buyer().id());
-    assertThat(invoice.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT");
-    assertThat(invoice.subtotal()).as("invoice subtotal").isEqualTo(40.0);
-    assertThat(invoice.total()).as("invoice total").isEqualTo(40.0);
-    assertThat(invoice.billingStreet()).as("billing street").isEqualTo(request.billingStreet());
-    assertThat(invoice.billingCity()).as("billing city").isEqualTo(request.billingCity());
-    assertThat(invoice.billingState()).as("billing state").isEqualTo(request.billingState());
-    assertThat(invoice.billingCountry()).as("billing country")
-        .isEqualTo(request.billingCountry());
-    assertThat(invoice.billingPostalCode()).as("billing postal code")
-        .isEqualTo(request.billingPostalCode());
-    assertThat(invoice.invoicelines()).as("invoice lines").singleElement().satisfies(line -> {
-      assertThat(line.productId()).as("product of the line").isEqualTo(fixtures().product().id());
-      assertThat(line.quantity()).as("quantity of the line").isEqualTo(2);
-      assertThat(line.unitPrice()).as("unit price of the line")
-          .isEqualTo(InvoiceFixtures.PRODUCT_PRICE);
-    });
-    assertThat(invoice.payment().paymentMethod()).as("payment method")
-        .isEqualTo("cash-on-delivery");
-    assertThat(invoice.payment().paymentDetails()).as("payment details").isEqualTo(List.of());
+    assertAll(
+        () -> assertThat(invoice.id()).as("invoice id").isEqualTo(created.id()),
+        () -> assertThat(invoice.invoiceNumber())
+            .as("invoice number")
+            .isEqualTo(created.invoiceNumber()),
+        () -> assertThat(invoice.userId())
+            .as("buyer of the invoice")
+            .isEqualTo(fixtures().buyer().id()),
+        () -> assertThat(invoice.status()).as("invoice status").isEqualTo("AWAITING_FULFILLMENT"),
+        () -> assertThat(invoice.subtotal()).as("invoice subtotal").isEqualTo(40.0),
+        () -> assertThat(invoice.total()).as("invoice total").isEqualTo(40.0),
+        () -> assertThat(invoice.billingStreet())
+            .as("billing street")
+            .isEqualTo(request.billingStreet()),
+        () -> assertThat(invoice.billingCity())
+            .as("billing city")
+            .isEqualTo(request.billingCity()),
+        () -> assertThat(invoice.billingState())
+            .as("billing state")
+            .isEqualTo(request.billingState()),
+        () -> assertThat(invoice.billingCountry()).as("billing country")
+            .isEqualTo(request.billingCountry()),
+        () -> assertThat(invoice.billingPostalCode()).as("billing postal code")
+            .isEqualTo(request.billingPostalCode()),
+        () -> assertThat(invoice.invoicelines())
+            .as("invoice lines")
+            .singleElement()
+            .satisfies(line -> {
+              assertThat(line.productId())
+                  .as("product of the line")
+                  .isEqualTo(fixtures().product().id());
+              assertThat(line.quantity()).as("quantity of the line").isEqualTo(2);
+              assertThat(line.unitPrice()).as("unit price of the line")
+                  .isEqualTo(InvoiceFixtures.PRODUCT_PRICE);
+            }),
+        () -> assertThat(invoice.payment().paymentMethod()).as("payment method")
+            .isEqualTo("cash-on-delivery"),
+        () -> assertThat(invoice.payment().paymentDetails())
+            .as("payment details")
+            .isEqualTo(List.of()));
   }
 
   /**
@@ -322,10 +344,15 @@ public class InvoicesReadTest extends BaseInvoicesTest {
     Response byStreet = invoices.search(Map.of("q", uniqueWordOf(created)), token);
     Response byNumber = invoices.search(Map.of("q", created.invoiceNumber()), token);
 
-    assertThat(byStreet.statusCode()).as("search by street").isEqualTo(200);
-    assertThat(idsOf(byStreet)).as("invoice ids found by street").containsExactly(created.id());
-    assertThat(byNumber.statusCode()).as("search by number").isEqualTo(200);
-    assertThat(idsOf(byNumber)).as("invoice ids found by number").containsExactly(created.id());
+    assertAll(
+        () -> assertThat(byStreet.statusCode()).as("search by street").isEqualTo(200),
+        () -> assertThat(idsOf(byStreet))
+            .as("invoice ids found by street")
+            .containsExactly(created.id()),
+        () -> assertThat(byNumber.statusCode()).as("search by number").isEqualTo(200),
+        () -> assertThat(idsOf(byNumber))
+            .as("invoice ids found by number")
+            .containsExactly(created.id()));
   }
 
   /**
@@ -345,10 +372,13 @@ public class InvoicesReadTest extends BaseInvoicesTest {
     Response other = invoices.search(Map.of("q", word), tokenOf(fixtures().other()));
     Response admin = invoices.search(Map.of("q", word), adminToken());
 
-    assertThat(other.statusCode()).as("search as another user").isEqualTo(200);
-    assertThat(idsOf(other)).as("invoice ids found by another user").isEmpty();
-    assertThat(admin.statusCode()).as("search as an admin").isEqualTo(200);
-    assertThat(idsOf(admin)).as("invoice ids found by an admin").containsExactly(created.id());
+    assertAll(
+        () -> assertThat(other.statusCode()).as("search as another user").isEqualTo(200),
+        () -> assertThat(idsOf(other)).as("invoice ids found by another user").isEmpty(),
+        () -> assertThat(admin.statusCode()).as("search as an admin").isEqualTo(200),
+        () -> assertThat(idsOf(admin))
+            .as("invoice ids found by an admin")
+            .containsExactly(created.id()));
   }
 
   /**
@@ -365,8 +395,9 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     assertThat(response.statusCode()).as("search with no match").isEqualTo(200);
     InvoicePage page = response.as(InvoicePage.class);
-    assertThat(page.data()).as("invoices found").isEmpty();
-    assertThat(page.total()).as("total of invoices found").isZero();
+    assertAll(
+        () -> assertThat(page.data()).as("invoices found").isEmpty(),
+        () -> assertThat(page.total()).as("total of invoices found").isZero());
   }
 
   /**
@@ -388,8 +419,11 @@ public class InvoicesReadTest extends BaseInvoicesTest {
         tokenOf(fixtures().buyer()));
 
     assertThat(response.statusCode()).as("QUERY search").isEqualTo(200);
-    assertThat(idsOf(response)).as("invoice ids found").containsExactly(created.id());
-    assertThat(response.header("Accept-Query")).as("Accept-Query header").isEqualTo(JSON);
+    assertAll(
+        () -> assertThat(idsOf(response)).as("invoice ids found").containsExactly(created.id()),
+        () -> assertThat(response.header("Accept-Query"))
+            .as("Accept-Query header")
+            .isEqualTo(JSON));
   }
 
   /**
@@ -480,13 +514,14 @@ public class InvoicesReadTest extends BaseInvoicesTest {
     Response response = invoices.downloadPdf(number, customerToken());
 
     assertThat(response.statusCode()).as("download the PDF").isEqualTo(200);
-    assertThat(response.contentType()).as("content type").startsWith("application/pdf");
-    assertThat(response.header("Content-Disposition")).as("Content-Disposition header")
-        .contains("attachment").contains(number + ".pdf");
-    assertThat(response.asByteArray()).as("PDF body").isNotEmpty();
-    assertThat(new String(response.asByteArray(), 0, 5, StandardCharsets.US_ASCII))
-        .as("start of the PDF body")
-        .isEqualTo("%PDF-");
+    assertAll(
+        () -> assertThat(response.contentType()).as("content type").startsWith("application/pdf"),
+        () -> assertThat(response.header("Content-Disposition")).as("Content-Disposition header")
+            .contains("attachment").contains(number + ".pdf"),
+        () -> assertThat(response.asByteArray()).as("PDF body").isNotEmpty(),
+        () -> assertThat(new String(response.asByteArray(), 0, 5, StandardCharsets.US_ASCII))
+            .as("start of the PDF body")
+            .isEqualTo("%PDF-"));
   }
 
   /**
@@ -595,10 +630,11 @@ public class InvoicesReadTest extends BaseInvoicesTest {
 
     Response response = invoices.downloadPdf(created.invoiceNumber(), token);
     assertThat(response.statusCode()).as("download the PDF of the new invoice").isEqualTo(200);
-    assertThat(response.contentType()).as("content type").startsWith("application/pdf");
-    assertThat(new String(response.asByteArray(), 0, 5, StandardCharsets.US_ASCII))
-        .as("start of the PDF body")
-        .isEqualTo("%PDF-");
+    assertAll(
+        () -> assertThat(response.contentType()).as("content type").startsWith("application/pdf"),
+        () -> assertThat(new String(response.asByteArray(), 0, 5, StandardCharsets.US_ASCII))
+            .as("start of the PDF body")
+            .isEqualTo("%PDF-"));
   }
 
   /**
@@ -620,10 +656,11 @@ public class InvoicesReadTest extends BaseInvoicesTest {
     Response download = invoices.downloadPdf(number, strangerToken);
     Response status = invoices.pdfStatus(number, strangerToken);
 
-    assertThat(download.statusCode()).as("download the PDF of another user's invoice")
-        .isBetween(400, 499);
-    assertThat(status.statusCode()).as("get the PDF status of another user's invoice")
-        .isBetween(400, 499);
+    assertAll(
+        () -> assertThat(download.statusCode()).as("download the PDF of another user's invoice")
+            .isBetween(400, 499),
+        () -> assertThat(status.statusCode()).as("get the PDF status of another user's invoice")
+            .isBetween(400, 499));
   }
 
   // ---------------------------------------------------------------- helpers
