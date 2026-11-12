@@ -1,93 +1,206 @@
-# aqa_java_selenium
+# Toolshop test automation framework
 
+[![pipeline](https://gitlab.com/viachaslavau/aqa_java_selenium/badges/main/pipeline.svg)](https://gitlab.com/viachaslavau/aqa_java_selenium/-/pipelines)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Selenium 4](https://img.shields.io/badge/Selenium-4.51-43B02A)
+![REST Assured 6](https://img.shields.io/badge/REST%20Assured-6.2-blue)
+![JUnit 5](https://img.shields.io/badge/JUnit-5.14-25A162)
+![Gatling 3](https://img.shields.io/badge/Gatling-3.16-FF9E2A)
+![Allure](https://img.shields.io/badge/report-Allure-yellow)
 
+UI, API and load tests for [Toolshop](https://github.com/testsmith-io/practice-software-testing), a demo
+e-commerce application (Angular front end, Laravel REST API). One Maven project, one set of models and
+settings, three kinds of tests, and a GitLab pipeline that brings up its own copy of the application in
+every job.
+
+| | |
+| --- | --- |
+| **API** | ~330 tests in 35 classes across 15 resources: users, products, carts, invoices, payment, reports... |
+| **UI** | end-to-end scenarios in Chrome: login, purchase through the checkout, invoice list and details, contact form |
+| **Load** | Gatling simulations: a full customer journey with smoke / load / stress profiles, and probes that find where each endpoint degrades |
+| **CI** | GitLab CI with a run-time choice of scope, suite and environment; isolated stand per job; Allure report on GitLab Pages |
+
+---
+
+## Highlights
+
+- **Every CI job has its own application.** The job starts Toolshop in Docker-in-Docker from the public
+  images and seeds a fresh database, so jobs share no data and run in parallel without stepping on each other.
+- **Tests own their data.** A test creates what it needs through the API and cleans up after itself; UI
+  tests get their preconditions (a customer, a placed order) through the API instead of clicking through the UI.
+- **Parallel by class.** JUnit 5 runs classes concurrently and methods of one class in order, with a fixed
+  thread count tuned per job (4 for API, 2 for UI, where every thread holds a Chrome).
+- **Flaky tests are visible, not hidden.** Surefire reruns a failed test once and reports a pass on rerun
+  as *flaky*; GitLab retries a job only on infrastructure failures, never on a failed test.
+- **One contract for every layer.** Request and response DTOs in `api.model` are shared by the API tests,
+  the UI test setup and the Gatling simulations: a changed field breaks all of them in one place.
+- **Load tests that are checked against the server.** Degradation points of all 8 throttled endpoints were
+  predicted from the server code, measured with Gatling and matched with the Laravel log to the request.
+- **Fail fast configuration.** Settings come from `-D`, environment variables or `.env`; a required value
+  that is missing stops the run with the name of the variable, not with a 401 three steps later.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph repo["This repository"]
+    direction TB
+    cfg["config<br/>Config, DriverFactory"]
+    model["api.model<br/>request / response DTOs"]
+    clients["api.client<br/>15 REST Assured clients"]
+    pages["pages<br/>Page Objects + components"]
+    helpers["helpers<br/>test data factories"]
+    apiT["API tests<br/>src/test/java/api"]
+    uiT["UI tests<br/>src/test/java/ui"]
+    perfT["Gatling simulations<br/>src/perf/java"]
+  end
+  subgraph stand["Toolshop stand (Docker)"]
+    ui["Angular UI :4200"]
+    api["Laravel API :8091"]
+    db[("MariaDB")]
+  end
+  apiT --> clients --> model
+  uiT --> pages
+  uiT -- "preconditions" --> clients
+  perfT --> model
+  apiT & uiT --> helpers --> model
+  pages --> cfg
+  clients --> cfg
+  clients --> api
+  pages -- "Chrome" --> ui
+  perfT -- "HTTP load" --> api
+  ui --> api --> db
+  apiT & uiT --> allure["Allure report"]
+  perfT --> gatling["Gatling HTML report"]
+```
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Language, build | Java 21, Maven |
+| Test runner | JUnit 5 (tags, parallel execution), Surefire with reruns |
+| UI | Selenium 4, Page Object pattern, Awaitility for waits |
+| API | REST Assured 6, Jackson, AssertJ (soft assertions) |
+| Load | Gatling 3 Java DSL, gatling-maven-plugin |
+| Reporting | Allure (with history), Gatling HTML report, JUnit XML in GitLab |
+| CI | GitLab CI with `spec:inputs`, Docker-in-Docker, GitLab Pages |
+
+## Project structure
+
+```text
+src/main/java
+├── config/        Config (settings from -D / env / .env), DriverFactory (local or headless Chrome)
+├── api/client/    one client per API resource, built on a shared RequestSpecification
+├── api/model/     requests/ and responses/ DTOs
+├── pages/         Page Objects: login, product, account, invoices, contact, checkout/ steps, components/
+├── helpers/       factories of valid test data (users, products, invoices, payments...)
+└── enums/         payment methods, contact subjects
+src/test/java
+├── api/           API tests by resource; base/ holds auth tokens and base test classes
+├── ui/            UI tests; support/ creates customers and orders through the API
+└── tags/          @Smoke and @Regression meta-annotations
+src/perf
+├── java/perf/     Gatling simulations (compiled only with -Pperf)
+└── resources/     users.csv feeder
+ci/                compose override for the performance stand
+.gitlab-ci.yml     pipeline: build → test → report → publish
+```
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Requirements:** JDK 21, Maven 3.9+, Docker, Chrome (for UI tests).
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**1. Start the application under test** (a local copy, never the public site):
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/viachaslavau/aqa_java_selenium.git
-git branch -M main
-git push -uf origin main
+```bash
+git clone --depth 1 https://github.com/testsmith-io/practice-software-testing.git toolshop
+cd toolshop
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml exec -T laravel-api \
+  php artisan migrate:fresh --seed --force < /dev/null
 ```
 
-## Integrate with your tools
+The UI is then on http://localhost:4200, the API on http://localhost:8091.
 
-* [Set up project integrations](https://gitlab.com/viachaslavau/aqa_java_selenium/-/settings/integrations)
+**2. Configure the tests:** copy `.env.example` to `.env` and fill it in.
 
-## Collaborate with your team
+| Variable | Meaning |
+| --- | --- |
+| `BASE_URL` | UI address, default `http://localhost:4200` |
+| `API_URL` | API address, e.g. `http://localhost:8091` |
+| `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` | customer account for UI and API tests |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | admin account for admin-only endpoints |
+| `PERF_USER_PASSWORD` | password of the seeded users used by Gatling |
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Every value can also be passed as an environment variable or as `-D<name>` (for example `-DapiUrl=...`).
 
-## Test and Deploy
+**3. Run:**
 
-Use the built-in continuous integration in GitLab.
+```bash
+mvn test                                   # everything
+mvn test -Dgroups=api                      # API tests only
+mvn test -Dgroups="ui & smoke"             # UI smoke
+mvn test -Dgroups=api -Dheadless=true      # any setting can be overridden with -D
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+**4. Look at the report:**
 
-***
+```bash
+allure serve target/allure-results
+```
 
-# Editing this README
+## Load testing
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Load tests live in `src/perf` and are switched on by the Maven profile `perf`, so the usual build does
+not even have Gatling on the classpath.
 
-## Suggestions for a good README
+```bash
+mvn -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=load
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+| Simulation | What it does |
+| --- | --- |
+| `CheckoutSimulation` | customer journey login → catalogue → cart → invoice; profiles `smoke`, `load`, `stress`; fails if errors > `-DmaxErrorPct` (1%) or p95 of any request > `-Dp95Ms` (800 ms) |
+| `ProductsSmokeSimulation` | baseline: browsing products below the degradation threshold |
+| `DegradationProbeSimulation` | one endpoint at a constant rate (`-Dpath -Drps -DdurationSec`) to find where it slows down |
+| `AuthProbeSimulation` | the same for endpoints behind login (`-Das=admin`) |
+| `RegisterProbeSimulation` | registration with a new user in every request |
 
-## Name
-Choose a self-explaining name for your project.
+Design choices worth knowing: an open injection model (customers do not wait for each other), think time
+between steps, `exitHereIfFailed` after every step the next ones depend on, a p95 assertion **per request**
+(`forAll`) so a failure names the slow endpoint, and test data prepared outside the measured load.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+The HTML report is written to `target/gatling/<simulation>-<timestamp>/index.html`.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## CI/CD
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Pipelines run after every commit to `main` and by hand from **Build → Pipelines → Run pipeline**, where
+three inputs are chosen from drop-downs:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+| Input | Options | Effect |
+| --- | --- | --- |
+| `scope` | `api + ui`, `api`, `ui`, `perf` | which test jobs run; `perf` runs only the Gatling smoke |
+| `suite` | `all`, `smoke`, `regression` | JUnit tag filter |
+| `env` | `local`, `public` | own stand in every job, or smoke tests against the public demo site |
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```mermaid
+flowchart LR
+  compile --> test-api & test-ui & perf-smoke
+  test-api & test-ui --> allure-report --> pages["pages (main only)"]
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- `test-api` and `test-ui` each start their own stand, run with their own parallelism and publish JUnit
+  XML (shown in the merge request) and Allure results.
+- `allure-report` merges the results of all jobs and keeps the history between runs; `pages` publishes it.
+- `perf-smoke` runs one customer through the checkout on the `sprint5-performance` stand with a relaxed
+  p95 threshold and exposes the Gatling report in the merge request. It guards against a broken scenario
+  and gross regressions; real measurements are made on a dedicated machine.
+- Secrets live in GitLab File variables (`DOTENV_FILE`, `DOTENV_PUBLIC_FILE`), never in the repository.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Conventions
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- Conventional commits (`feat:`, `fix:`, `test:`, `ci:`...), feature branches, squash merge requests.
+- Every test is independent and can run alone or in parallel.
+- Tests are tagged `api` / `ui` through their base classes and `@Smoke` / `@Regression` per test.
+- No secrets in code, config or git history: `.env` is ignored, `.env.example` lists the keys.
