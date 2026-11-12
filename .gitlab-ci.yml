@@ -259,9 +259,11 @@ perf-smoke:
     # smoke profile = 1 user; p95 threshold is loose: the runner also hosts the whole stand (dind).
     # The report is copied to a fixed folder even when an assertion fails (the Gatling folder name has a
     # timestamp), then the job ends with the status of Maven.
+    # -DhttpLog=OFF: a failed login would print its request body, password included, into the job log;
+    # the failed checks are still listed in the console summary and the Gatling report
     - |
       status=0
-      mvn $MAVEN_CLI_OPTS -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=smoke -Dp95Ms=1500 || status=$?
+      mvn $MAVEN_CLI_OPTS -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=smoke -Dp95Ms=1500 -DhttpLog=OFF || status=$?
       report=$(ls -d target/gatling/*/ 2>/dev/null | head -1) || true
       if [ -n "$report" ]; then cp -r "$report" target/gatling-report; fi
       exit $status
