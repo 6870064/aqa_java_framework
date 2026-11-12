@@ -2,10 +2,10 @@
 spec:
   inputs:
     scope:
-      description: Which kinds of tests to run
+      description: Which kinds of tests to run (perf = only the Gatling perf-smoke job, no functional tests)
       type: string
       default: api + ui
-      options: [api + ui, api, ui]
+      options: [api + ui, api, ui, perf]
     suite:
       description: Which suite to run (all = every test of the chosen scope)
       type: string
@@ -18,12 +18,6 @@ spec:
       type: string
       default: local
       options: [local, public]
-    perf:
-      description: >-
-        Also run perf-smoke: one Gatling checkout user on its own sprint5-performance stand
-        (local env only; numbers are a regression guard, not a benchmark)
-      type: boolean
-      default: false
 ---
 stages:
   - build
@@ -155,14 +149,17 @@ workflow:
     # 2. start the Toolshop stand from the public prebuilt images
     - git clone --depth 1 https://github.com/testsmith-io/practice-software-testing.git /tmp/toolshop
     - cd /tmp/toolshop
-    - docker compose -f docker-compose.prod.yml up -d
+    # a job can add its own compose override (absolute path) through STAND_COMPOSE_EXTRA, e.g. perf-smoke
+    - STAND_FILES="-f docker-compose.prod.yml${STAND_COMPOSE_EXTRA:+ -f $STAND_COMPOSE_EXTRA}"
+    - docker compose $STAND_FILES up -d
     # 3. forward localhost:4200/8091 to the dind host (the UI calls the API on localhost:8091)
     - socat TCP4-LISTEN:4200,fork,reuseaddr TCP4:docker:4200 &
     - socat TCP4-LISTEN:8091,fork,reuseaddr TCP4:docker:8091 &
-    # 4. create and seed the database (retry until MariaDB is ready)
+    # 4. create and seed the database (retry until MariaDB is ready); config:clear first, so a config cached
+    #    in the image does not hide the environment variables of the override
     - |
       n=0
-      until docker compose -f docker-compose.prod.yml exec -T laravel-api php artisan migrate:fresh --seed --force; do
+      until docker compose $STAND_FILES exec -T laravel-api sh -c 'php artisan config:clear && php artisan migrate:fresh --seed --force'; do
         n=$((n+1)); [ "$n" -ge 30 ] && exit 1
         sleep 5
       done
@@ -202,6 +199,8 @@ test-api:
     # API tests are light: the limit is the single stand of the job
     PARALLELISM: "4"
   rules:
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
     - if: '"$[[ inputs.env ]]" == "public"'
       when: never
     - if: '"$[[ inputs.scope ]]" == "ui"'
@@ -221,6 +220,8 @@ test-ui:
     # every thread owns a Chrome, and the runner also hosts dind with the whole stand: keep it low
     PARALLELISM: "2"
   rules:
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
     - if: '"$[[ inputs.env ]]" == "public"'
       when: never
     - if: '"$[[ inputs.scope ]]" == "api"'
@@ -235,30 +236,43 @@ test-ui:
     - !reference [.run-tests, script]
 
 # Load smoke (Gatling, profile perf): one virtual user goes through login -> products -> cart -> checkout
-# on its own stand built from the sprint5-performance images. Runs only when the input `perf` is on.
+# on its own stand built from the sprint5-performance images. Runs only with scope=perf.
 perf-smoke:
   extends: .toolshop-test
   timeout: 20m
   variables:
     # the same docker-compose.prod.yml as the functional jobs, but the images of the performance build
     SPRINT: sprint5-performance
+    # that image has no .env: the override gives the API its DB credentials and secrets
+    STAND_COMPOSE_EXTRA: $CI_PROJECT_DIR/ci/sprint5-performance.compose.yml
   rules:
     - if: '"$[[ inputs.env ]]" == "public"'
       when: never
-    - if: '"$[[ inputs.perf ]]" != "true"'
-      when: never
-    - when: on_success
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+    - when: never
   script:
+    # random secrets for the one-job stand, read by the override; never stored anywhere
+    - export STAND_JWT_SECRET="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
+    - export STAND_APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
-    # smoke profile = 1 user; p95 threshold is loose: the runner also hosts the whole stand (dind)
-    - mvn $MAVEN_CLI_OPTS -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=smoke -Dp95Ms=1500
+    # smoke profile = 1 user; p95 threshold is loose: the runner also hosts the whole stand (dind).
+    # The report is copied to a fixed folder even when an assertion fails (the Gatling folder name has a
+    # timestamp), then the job ends with the status of Maven.
+    - |
+      status=0
+      mvn $MAVEN_CLI_OPTS -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=smoke -Dp95Ms=1500 || status=$?
+      report=$(ls -d target/gatling/*/ 2>/dev/null | head -1) || true
+      if [ -n "$report" ]; then cp -r "$report" target/gatling-report; fi
+      exit $status
   artifacts:
     name: gatling-$CI_JOB_NAME
     when: always
     expire_in: 1 week
+    # link "Gatling report" in the merge request; open index.html in it
+    expose_as: Gatling report
     paths:
-      - target/gatling/
+      - target/gatling-report/
 
 # The same API tests against the public site. Only smoke: the site is a shared demo that belongs to somebody else.
 # The full suite creates invoices, messages, brands and categories there, ReportsRateLimitTest sends
@@ -272,6 +286,8 @@ test-api-public:
     # somebody else's site: no parallel load on it
     PARALLELISM: "1"
   rules:
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
     - if: '"$[[ inputs.env ]]" != "public"'
       when: never
     - if: '"$[[ inputs.scope ]]" == "ui"'
@@ -290,6 +306,8 @@ test-ui-public:
     # somebody else's site: no parallel load on it
     PARALLELISM: "1"
   rules:
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
     - if: '"$[[ inputs.env ]]" != "public"'
       when: never
     - if: '"$[[ inputs.scope ]]" == "api"'
@@ -305,8 +323,12 @@ test-ui-public:
 allure-report:
   stage: report
   image: eclipse-temurin:21-jre
-  # run even when tests failed: a failing run is exactly when the report is needed
-  when: always
+  rules:
+    # scope=perf has no functional tests: Gatling writes its own report into the perf-smoke artifacts
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
+    # run even when tests failed: a failing run is exactly when the report is needed
+    - when: always
   # all test jobs write into target/allure-results (UUID-named files), so the results merge into one report
   # optional: of the four test jobs only the ones chosen by `scope` and `env` exist
   needs:
@@ -364,6 +386,9 @@ pages:
     - job: allure-report
       artifacts: true
   rules:
+    # no Allure report to publish when only the load smoke ran
+    - if: '"$[[ inputs.scope ]]" == "perf"'
+      when: never
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - mv allure-report public
