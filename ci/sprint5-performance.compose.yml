@@ -1,0 +1,20 @@
+# Compose override for the Toolshop sprint5-performance stand in CI (used by the perf-smoke job via
+# STAND_COMPOSE_EXTRA). The sprint5-performance API image ships without a .env, so Laravel falls back to its
+# defaults (DB user `forge`, no JWT secret). These variables replace the missing .env:
+# - DB_*: the credentials the mariadb service of docker-compose.prod.yml is created with
+# - JWT_SECRET, APP_KEY: random per job (exported by the job), the stand lives only for one job
+services:
+  laravel-api:
+    environment:
+      - DB_DATABASE=toolshop
+      - DB_USERNAME=user
+      - DB_PASSWORD=root
+      - JWT_SECRET=${STAND_JWT_SECRET}
+      - APP_KEY=${STAND_APP_KEY}
+  cron:
+    environment:
+      - DB_DATABASE=toolshop
+      - DB_USERNAME=user
+      - DB_PASSWORD=root
+      - JWT_SECRET=${STAND_JWT_SECRET}
+      - APP_KEY=${STAND_APP_KEY}
