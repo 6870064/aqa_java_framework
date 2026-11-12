@@ -102,7 +102,7 @@ src/test/java
 └── tags/          @Smoke and @Regression meta-annotations
 src/perf
 ├── java/perf/     Gatling simulations (compiled only with -Pperf)
-└── resources/     users.csv feeder
+└── resources/     users.csv feeder, logback config (failed requests are logged in full)
 ci/                compose override for the performance stand
 .gitlab-ci.yml     pipeline: build → test → report → publish
 ```
@@ -172,6 +172,8 @@ between steps, `exitHereIfFailed` after every step the next ones depend on, a p9
 (`forAll`) so a failure names the slow endpoint, and test data prepared outside the measured load.
 
 The HTML report is written to `target/gatling/<simulation>-<timestamp>/index.html`.
+Failed requests are logged with their request, response and session; add `-DhttpLog=TRACE` to log every
+request, `-DhttpLog=OFF` to log none.
 
 ## CI/CD
 
