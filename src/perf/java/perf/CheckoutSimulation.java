@@ -23,6 +23,8 @@ public class CheckoutSimulation extends Simulation {
   private static final int P95_MS = Integer.getInteger("p95Ms", 800);
   private static final double MAX_ERROR_PCT =
       Double.parseDouble(System.getProperty("maxErrorPct", "1.0"));
+  private static final int SPIKE_USERS = Integer.getInteger("spikeUsers", 100);
+  private static final int SPIKE_SEC = Integer.getInteger("spikeSec", 10);
 
   private final HttpProtocolBuilder httpProtocol = http
       .baseUrl(Config.apiUrl())
@@ -87,6 +89,10 @@ public class CheckoutSimulation extends Simulation {
               .eachLevelLasting(Duration.ofSeconds(30))
               .separatedByRampsLasting(Duration.ofSeconds(10))
               .startingFrom(0.2));
+      case "spike" -> scenario.injectOpen(
+          constantUsersPerSec(0.2).during(Duration.ofSeconds(30)),
+          stressPeakUsers(SPIKE_USERS).during(Duration.ofSeconds(SPIKE_SEC)),
+          constantUsersPerSec(0.2).during(Duration.ofSeconds(90)));
       default -> throw new IllegalArgumentException(
           "Unknown profile '" + profile + "', use smoke, load or stress");
     };
