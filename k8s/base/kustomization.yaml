@@ -5,3 +5,4 @@ namespace: toolshop
 
 resources:
   - namespace.yaml
+  - api-config.yaml
