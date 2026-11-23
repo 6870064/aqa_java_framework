@@ -1,3 +1,7 @@
+# Chrome in Docker with per-session video recording for UI tests.
+# Run: docker compose -f docker-compose.video.yml up -d
+# Tests: mvn -B test -Dtest=LoginTest -DremoteUrl=http://localhost:4444 -DvideoDir=target/videos
+# Videos are named by the WebDriver session id; only failed tests get theirs attached in Allure.
 services:
   chrome:
     image: selenium/standalone-chrome:4.47.0-20260808

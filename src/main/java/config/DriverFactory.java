@@ -32,6 +32,10 @@ public final class DriverFactory {
    * {@code --disable-dev-shm-usage} (the default {@code /dev/shm} of a container is too small).
    * The driver binary is resolved automatically by Selenium Manager.
    *
+   * <p>When {@link Config#remoteUrl()} is set, the browser starts on that remote Selenium with
+   * video recording ({@code se:recordVideo}) and never headless, because the recorder films the
+   * screen of the container.
+   *
    * @throws IllegalStateException if the current thread already has a driver, which would
    *                               otherwise leak the previous browser
    */
@@ -43,14 +47,24 @@ public final class DriverFactory {
     }
 
     ChromeOptions options = new ChromeOptions();
-    if (Config.headless()) {
+    String remoteUrl = Config.remoteUrl();
+    // headless gives a black video: the recorder films the container's screen
+    if (Config.headless() && remoteUrl == null) {
       options.addArguments("--headless=new");
     }
     if (Config.containerMode()) {
       options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
     }
     options.addArguments("--window-size=" + Config.windowWidth() + "," + Config.windowHeight());
-    DRIVER.set(new ChromeDriver(options));
+    if (remoteUrl == null) {
+      DRIVER.set(new ChromeDriver(options));
+    } else {
+      options.setCapability("se:recordVideo", true);
+      DRIVER.set(RemoteWebDriver.builder()
+          .oneOf(options)
+          .address(remoteUrl)
+          .build());
+    }
   }
 
   /**
@@ -83,23 +97,6 @@ public final class DriverFactory {
       }
     } finally {
       DRIVER.remove();
-    }
-
-    ChromeOptions options = new ChromeOptions();
-    String remoteUrl = Config.remoteUrl();
-    // headless gives a black video: the recorder films the container's screen
-    if (Config.headless() && remoteUrl == null) {
-      options.addArguments("--headless=new");
-    }
-    // ... containerMode and --window-size stay as they are ...
-    if (remoteUrl == null) {
-      DRIVER.set(new ChromeDriver(options));
-    } else {
-      options.setCapability("se:recordVideo", true);
-      DRIVER.set(RemoteWebDriver.builder()
-          .oneOf(options)
-          .address(remoteUrl)
-          .build());
     }
   }
 }
