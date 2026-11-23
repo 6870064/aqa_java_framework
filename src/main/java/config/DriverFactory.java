@@ -3,6 +3,7 @@ package config;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
 
 /**
  * Creates, stores and closes the {@link WebDriver} used by tests.
@@ -82,6 +83,23 @@ public final class DriverFactory {
       }
     } finally {
       DRIVER.remove();
+    }
+
+    ChromeOptions options = new ChromeOptions();
+    String remoteUrl = Config.remoteUrl();
+    // headless gives a black video: the recorder films the container's screen
+    if (Config.headless() && remoteUrl == null) {
+      options.addArguments("--headless=new");
+    }
+    // ... containerMode and --window-size stay as they are ...
+    if (remoteUrl == null) {
+      DRIVER.set(new ChromeDriver(options));
+    } else {
+      options.setCapability("se:recordVideo", true);
+      DRIVER.set(RemoteWebDriver.builder()
+          .oneOf(options)
+          .address(remoteUrl)
+          .build());
     }
   }
 }

@@ -229,4 +229,12 @@ public final class Config {
   public static boolean containerMode() {
     return Boolean.parseBoolean(get("containerMode", "CONTAINER_MODE", "false"));
   }
+
+  public static String remoteUrl() {
+    return get("remoteUrl", "REMOTE_URL", null);
+  }
+
+  public static String videoDir() {
+    return get("videoDir", "VIDEO_DIR", null);
+  }
 }

@@ -1,0 +1,14 @@
+services:
+  chrome:
+    image: selenium/standalone-chrome:4.47.0-20260808
+    shm_size: 2gb
+    ports: ["4444:4444"]
+  chrome_video:
+    image: selenium/video:ffmpeg-8.1-20260808
+    depends_on: [chrome]
+    environment:
+      - DISPLAY_CONTAINER_NAME=chrome
+      - SE_VIDEO_RECORD_STANDALONE=true
+      - SE_VIDEO_FILE_NAME=auto      # file name = session id
+    volumes:
+      - ./target/videos:/videos

@@ -4,7 +4,9 @@ import config.DriverFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tags.Regression;
+import ui.support.AllureFailureExtension;
 
 /**
  * Base class for UI tests: starts a browser before each test and closes it afterwards.
@@ -16,6 +18,7 @@ import tags.Regression;
  */
 @Tag("ui")
 @Regression
+@ExtendWith(AllureFailureExtension.class)
 public abstract class BaseUITest {
 
   /**
