@@ -5,3 +5,6 @@ namespace: toolshop
 
 resources:
   - namespace.yaml
+  - api-config.yaml
+  - mariadb.yaml
+  - laravel-api.yaml

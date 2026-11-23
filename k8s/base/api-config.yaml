@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  labels:
+    app.kubernetes.io/part-of: toolshop
+data:
+  DB_HOST: mariadb
+  DB_PORT: "3306"
+  DISABLE_LOGGING: "false"
+  PHP_OPCACHE_VALIDATE_TIMESTAMPS: "1"
+  host: localhost
