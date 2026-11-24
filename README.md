@@ -5,17 +5,19 @@
 ![Selenium 4](https://img.shields.io/badge/Selenium-4.51-43B02A)
 ![REST Assured 6](https://img.shields.io/badge/REST%20Assured-6.2-blue)
 ![JUnit 5](https://img.shields.io/badge/JUnit-5.14-25A162)
+![Karate 1.5](https://img.shields.io/badge/Karate-1.5-8A2BE2)
 ![Gatling 3](https://img.shields.io/badge/Gatling-3.16-FF9E2A)
 ![Allure](https://img.shields.io/badge/report-Allure-yellow)
 
 UI, API and load tests for [Toolshop](https://github.com/testsmith-io/practice-software-testing), a demo
 e-commerce application (Angular front end, Laravel REST API). One Maven project, one set of models and
-settings, three kinds of tests, and a GitLab pipeline that brings up its own copy of the application in
+settings, three kinds of tests (API in REST Assured and Karate DSL), and a GitLab pipeline that brings up its own copy of the application in
 every job.
 
 | | |
 | --- | --- |
 | **API** | ~330 tests in 35 classes across 15 resources: users, products, carts, invoices, payment, reports... |
+| **Karate** | readable `.feature` regression and contract checks of `/status`, `/brands`, `/categories` next to REST Assured |
 | **UI** | end-to-end scenarios in Chrome: login, purchase through the checkout, invoice list and details, contact form |
 | **Load** | Gatling simulations: a full customer journey with smoke / load / stress profiles, and probes that find where each endpoint degrades |
 | **CI** | GitLab CI with a run-time choice of scope, suite and environment; isolated stand per job; Allure report on GitLab Pages |
@@ -53,6 +55,7 @@ flowchart LR
     apiT["API tests<br/>src/test/java/api"]
     uiT["UI tests<br/>src/test/java/ui"]
     perfT["Gatling simulations<br/>src/perf/java"]
+    karT["Karate features<br/>src/test/resources/karate"]
   end
   subgraph stand["Toolshop stand (Docker)"]
     ui["Angular UI :4200"]
@@ -69,6 +72,8 @@ flowchart LR
   clients --> api
   pages -- "Chrome" --> ui
   perfT -- "HTTP load" --> api
+  karT -- "apiUrl from Config" --> api
+  karT --> allure
   ui --> api --> db
   apiT & uiT --> allure["Allure report"]
   perfT --> gatling["Gatling HTML report"]
@@ -82,6 +87,7 @@ flowchart LR
 | Test runner | JUnit 5 (tags, parallel execution), Surefire with reruns |
 | UI | Selenium 4, Page Object pattern, Awaitility for waits |
 | API | REST Assured 6, Jackson, AssertJ (soft assertions) |
+| API, BDD-style | Karate DSL 1.5 (`karate-junit5`), JSON schema matching, `allure-karate` |
 | Load | Gatling 3 Java DSL, gatling-maven-plugin |
 | Reporting | Allure (with history), Gatling HTML report, JUnit XML in GitLab |
 | CI | GitLab CI with `spec:inputs`, Docker-in-Docker, GitLab Pages |
@@ -99,7 +105,11 @@ src/main/java
 src/test/java
 ├── api/           API tests by resource; base/ holds auth tokens and base test classes
 ├── ui/            UI tests; support/ creates customers and orders through the API
+├── karate/        KarateApiTest: JUnit 5 runner of the Karate features
 └── tags/          @Smoke and @Regression meta-annotations
+src/test/resources
+├── karate/        .feature files (status, brands, categories) and schemas/ for contract checks
+└── karate-config.js  global Karate config: apiUrl from config.Config
 src/perf
 ├── java/perf/     Gatling simulations (compiled only with -Pperf)
 └── resources/     users.csv feeder, logback config (failed requests are logged in full)
@@ -142,12 +152,39 @@ mvn test                                   # everything
 mvn test -Dgroups=api                      # API tests only
 mvn test -Dgroups="ui & smoke"             # UI smoke
 mvn test -Dgroups=api -Dheadless=true      # any setting can be overridden with -D
+mvn test -Dgroups=karate                   # Karate features only
 ```
 
 **4. Look at the report:**
 
 ```bash
 allure serve target/allure-results
+```
+
+## Karate API tests
+
+Next to the REST Assured suite there is a small Karate DSL layer: fast, readable `.feature` files for
+regression and contract checks of the public read endpoints.
+
+| Feature | Checks |
+| --- | --- |
+| `status.feature` | `GET /status` is 200, the body matches `schemas/status.json`, `app_name` is `Toolshop` |
+| `brands.feature` | `GET /brands` is a non-empty list, every brand matches `schemas/brand.json`, the seeded brands are there; unknown id → 404 |
+| `categories.feature` | `GET /categories` is a flat list matching `schemas/category.json`, seeded roots present, every `parent_id` points into the list; `GET /categories/tree/{id}` → 404 for unknown ids (Scenario Outline) |
+
+- **One configuration.** `karate-config.js` takes the base URL from `config.Config#apiUrl()`, so
+  `-DapiUrl`, `API_URL` and `.env` work exactly as for REST Assured.
+- **JUnit 5 runner.** `karate.KarateApiTest` runs every feature under `classpath:karate` and fails if any
+  scenario failed, listing the errors. It carries the tags `api`, `regression` and `karate`, so the CI job
+  `test-api` picks it up; `@smoke` inside a feature is a Karate tag, not a JUnit one.
+- **Reports.** `allure-karate` writes every scenario with its steps and HTTP calls into
+  `target/allure-results`, the same Allure report as the rest; Karate's own HTML report is in
+  `target/karate-reports`. The runner uses one thread: with more, the Allure hook hung the run.
+
+```bash
+mvn test -Dgroups=karate                                               # all features
+mvn test -Dgroups=karate -Dkarate.options="classpath:karate/brands.feature"   # one feature
+mvn test -Dgroups=karate -Dkarate.options="--tags @smoke"              # one Karate tag
 ```
 
 ## Load testing
@@ -166,6 +203,7 @@ mvn -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprof
 | `DegradationProbeSimulation` | one endpoint at a constant rate (`-Dpath -Drps -DdurationSec`) to find where it slows down |
 | `AuthProbeSimulation` | the same for endpoints behind login (`-Das=admin`) |
 | `RegisterProbeSimulation` | registration with a new user in every request |
+| `CascadeSimulation` | a login storm growing in steps next to a steady `POST /carts` "victim": shows whether overload of one endpoint spreads to another and how it recovers (`-DvictimRps -DloginStart -DloginStep -Dsteps -DstepSec -DbaselineSec -DrecoverySec`) |
 
 Design choices worth knowing: an open injection model (customers do not wait for each other), think time
 between steps, `exitHereIfFailed` after every step the next ones depend on, a p95 assertion **per request**
@@ -204,5 +242,6 @@ flowchart LR
 
 - Conventional commits (`feat:`, `fix:`, `test:`, `ci:`...), feature branches, squash merge requests.
 - Every test is independent and can run alone or in parallel.
-- Tests are tagged `api` / `ui` through their base classes and `@Smoke` / `@Regression` per test.
+- Tests are tagged `api` / `ui` through their base classes and `@Smoke` / `@Regression` per test;
+  the Karate runner also has `karate`.
 - No secrets in code, config or git history: `.env` is ignored, `.env.example` lists the keys.
