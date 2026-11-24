@@ -14,6 +14,7 @@
 
         <selenium.version>4.51.0</selenium.version>
         <gatling.version>3.16.0</gatling.version>
+        <karate.version>1.5.2</karate.version>
         <gatling-maven-plugin.version>4.21.12</gatling-maven-plugin.version>
         <build-helper-maven-plugin.version>3.8.0</build-helper-maven-plugin.version>
         <junit.version>5.14.4</junit.version>
@@ -51,6 +52,20 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>${selenium.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.karatelabs</groupId>
+            <artifactId>karate-junit5</artifactId>
+            <version>${karate.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- сценарии Karate в Allure-отчёте -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-karate</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- Test engine -->

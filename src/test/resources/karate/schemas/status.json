@@ -1,0 +1,5 @@
+{
+  "version": "#string",
+  "environment": "#string",
+  "app_name": "#string"
+}
