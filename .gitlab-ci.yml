@@ -128,13 +128,6 @@ workflow:
         echo "env=public runs only the smoke suite: suite=$[[ inputs.suite ]] is not applied to the public site"
       fi
 
-# hidden job used only for !reference: installs Chrome (the caller has already run apt-get update)
-.install-chrome:
-  script:
-    - apt-get install -y -qq wget > /dev/null
-    - wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-    - apt-get install -y -qq ./google-chrome-stable_current_amd64.deb > /dev/null
-
 # hidden job used only for !reference: the steps that bring the stand up and leave the shell in /tmp/toolshop
 .stand-up:
   script:
@@ -177,6 +170,55 @@ workflow:
         sleep 5
       done
 
+# hidden template for the UI jobs: a docker-in-docker service for the Chrome and video containers of
+# .video-browser, and the settings DriverFactory and the Allure extension read (REMOTE_URL, VIDEO_DIR)
+.video-dind:
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    # Chrome runs in dind, DriverFactory connects to it; the extension attaches the video of a failed
+    # test from VIDEO_DIR
+    REMOTE_URL: http://docker:4444
+    VIDEO_DIR: $CI_PROJECT_DIR/target/videos
+    SELENIUM_IMAGE: selenium/standalone-chrome:4.47.0-20260808
+    VIDEO_IMAGE: selenium/video:ffmpeg-8.1-20260808
+    # one Chrome container with one recorded screen: two tests at a time would end up in one video
+    PARALLELISM: "1"
+
+# hidden job used only for !reference: Chrome in dind with per-session video recording (UI jobs).
+# Both containers use the network of the dind host, so Chrome opens the stand on localhost:4200 and the UI
+# reaches the API on localhost:8091 exactly as in a local run; the job reaches Selenium on docker:4444.
+# Videos go to $VIDEO_DIR: the job folder under /builds is the one path the job and dind share.
+.video-browser:
+  script:
+    # wait for the docker daemon (dind service); a no-op when .stand-up has already waited
+    - |
+      n=0
+      until docker info > /dev/null 2>&1; do
+        n=$((n+1)); [ "$n" -ge 30 ] && exit 1
+        sleep 2
+      done
+    - mkdir -p "$VIDEO_DIR"
+    # the recorder runs as a non-root user: let it write into the folder created by the job
+    - chmod 777 "$VIDEO_DIR"
+    - docker run -d --name chrome --network host --shm-size=2g "$SELENIUM_IMAGE"
+    - |
+      docker run -d --name chrome_video --network host \
+        -e DISPLAY_CONTAINER_NAME=localhost \
+        -e SE_VIDEO_RECORD_STANDALONE=true \
+        -e SE_VIDEO_FILE_NAME=auto \
+        -v "$VIDEO_DIR":/videos \
+        "$VIDEO_IMAGE"
+    # wait until Selenium accepts sessions
+    - |
+      n=0
+      until curl -sf http://docker:4444/status | grep -q '"ready": *true'; do
+        n=$((n+1)); [ "$n" -ge 60 ] && exit 1
+        sleep 2
+      done
+
 # hidden job used only for !reference: selects tests by the JUnit tags `$TEST_TYPE` (api or ui) and,
 # unless `$SUITE` is `all`, the suite tag `$SUITE` (smoke or regression), e.g. -Dgroups='api & smoke'
 .run-tests:
@@ -213,12 +255,11 @@ test-api:
 
 # UI tests only (JUnit tag `ui` on BaseUITest): needs Chrome
 test-ui:
-  extends: .toolshop-test
+  # PARALLELISM, REMOTE_URL and VIDEO_DIR come from .video-dind
+  extends: [.toolshop-test, .video-dind]
   variables:
     TEST_TYPE: ui
     SUITE: "$[[ inputs.suite ]]"
-    # every thread owns a Chrome, and the runner also hosts dind with the whole stand: keep it low
-    PARALLELISM: "2"
   rules:
     - if: '"$[[ inputs.scope ]]" == "perf"'
       when: never
@@ -229,11 +270,18 @@ test-ui:
     - when: on_success
   before_script:
     - !reference [.toolshop-test, before_script]
-    - !reference [.install-chrome, script]
   script:
     - !reference [.stand-up, script]
     - cd "$CI_PROJECT_DIR"
+    - !reference [.video-browser, script]
     - !reference [.run-tests, script]
+  after_script:
+    - !reference [.toolshop-test, after_script]
+    - |
+      if [ "$CI_JOB_STATUS" = "failed" ]; then
+        docker logs --tail=50 chrome || true
+        docker logs --tail=50 chrome_video || true
+      fi
 
 # Load smoke (Gatling, profile perf): one virtual user goes through login -> products -> cart -> checkout
 # on its own stand built from the sprint5-performance images. Runs only with scope=perf.
@@ -301,7 +349,8 @@ test-api-public:
 
 # The same UI tests against the public site (smoke only, see test-api-public): needs Chrome, nothing else
 test-ui-public:
-  extends: .test-base
+  # no stand of our own, but dind for the Chrome and video containers (.video-dind)
+  extends: [.test-base, .video-dind]
   variables:
     TEST_TYPE: ui
     SUITE: smoke
@@ -317,10 +366,17 @@ test-ui-public:
     - when: on_success
   before_script:
     - apt-get update -qq
-    - !reference [.install-chrome, script]
+    - apt-get install -y -qq curl docker.io > /dev/null
   script:
     - !reference [.public-setup, script]
+    - !reference [.video-browser, script]
     - !reference [.run-tests, script]
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" = "failed" ]; then
+        docker logs --tail=50 chrome || true
+        docker logs --tail=50 chrome_video || true
+      fi
 
 allure-report:
   stage: report

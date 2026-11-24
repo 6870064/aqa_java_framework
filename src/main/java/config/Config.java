@@ -229,4 +229,29 @@ public final class Config {
   public static boolean containerMode() {
     return Boolean.parseBoolean(get("containerMode", "CONTAINER_MODE", "false"));
   }
+
+  /**
+   * URL of a remote Selenium (e.g. the container of {@code docker-compose.video.yml}).
+   *
+   * <p>Property {@code remoteUrl}, env {@code REMOTE_URL}, no default: when not set, tests start
+   * a local Chrome.
+   *
+   * @return remote Selenium URL, or {@code null} for a local browser
+   */
+  public static String remoteUrl() {
+    return get("remoteUrl", "REMOTE_URL", null);
+  }
+
+  /**
+   * Folder where the Selenium video container writes session videos (its {@code /videos}
+   * volume on the host).
+   *
+   * <p>Property {@code videoDir}, env {@code VIDEO_DIR}, no default: when not set, videos are
+   * not attached to the report.
+   *
+   * @return video folder, or {@code null}
+   */
+  public static String videoDir() {
+    return get("videoDir", "VIDEO_DIR", null);
+  }
 }

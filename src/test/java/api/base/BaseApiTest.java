@@ -19,7 +19,8 @@ import tags.Regression;
  * Base class for API tests: holds the request specification shared by all of them.
  *
  * <p>The specification sets the API base URL, JSON content negotiation, filters that print every
- * request and response to the console, and the Allure filter that attaches them to the report.
+ * request and response to the console, and the Allure filters that attach them to the report
+ * (as HTML and as {@code .txt}).
  * It has no mutable state (no token, no user), so tests can safely run in parallel; anything
  * per-test, such as an auth token, is added in the test or in the client call.
  *
@@ -40,5 +41,6 @@ public abstract class BaseApiTest {
       .addFilter(new RequestLoggingFilter(LogDetail.ALL))
       .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
       .addFilter(new AllureRestAssured())
+      .addFilter(new AllureResponseTxtFilter())
       .build();
 }
