@@ -1,0 +1,18 @@
+# Chrome in Docker with per-session video recording for UI tests.
+# Run: docker compose -f docker-compose.video.yml up -d
+# Tests: mvn -B test -Dtest=LoginTest -DremoteUrl=http://localhost:4444 -DvideoDir=target/videos
+# Videos are named by the WebDriver session id; only failed tests get theirs attached in Allure.
+services:
+  chrome:
+    image: selenium/standalone-chrome:4.47.0-20260808
+    shm_size: 2gb
+    ports: ["4444:4444"]
+  chrome_video:
+    image: selenium/video:ffmpeg-8.1-20260808
+    depends_on: [chrome]
+    environment:
+      - DISPLAY_CONTAINER_NAME=chrome
+      - SE_VIDEO_RECORD_STANDALONE=true
+      - SE_VIDEO_FILE_NAME=auto      # file name = session id
+    volumes:
+      - ./target/videos:/videos
