@@ -1,0 +1,10 @@
+{
+  "id": "#string",
+  "name": "#string",
+  "price": "#number",
+  "is_rental": "#boolean",
+  "is_eco_friendly": "#boolean",
+  "product_image": "#object",
+  "category": "#object",
+  "brand": "#object"
+}
