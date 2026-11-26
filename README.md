@@ -90,6 +90,7 @@ flowchart LR
 | API, BDD-style | Karate DSL 1.5 (`karate-junit5`), JSON schema matching, `allure-karate` |
 | Load | Gatling 3 Java DSL, gatling-maven-plugin |
 | Reporting | Allure (with history), Gatling HTML report, JUnit XML in GitLab |
+| Test metrics | InfluxDB 2 and Grafana: pass rate, duration and flaky tests over time |
 | CI | GitLab CI with `spec:inputs`, Docker-in-Docker, GitLab Pages |
 
 ## Project structure
@@ -106,6 +107,7 @@ src/test/java
 ├── api/           API tests by resource; base/ holds auth tokens and base test classes
 ├── ui/            UI tests; support/ creates customers and orders through the API
 ├── karate/        KarateApiTest: JUnit 5 runner of the Karate features
+├── metrics/       JUnit listener and Karate hook that send test results to InfluxDB
 └── tags/          @Smoke and @Regression meta-annotations
 src/test/resources
 ├── karate/        .feature files (status, brands, categories) and schemas/ for contract checks
@@ -114,6 +116,7 @@ src/perf
 ├── java/perf/     Gatling simulations (compiled only with -Pperf)
 └── resources/     users.csv feeder, logback config (failed requests are logged in full)
 ci/                compose override for the performance stand
+monitoring/        Grafana data source and the "Test metrics" dashboard
 .gitlab-ci.yml     pipeline: build → test → report → publish
 ```
 
@@ -142,6 +145,7 @@ The UI is then on http://localhost:4200, the API on http://localhost:8091.
 | `CUSTOMER_EMAIL` / `CUSTOMER_PASSWORD` | customer account for UI and API tests |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | admin account for admin-only endpoints |
 | `PERF_USER_PASSWORD` | password of the seeded users used by Gatling |
+| `INFLUX_URL` / `INFLUX_TOKEN` | optional: InfluxDB that receives test results for Grafana (see below) |
 
 Every value can also be passed as an environment variable or as `-D<name>` (for example `-DapiUrl=...`).
 
@@ -212,6 +216,47 @@ between steps, `exitHereIfFailed` after every step the next ones depend on, a p9
 The HTML report is written to `target/gatling/<simulation>-<timestamp>/index.html`.
 Failed requests are logged with their request, response and session; add `-DhttpLog=TRACE` to log every
 request, `-DhttpLog=OFF` to log none.
+
+## Test metrics in Grafana
+
+Allure shows one run in detail; Grafana shows how the suite behaves over weeks: pass rate, test time and
+flaky tests. Every test result goes to InfluxDB 2, and the dashboard **Test metrics** reads it from there.
+
+- **JUnit listener.** `metrics.InfluxTestListener` is registered through
+  `META-INF/services/org.junit.platform.launcher.TestExecutionListener`, so every API and UI test is
+  reported without any change to the tests. It is off unless `INFLUX_URL` is set.
+- **Karate scenarios.** `metrics.InfluxKarateHook` runs next to `AllureKarate` and reports every scenario
+  separately (`suite=karate`, the feature file as the class); the Karate runner test itself is not reported.
+- **Flaky tests.** A Surefire rerun goes through the listener again and is written as `attempt=2`. A test with
+  a failed and a passed attempt in the same run (`run_id`: the GitLab pipeline id, or `local-<time>`) is flaky.
+  The pass rate counts first attempts only, so a rerun does not hide a flaky test.
+- **Never breaks a run.** Results are sent in one request after the test plan; an unreachable InfluxDB is
+  logged as a warning.
+
+Run it locally:
+
+```bash
+# in .env: INFLUX_TOKEN=<any long random string>, INFLUX_ADMIN_PASSWORD=<8+ characters>,
+#          INFLUX_URL=http://localhost:8086
+docker compose -f docker-compose.monitoring.yml up -d
+mvn test
+```
+
+Grafana is on http://localhost:3000 (`admin` / `admin` on the first login), dashboard **AQA → Test metrics**,
+with filters by branch and suite. InfluxDB itself is on http://localhost:8086.
+
+| Panel | What it shows |
+| --- | --- |
+| Pass rate, Runs, Tests executed, Flaky tests | summary of the chosen time range |
+| Pass rate by suite / Failed tests by suite | first-attempt results over time for api, ui and karate |
+| Test time per run | sum of test durations per CI job (larger than wall-clock time with parallel threads) |
+| Flaky tests | tests that needed a rerun, with the number of such runs and when it last happened |
+| Slowest tests / Recent failures | average and maximum duration; latest failed attempts with their run |
+
+In CI the InfluxDB has to be reachable from the GitLab runners, for example InfluxDB Cloud with Grafana
+Cloud, or a server of your own. Add `INFLUX_URL`, `INFLUX_TOKEN` (masked), `INFLUX_ORG` and `INFLUX_BUCKET`
+as CI/CD variables; the pipeline needs no change, and `CI_PIPELINE_ID`, `CI_COMMIT_REF_NAME` and
+`CI_JOB_NAME` become the `run_id`, `branch` and `job` tags. Without the variables CI runs as before.
 
 ## CI/CD
 

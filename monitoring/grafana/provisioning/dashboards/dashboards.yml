@@ -1,0 +1,9 @@
+# loads every dashboard JSON from /var/lib/grafana/dashboards (monitoring/grafana/dashboards)
+apiVersion: 1
+providers:
+  - name: aqa
+    folder: AQA
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
