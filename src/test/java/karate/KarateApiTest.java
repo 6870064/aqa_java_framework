@@ -3,6 +3,7 @@ package karate;
 import com.intuit.karate.Results;
 import com.intuit.karate.Runner;
 import io.qameta.allure.karate.AllureKarate;
+import metrics.InfluxKarateHook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>{@link AllureKarate} writes every scenario, its steps and HTTP calls to
  * {@code target/allure-results}, so they appear in the same Allure report as the REST Assured
  * tests. Karate's own HTML report is in {@code target/karate-reports}.
+ *
+ * <p>{@link InfluxKarateHook} sends every scenario to InfluxDB for the Grafana dashboards when
+ * {@code INFLUX_URL} is set.
  *
  * <p>Tags: {@code api} and {@code regression} like the other API tests, plus {@code karate} to run
  * only these ({@code mvn test -Dgroups=karate}). One feature or Karate tag is chosen with
@@ -45,6 +49,7 @@ public class KarateApiTest {
   void karateFeaturePassTest() {
     Results results = Runner.path("classpath:karate")
         .hook(new AllureKarate())
+        .hook(new InfluxKarateHook())
         .outputCucumberJson(false)
         .parallel(1);
 
