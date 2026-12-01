@@ -254,4 +254,50 @@ public final class Config {
   public static String videoDir() {
     return get("videoDir", "VIDEO_DIR", null);
   }
+
+  /**
+   * Address of the InfluxDB 2 that receives test results for the Grafana dashboards.
+   *
+   * <p>Property {@code influxUrl}, env {@code INFLUX_URL}, no default: when not set, no metrics
+   * are sent and the tests run as before.
+   *
+   * @return InfluxDB URL, e.g. {@code http://localhost:8086}, or {@code null}
+   */
+  public static String influxUrl() {
+    return get("influxUrl", "INFLUX_URL", null);
+  }
+
+  /**
+   * API token with write access to {@link #influxBucket()}.
+   *
+   * <p>Property {@code influxToken}, env {@code INFLUX_TOKEN}, no default.
+   *
+   * @return InfluxDB token, or {@code null}
+   */
+  public static String influxToken() {
+    return get("influxToken", "INFLUX_TOKEN", null);
+  }
+
+  /**
+   * InfluxDB organization of the metrics bucket.
+   *
+   * <p>Property {@code influxOrg}, env {@code INFLUX_ORG}, default {@code aqa} (the organization
+   * created by {@code docker-compose.monitoring.yml}).
+   *
+   * @return organization name
+   */
+  public static String influxOrg() {
+    return get("influxOrg", "INFLUX_ORG", "aqa");
+  }
+
+  /**
+   * InfluxDB bucket that test results are written to.
+   *
+   * <p>Property {@code influxBucket}, env {@code INFLUX_BUCKET}, default {@code tests}.
+   *
+   * @return bucket name
+   */
+  public static String influxBucket() {
+    return get("influxBucket", "INFLUX_BUCKET", "tests");
+  }
 }
