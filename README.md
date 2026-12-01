@@ -50,7 +50,7 @@ application in every job.
 | | |
 | --- | --- |
 | 🔌 **API** | ~330 tests in 35 classes across 15 resources: users, products, carts, invoices, payment, reports... |
-| 🥋 **Karate** | readable `.feature` regression and contract checks of `/status`, `/brands`, `/categories` next to REST Assured |
+| 🥋 **Karate** | readable `.feature` regression and contract checks of `/status`, `/users/login`, `/products`, `/brands`, `/categories` next to REST Assured |
 | 🖥️ **UI** | end-to-end scenarios in Chrome: login, purchase through the checkout, invoice list and details, contact form |
 | 🚀 **Load** | Gatling simulations: a full customer journey with smoke / load / stress profiles, and probes that find where each endpoint degrades |
 | 📊 **Metrics** | every test result goes to InfluxDB; Grafana shows pass rate, duration and flaky tests over time |
@@ -144,7 +144,7 @@ src/test/java
 ├── metrics/       JUnit listener and Karate hook that send test results to InfluxDB
 └── tags/          @Smoke and @Regression meta-annotations
 src/test/resources
-├── karate/        .feature files (status, brands, categories) and schemas/ for contract checks
+├── karate/        .feature files (status, auth, products, brands, categories), common/ and schemas/ for contract checks
 └── karate-config.js  global Karate config: apiUrl from config.Config
 src/perf
 ├── java/perf/     Gatling simulations (compiled only with -Pperf)
@@ -245,13 +245,17 @@ In CI the report of the latest `main` pipeline is published on **GitLab Pages** 
 ## 🥋 Karate API tests
 
 Next to the REST Assured suite there is a small Karate DSL layer: fast, readable `.feature` files for
-regression and contract checks of the public read endpoints.
+regression and contract checks, mostly of the public read endpoints, plus one admin write flow.
 
 | Feature | Checks |
 | --- | --- |
 | `status.feature` | `GET /status` is 200, the body matches `schemas/status.json`, `app_name` is `Toolshop` |
-| `brands.feature` | `GET /brands` is a non-empty list, every brand matches `schemas/brand.json`, the seeded brands are there; unknown id → 404 |
-| `categories.feature` | `GET /categories` is a flat list matching `schemas/category.json`, seeded roots present, every `parent_id` points into the list; `GET /categories/tree/{id}` → 404 for unknown ids (Scenario Outline) |
+| `brands.feature` | `GET /brands` is a non-empty list, every brand matches `schemas/brand.json`, the seeded brands are there; unknown id → 404; search with a short query matches part of the name |
+| `categories.feature` | `GET /categories` is a flat list matching `schemas/category.json`, seeded roots present, every `parent_id` points into the list; `GET /categories/tree` nests children (Pliers under Hand Tools), `by_category_slug` filter; `GET /categories/tree/{id}` → 404 for unknown ids (Scenario Outline) |
+| `products.feature` | first page and paging metadata, every product matches `schemas/product.json`; page 2 repeats nothing from page 1; `is_rental` / `eco_friendly` filters, price range, sort by price asc/desc; unknown id → 404 |
+| `auth.feature` | customer login gives a bearer token matching `schemas/login.json`; unknown credentials → 401 |
+| `brands-crud.feature` | as the admin: create → read → delete → 404; a taken slug → 409. A brand left by a failed step is deleted in `afterScenario` |
+| `common/*.feature` | reusable `login` and `delete-brand` called from other features; tagged `@ignore`, so they never run on their own |
 
 - **One configuration.** `karate-config.js` takes the base URL from `config.Config#apiUrl()`, so
   `-DapiUrl`, `API_URL` and `.env` work exactly as for REST Assured.
