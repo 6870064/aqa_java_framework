@@ -1,0 +1,43 @@
+name: Chrome with video
+description: >-
+  Starts Selenium standalone Chrome and the per-session video recorder as containers on the network of the
+  runner, so Chrome opens the stand on localhost:4200 and the UI reaches the API on localhost:8091 exactly
+  as in a local run. DriverFactory connects to REMOTE_URL (http://localhost:4444); the Allure extension
+  attaches the video of a failed test from VIDEO_DIR. Both variables come from the job.
+inputs:
+  selenium-image:
+    description: Selenium standalone Chrome image
+    required: false
+    default: selenium/standalone-chrome:4.47.0-20260808
+  video-image:
+    description: Selenium video recorder image
+    required: false
+    default: selenium/video:ffmpeg-8.1-20260808
+runs:
+  using: composite
+  steps:
+    - name: Start Chrome and the video recorder
+      shell: bash
+      env:
+        SELENIUM_IMAGE: ${{ inputs.selenium-image }}
+        VIDEO_IMAGE: ${{ inputs.video-image }}
+      run: |
+        mkdir -p "$VIDEO_DIR"
+        # the recorder runs as a non-root user: let it write into the folder created by the job
+        chmod 777 "$VIDEO_DIR"
+        docker run -d --name chrome --network host --shm-size=2g "$SELENIUM_IMAGE"
+        docker run -d --name chrome_video --network host \
+          -e DISPLAY_CONTAINER_NAME=localhost \
+          -e SE_VIDEO_RECORD_STANDALONE=true \
+          -e SE_VIDEO_FILE_NAME=auto \
+          -v "$VIDEO_DIR":/videos \
+          "$VIDEO_IMAGE"
+
+    - name: Wait until Selenium accepts sessions
+      shell: bash
+      run: |
+        n=0
+        until curl -sf http://localhost:4444/status | grep -q '"ready": *true'; do
+          n=$((n+1)); [ "$n" -ge 60 ] && exit 1
+          sleep 2
+        done
