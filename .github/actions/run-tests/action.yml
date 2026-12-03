@@ -1,0 +1,38 @@
+name: Run tests
+description: >-
+  Selects tests by the JUnit tag of the type (api or ui) and, unless the suite is `all`, the suite tag
+  (smoke or regression), e.g. -Dgroups='api & smoke'. Flaky tests are rerun by Surefire (rerun-count);
+  a test that passes on a rerun is reported as flaky.
+inputs:
+  test-type:
+    description: JUnit tag of the test type (api or ui)
+    required: true
+  suite:
+    description: all, smoke or regression
+    required: true
+  parallelism:
+    description: Threads of the JUnit parallel execution (classes run concurrently)
+    required: false
+    default: "2"
+  rerun-count:
+    description: How many times Surefire reruns a failed test
+    required: false
+    default: "1"
+runs:
+  using: composite
+  steps:
+    - name: mvn test
+      shell: bash
+      env:
+        TEST_TYPE: ${{ inputs.test-type }}
+        SUITE: ${{ inputs.suite }}
+        PARALLELISM: ${{ inputs.parallelism }}
+        RERUN_COUNT: ${{ inputs.rerun-count }}
+      run: |
+        groups="$TEST_TYPE"
+        if [ "$SUITE" != "all" ]; then
+          groups="$TEST_TYPE & $SUITE"
+        fi
+        mvn $MAVEN_CLI_OPTS test -Dgroups="$groups" \
+          -Drerun.count="$RERUN_COUNT" \
+          -Djunit.jupiter.execution.parallel.config.fixed.parallelism="$PARALLELISM"

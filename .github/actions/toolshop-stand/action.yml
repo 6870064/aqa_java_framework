@@ -1,0 +1,55 @@
+name: Toolshop stand
+description: >-
+  Starts the Toolshop stand (public prebuilt images of practice-software-testing) with Docker Compose on the
+  runner, seeds the database and waits until the API (localhost:8091) and the UI (localhost:4200) answer.
+  The runner has its own Docker daemon, so the published ports are on localhost: no docker-in-docker and no
+  socat as in GitLab. The images are chosen by the env variable SPRINT of the job (sprint5,
+  sprint5-performance). The stand stays in /tmp/toolshop for the log step of a failed job.
+inputs:
+  compose-extra:
+    description: Absolute path of an extra compose override (e.g. ci/sprint5-performance.compose.yml for perf)
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Clone practice-software-testing
+      shell: bash
+      run: git clone --depth 1 https://github.com/testsmith-io/practice-software-testing.git /tmp/toolshop
+
+    - name: Start the stand
+      shell: bash
+      working-directory: /tmp/toolshop
+      env:
+        COMPOSE_EXTRA: ${{ inputs.compose-extra }}
+      run: |
+        files="-f docker-compose.prod.yml${COMPOSE_EXTRA:+ -f $COMPOSE_EXTRA}"
+        # later steps of this action and the log step of the job use the same file list
+        echo "STAND_FILES=$files" >> "$GITHUB_ENV"
+        docker compose $files up -d
+
+    # config:clear first, so a config cached in the image does not hide the environment variables of the
+    # override; retried until MariaDB is ready
+    - name: Create and seed the database
+      shell: bash
+      working-directory: /tmp/toolshop
+      run: |
+        n=0
+        until docker compose $STAND_FILES exec -T laravel-api sh -c 'php artisan config:clear && php artisan migrate:fresh --seed --force'; do
+          n=$((n+1)); [ "$n" -ge 30 ] && exit 1
+          sleep 5
+        done
+
+    - name: Wait for the API and the UI
+      shell: bash
+      run: |
+        n=0
+        until curl -sf http://localhost:8091/status > /dev/null; do
+          n=$((n+1)); [ "$n" -ge 60 ] && exit 1
+          sleep 5
+        done
+        n=0
+        until curl -sf http://localhost:4200 > /dev/null; do
+          n=$((n+1)); [ "$n" -ge 90 ] && exit 1
+          sleep 5
+        done
