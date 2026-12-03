@@ -1,0 +1,13 @@
+# Compose override for the Toolshop stand on amd64 CI runners. The web (nginx) and cron images of Toolshop on
+# Docker Hub are arm64-only, so on amd64 they exit with "exec format error" and nothing listens on 8091:
+# - web: built on the runner from the Dockerfile of the cloned repo (nginx:alpine + vhost.conf)
+# - cron: the Laravel scheduler, not used by the tests, so it is not started
+# The build context is relative to /tmp/toolshop, the folder of the first compose file.
+services:
+  web:
+    image: toolshop-web:local
+    build:
+      context: ./_docker
+      dockerfile: web.docker
+  cron:
+    profiles: ["disabled"]
