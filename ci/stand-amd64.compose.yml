@@ -1,7 +1,9 @@
 # Compose override for the Toolshop stand on amd64 CI runners. The web (nginx) and cron images of Toolshop on
-# Docker Hub are arm64-only, so on amd64 they exit with "exec format error" and nothing listens on 8091:
+# Docker Hub are arm64-only, so on amd64 they exit with "exec format error":
 # - web: built on the runner from the Dockerfile of the cloned repo (nginx:alpine + vhost.conf)
-# - cron: the Laravel scheduler, not used by the tests, so it is not started
+# - cron: runs on the amd64 API image of the sprint instead. It does only what the tests need: invoice:generate
+#   (the PDF of an invoice) and the queue. The full Laravel scheduler is not used on purpose: in production
+#   mode it runs migrate:fresh every hour and would wipe the database in the middle of a run.
 # The build context is relative to /tmp/toolshop, the folder of the first compose file.
 services:
   web:
@@ -10,4 +12,6 @@ services:
       context: ./_docker
       dockerfile: web.docker
   cron:
-    profiles: ["disabled"]
+    image: testsmith/practice-software-testing-${SPRINT}-api
+    command: >-
+      sh -c "while true; do php artisan invoice:generate; php artisan queue:work --stop-when-empty; sleep 30; done"
