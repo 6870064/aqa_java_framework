@@ -453,16 +453,19 @@ jobs:
           path: allure-report/
       # the Pages artifact is built here, the pages job only deploys it
       - name: Upload the Pages artifact
-        if: steps.generate.outputs.generated == 'true' && github.ref == 'refs/heads/main'
+        if: steps.generate.outputs.generated == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: allure-report/
 
-  # deploys the latest report from main to GitHub Pages (Settings -> Pages -> Source: GitHub Actions)
+  # deploys the report of the latest run, from main or any other branch, to GitHub Pages
+  # (Settings -> Pages -> Source: GitHub Actions). Pages keeps one site, so the newest run wins.
+  # The github-pages environment must allow the branch: Settings -> Environments -> github-pages ->
+  # Deployment branches and tags
   pages:
     needs: [compile, allure-report]
     if: >-
-      always() && needs.allure-report.outputs.generated == 'true' && github.ref == 'refs/heads/main'
+      always() && needs.allure-report.outputs.generated == 'true'
       && needs.compile.outputs.scope != 'perf'
     runs-on: ubuntu-latest
     permissions:
