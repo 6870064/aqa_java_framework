@@ -3,6 +3,7 @@ package config;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
 /**
@@ -60,10 +61,14 @@ public final class DriverFactory {
       DRIVER.set(new ChromeDriver(options));
     } else {
       options.setCapability("se:recordVideo", true);
-      DRIVER.set(RemoteWebDriver.builder()
+      WebDriver driver = RemoteWebDriver.builder()
           .oneOf(options)
           .address(remoteUrl)
-          .build());
+          .build();
+      // the browser runs in another container: sendKeys of a local file path uploads the file to it first,
+      // otherwise Chrome looks for the path on its own file system ("File not found")
+      ((RemoteWebDriver) driver).setFileDetector(new LocalFileDetector());
+      DRIVER.set(driver);
     }
   }
 
