@@ -23,10 +23,11 @@ runs:
       env:
         COMPOSE_EXTRA: ${{ inputs.compose-extra }}
       run: |
-        files="-f docker-compose.prod.yml${COMPOSE_EXTRA:+ -f $COMPOSE_EXTRA}"
+        # stand-amd64.compose.yml builds web on the runner (the Docker Hub image is arm64-only)
+        files="-f docker-compose.prod.yml -f $GITHUB_WORKSPACE/ci/stand-amd64.compose.yml${COMPOSE_EXTRA:+ -f $COMPOSE_EXTRA}"
         # later steps of this action and the log step of the job use the same file list
         echo "STAND_FILES=$files" >> "$GITHUB_ENV"
-        docker compose $files up -d
+        docker compose $files up -d --build
 
     # config:clear first, so a config cached in the image does not hide the environment variables of the
     # override; retried until MariaDB is ready
