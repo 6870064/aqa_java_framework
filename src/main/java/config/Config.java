@@ -300,4 +300,42 @@ public final class Config {
   public static String influxBucket() {
     return get("influxBucket", "INFLUX_BUCKET", "tests");
   }
+
+  /**
+   * JDBC URL of the Toolshop database, used by {@code db.DbClient}.
+   *
+   * <p>Property {@code dbUrl}, env {@code DB_URL}, default
+   * {@code jdbc:mysql://localhost:3306/toolshop} (the MariaDB of the local or CI stand).
+   *
+   * @return JDBC URL
+   */
+  public static String dbUrl() {
+    return get("dbUrl", "DB_URL", "jdbc:mysql://localhost:3306/toolshop");
+  }
+
+  /**
+   * Database user.
+   *
+   * <p>Property {@code dbUser}, env {@code DB_USER}, default {@code user} (the user the stand's
+   * MariaDB is created with).
+   *
+   * @return database user name
+   */
+  public static String dbUser() {
+    return get("dbUser", "DB_USER", "user");
+  }
+
+  /**
+   * Password of {@link #dbUser()}.
+   *
+   * <p>Property {@code dbPassword}, env {@code DB_PASSWORD}. No default, so the password never
+   * appears in the code or in git.
+   *
+   * @return database password
+   * @throws IllegalStateException if the setting is not provided
+   */
+  public static String dbPassword() {
+    return required("dbPassword", "DB_PASSWORD");
+  }
 }
+
