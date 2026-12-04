@@ -300,4 +300,17 @@ public final class Config {
   public static String influxBucket() {
     return get("influxBucket", "INFLUX_BUCKET", "tests");
   }
+
+  public static String dbUrl() {
+    return get("dbUrl", "DB_URL", "jdbc:mysql://localhost:3306/toolshop");
+  }
+
+  public static String dbUser() {
+    return get("dbUser", "DB_USER", "user");
+  }
+
+  public static String dbPassword() {
+    return required("dbPassword", "DB_PASSWORD");
+  }
 }
+

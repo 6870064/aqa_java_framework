@@ -11,7 +11,7 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
+        <mysql-connector.version>9.7.0</mysql-connector.version>
         <selenium.version>4.51.0</selenium.version>
         <gatling.version>3.16.0</gatling.version>
         <karate.version>1.5.2</karate.version>
@@ -52,6 +52,12 @@
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
             <version>${selenium.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>${mysql-connector.version}</version>
         </dependency>
 
         <dependency>
