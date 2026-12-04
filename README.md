@@ -121,6 +121,7 @@ flowchart LR
 | Test runner | JUnit 5 (tags, parallel execution), Surefire with reruns |
 | UI | Selenium 4, Page Object pattern, Awaitility for waits, Selenium video container in CI |
 | API | REST Assured 6, Jackson, AssertJ (soft assertions) |
+| Database | JDBC (`mysql-connector-j`) against the stand's MariaDB, read-only, no ORM |
 | API, BDD-style | Karate DSL 1.5 (`karate-junit5`), JSON schema matching, `allure-karate` |
 | Load | Gatling 3 Java DSL, gatling-maven-plugin |
 | Reporting | Allure (with history), Gatling HTML report, JUnit XML in GitLab |
@@ -135,6 +136,7 @@ src/main/java
 ├── api/client/    one client per API resource, built on a shared RequestSpecification
 ├── api/model/     requests/ and responses/ DTOs
 ├── pages/         Page Objects: login, product, account, invoices, contact, checkout/ steps, components/
+├── db/            DbClient (read-only JDBC + Allure attachments), RowMapper, dao/ with one DAO and row record per table
 ├── helpers/       factories of valid test data (users, products, invoices, payments...)
 └── enums/         payment methods, contact subjects
 src/test/java
@@ -142,7 +144,7 @@ src/test/java
 ├── ui/            UI tests; support/ creates customers and orders through the API, attaches failure evidence
 ├── karate/        KarateApiTest: JUnit 5 runner of the Karate features
 ├── metrics/       JUnit listener and Karate hook that send test results to InfluxDB
-└── tags/          @Smoke and @Regression meta-annotations
+└── tags/          @Smoke, @Regression and @Db meta-annotations
 src/test/resources
 ├── karate/        .feature files (status, auth, products, brands, categories), common/ and schemas/ for contract checks
 └── karate-config.js  global Karate config: apiUrl from config.Config
@@ -187,6 +189,7 @@ Copy `.env.example` to `.env` and fill it in.
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | admin account for admin-only endpoints |
 | `PERF_USER_PASSWORD` | password of the seeded users used by Gatling |
 | `INFLUX_URL` / `INFLUX_TOKEN` / `INFLUX_ORG` / `INFLUX_BUCKET` | optional: InfluxDB that receives test results for Grafana (see **Test metrics in Grafana** below) |
+| `DB_URL` / `DB_USER` / `DB_PASSWORD` | database of the stand for the `@Db` checks; URL and user default to `jdbc:mysql://localhost:3306/toolshop` and `user`, the password has no default |
 | `INFLUX_ADMIN_PASSWORD` | password of the local InfluxDB admin, 8+ characters |
 
 Every value can also be passed as an environment variable or as `-D<name>` (for example `-DapiUrl=...`).
@@ -205,6 +208,8 @@ Tests are selected by JUnit 5 tags: `api`, `ui` and `karate` come from the base 
 | UI smoke | `mvn clean test -Dgroups="ui & smoke"` |
 | API regression | `mvn clean test -Dgroups="api & regression"` |
 | Karate features only | `mvn clean test -Dgroups=karate` |
+| Database checks only | `mvn clean test -Dgroups=db` |
+| API tests without the database | `mvn clean test -Dgroups=api -DexcludedGroups=db` |
 | One class | `mvn clean test -Dtest=LoginTest` |
 | Headless Chrome | `mvn clean test -Dgroups=ui -Dheadless=true` |
 | Rerun failed tests once (as in CI) | `mvn clean test -Drerun.count=1` |
@@ -271,6 +276,27 @@ mvn test -Dgroups=karate                                                      # 
 mvn test -Dgroups=karate -Dkarate.options="classpath:karate/brands.feature"   # one feature
 mvn test -Dgroups=karate -Dkarate.options="--tags @smoke"                     # one Karate tag
 ```
+
+## 🗄️ Database checks
+
+Some API behaviour cannot be seen through the API: the password hash, the role, the failed login
+counter are hidden columns, and a `DELETE` returning 204 does not prove the row is gone. For these cases
+the tests read the Toolshop database (MariaDB 10.6 of the stand, port 3306) over plain JDBC.
+
+| Test class | Checks |
+| --- | --- |
+| `api.brands.BrandsDbTest` | a brand created with `POST /brands` is stored with the same name and slug; `DELETE /brands/{id}` removes the row |
+| `api.users.UsersDbTest` | registration stores a bcrypt hash (`$2y$...`), not the password, with role `user`, enabled and 0 failed logins; two wrong passwords set `failed_login_attempts` to 2; a correct login resets it to 0 |
+
+- **The API writes, the database is only read.** Test data is created and cleaned up through the API, as
+  in the other API tests; `db.DbClient` opens every connection read-only.
+- **Small on purpose.** `DbClient` (one connection per query, `PreparedStatement` only), a `RowMapper`
+  lambda and one DAO + row record per table (`BrandsDao`/`BrandRow`, `UsersDao`/`UserRow`). No ORM and
+  no connection pool: a few checks per run do not need them, and the SQL stays visible in the code.
+- **Visible in Allure.** Every query is a step named after its SQL, with the SQL, its parameters and the
+  returned rows attached.
+- **Next to the API tests.** DB checks live in the package of their API resource and are selected by the
+  `db` tag (`@Db`), not by a separate package.
 
 ## 🏋️ Load testing
 

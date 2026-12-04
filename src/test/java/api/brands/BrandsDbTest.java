@@ -12,6 +12,13 @@ import tags.Db;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Checks that the write endpoints of {@code /brands} really change the {@code brands} table: a
+ * created brand is stored with the same name and slug, a deleted one is gone.
+ *
+ * <p>Brands are created through the API and deleted after the test by {@link BaseBrandsTest}; the
+ * database is only read, through {@link BrandsDao}.
+ */
 @Db
 public class BrandsDbTest extends BaseBrandsTest {
 
@@ -24,6 +31,9 @@ public class BrandsDbTest extends BaseBrandsTest {
       2. Read the row from the 'brands' table by the returned id.
       3. Verify the row exists and its name and slug equal the request.
       """)
+  /**
+   * A brand created with {@code POST /brands} is stored in the database as sent.
+   */
   void createdBrandIsStoredInDbTest() {
     BrandRequest request = BrandRequestFactory.valid();
 
@@ -42,6 +52,9 @@ public class BrandsDbTest extends BaseBrandsTest {
       3. Verify the response status is 204.
       4. Verify the 'brands' table has no row with this id.
       """)
+  /**
+   * {@code DELETE /brands/{id}} removes the row, not only hides it from the API.
+   */
   void deletedBrandIsRemovedFromDbTest() {
     Brand created = createBrand(BrandRequestFactory.valid());
 
