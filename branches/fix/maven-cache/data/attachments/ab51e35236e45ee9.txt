@@ -1,0 +1,16 @@
+POST http://localhost:8091/carts/01m934nm70mtrh30hx9f3efqd4
+HTTP/1.1 200 OK
+Time: 56 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:00:38 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "result": "item added or updated"
+}

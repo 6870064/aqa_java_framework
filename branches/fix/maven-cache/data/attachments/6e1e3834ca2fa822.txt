@@ -1,0 +1,18 @@
+POST http://localhost:8091/favorites
+HTTP/1.1 201 Created
+Time: 66 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:59:10 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01M934HJ0TNJ25MK6YGFE0NJ5R",
+    "user_id": "01m934jyjyjsaqmgzwqv45r1qc",
+    "id": "01m934jywjfg8wk2wj1z3senkn"
+}

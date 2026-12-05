@@ -1,0 +1,16 @@
+DELETE http://localhost:8091/brands/01m934m0a0cj9hygpg1v82tkjn
+HTTP/1.1 403 Forbidden
+Time: 26 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:59:45 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Forbidden"
+}

@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=AQA32BBD3BE5994
+HTTP/1.1 200 OK
+Time: 42 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:59:53 GMT
+ETag: "ecc9e9e6a248ca4afa363d31188fcde6"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m934m8vmxm7e4zggtp4e11rs",
+        "name": "aqa32bbd3be5994 Tools",
+        "slug": "aqa32bbd3be5994"
+    }
+]

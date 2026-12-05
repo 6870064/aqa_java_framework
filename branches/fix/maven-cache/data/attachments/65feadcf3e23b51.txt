@@ -1,0 +1,16 @@
+GET http://localhost:8091/products/01m934k3ear0y3c0sg7b5tg0xq/specs/01m934k3rdmdd95n6pcxmbm5dr
+HTTP/1.1 404 Not Found
+Time: 32 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:59:15 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Requested item not found"
+}

@@ -1,0 +1,19 @@
+GET http://localhost:8091/brands/01m934kygyx2gq6xxb1v1h1k0a
+HTTP/1.1 200 OK
+Time: 17 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:59:43 GMT
+ETag: "3cb830e316d4a4afd8f741ae668a1b82"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m934kygyx2gq6xxb1v1h1k0a",
+    "name": "aqa9d6323fdbcaf Tools",
+    "slug": "aqa9d6323fdbcaf"
+}

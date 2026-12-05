@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m934km0c1nbp6ctfed1f3vc4/specs
+HTTP/1.1 201 Created
+Time: 48 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:59:32 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m934km0c1nbp6ctfed1f3vc4",
+    "spec_name": "aqa7d230845eeb0 Length",
+    "spec_value": "a",
+    "spec_unit": "mm",
+    "id": "01m934km7v57210gevg62xd7n3"
+}

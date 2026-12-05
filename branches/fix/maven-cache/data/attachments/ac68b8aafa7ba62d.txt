@@ -1,0 +1,15 @@
+DELETE http://localhost:32770/brands/01m934hkhk5jrs61718htyjn69
+HTTP/1.1 404 Not Found
+Time: 26 ms
+
+Host: localhost:32770
+Connection: close
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:58:26 GMT
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Requested item not found"
+}
