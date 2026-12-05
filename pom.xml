@@ -12,6 +12,8 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mysql-connector.version>9.7.0</mysql-connector.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
+        <mariadb-client.version>4.0.0</mariadb-client.version>
         <selenium.version>4.51.0</selenium.version>
         <gatling.version>3.16.0</gatling.version>
         <karate.version>1.5.2</karate.version>
@@ -43,10 +45,30 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <dependencies>
+
+        <!-- Testcontainers: MariaDB + Toolshop API for -Dtestcontainers=true -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mariadb</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mariadb.jdbc</groupId>
+            <artifactId>mariadb-java-client</artifactId>
+            <version>${mariadb-client.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- UI -->
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
