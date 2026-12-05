@@ -1,0 +1,18 @@
+PATCH http://localhost:8091/products/01m938fvh2a95vpk4vw6eswdxa
+HTTP/1.1 422 Unprocessable Content
+Time: 29 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:07:23 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "name": [
+        "The name field must not be greater than 120 characters."
+    ]
+}

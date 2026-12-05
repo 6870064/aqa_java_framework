@@ -1,0 +1,21 @@
+PUT http://localhost:8091/messages/01m938gc3xfgj4pc46mmkg7h9a/status
+HTTP/1.1 422 Unprocessable Content
+Time: 11 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:07:40 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "The selected status is invalid.",
+    "errors": {
+        "status": [
+            "The selected status is invalid."
+        ]
+    }
+}

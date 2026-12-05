@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m938ex7vkwrr7b2v56bws9d0/specs
+HTTP/1.1 201 Created
+Time: 46 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:06:52 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m938ex7vkwrr7b2v56bws9d0",
+    "spec_name": "aqaae8974a23382 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m938exgegwc7tf16z3a1tef1"
+}

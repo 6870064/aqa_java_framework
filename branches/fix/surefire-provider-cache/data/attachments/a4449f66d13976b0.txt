@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m938f5ewea7g0kmspjb7e17m/specs
+HTTP/1.1 201 Created
+Time: 25 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:07:00 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m938f5ewea7g0kmspjb7e17m",
+    "spec_name": "aqa0518b585b5b9 Length",
+    "spec_value": "b",
+    "spec_unit": "mm",
+    "id": "01m938f5mw7axf625qftn4y6ra"
+}

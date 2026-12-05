@@ -1,0 +1,12 @@
+DELETE http://localhost:8091/products/01m938fk3hag8jd9z92nx4m700
+HTTP/1.1 204 No Content
+Time: 56 ms
+
+Server: nginx
+Content-Type: application/json
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:07:15 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+

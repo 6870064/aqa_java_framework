@@ -1,0 +1,12 @@
+DELETE http://localhost:8091/categories/01m938fwt8kfagj7v8hkzsdegy
+HTTP/1.1 204 No Content
+Time: 37 ms
+
+Server: nginx
+Content-Type: application/json
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:07:24 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
