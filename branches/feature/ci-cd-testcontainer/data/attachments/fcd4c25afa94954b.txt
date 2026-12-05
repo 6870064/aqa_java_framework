@@ -1,0 +1,18 @@
+POST http://localhost:8091/brands
+HTTP/1.1 201 Created
+Time: 16 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:18:55 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "name": "aqae7b680c6c5ba Tools",
+    "slug": "aqae7b680c6c5ba",
+    "id": "01m91zykv9s4vsp02vxd0jr471"
+}

@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91zwzp6sxaxezbqa772pevc/specs
+HTTP/1.1 201 Created
+Time: 48 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:18:02 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91zwzp6sxaxezbqa772pevc",
+    "spec_name": "aqa3be0db20cacd Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91zwzzw8yy5c74aqbfh2bdk"
+}

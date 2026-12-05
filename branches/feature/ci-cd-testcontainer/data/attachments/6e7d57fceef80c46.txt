@@ -1,0 +1,16 @@
+DELETE http://localhost:8091/products/01m91zyv0m14sx1ctgqjqs7kkk
+HTTP/1.1 403 Forbidden
+Time: 19 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:19:02 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Forbidden"
+}
