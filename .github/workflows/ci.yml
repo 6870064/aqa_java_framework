@@ -505,7 +505,8 @@ jobs:
             echo "target/allure-results not found, skipping the report"
             exit 0
           fi
-          curl -fsSL -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
+          # Maven Central sometimes answers 404/429/5xx for a moment: retry before failing the report
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
           unzip -q allure.zip
           if [ -d allure-history ]; then
             cp -r allure-history target/allure-results/history

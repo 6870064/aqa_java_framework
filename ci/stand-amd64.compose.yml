@@ -17,11 +17,12 @@ services:
       # no mail server on the stand: mails go to the log, so the mail jobs do not time out and block the queue
       MAIL_MAILER: log
     # invoice:generate queues a PDF job for EVERY invoice that has no PDF file yet, also for those already
-    # in the queue, so it must not run again before the queue is drained: one pass is generate, then four
-    # workers until the queue is empty (the ~200 seeded invoices take ~0.6 s each), then the next pass.
-    # Every command is retried by the loop: it fails while the database is not up yet or is being
-    # recreated by migrate:fresh, and the container must not die with it
+    # in the queue, so it runs once per pass, not on a timer: generate, then four workers (the ~200 seeded
+    # invoices take ~0.6 s each), then the next pass. A pass is capped at 15 s (--max-time): while tests run
+    # they keep queueing mails, the queue is never empty, and without the cap generate would never run again,
+    # so new invoices would stay NOT_INITIATED. Every command is retried by the loop: it fails while the
+    # database is not up yet or is being recreated by migrate:fresh, and the container must not die with it
     command: >-
       sh -c "while true; do php artisan invoice:generate;
-      for i in 1 2 3 4; do php artisan queue:work --stop-when-empty --tries=1 & done; wait;
-      sleep 5; done"
+      for i in 1 2 3 4; do php artisan queue:work --stop-when-empty --max-time=15 --tries=1 & done; wait;
+      sleep 2; done"
