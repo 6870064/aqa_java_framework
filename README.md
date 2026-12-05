@@ -6,7 +6,8 @@ a demo e-commerce application (Angular front end, Laravel REST API)
 </p>
 
 <p align="center">
-  <a href="https://gitlab.com/viachaslavau/aqa_java_selenium/-/pipelines"><img src="https://gitlab.com/viachaslavau/aqa_java_selenium/badges/main/pipeline.svg" alt="pipeline"></a>
+  <a href="https://github.com/dzmitry-viachaslavau/aqa_java_framework/actions/workflows/ci.yml"><img src="https://github.com/dzmitry-viachaslavau/aqa_java_framework/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://dzmitry-viachaslavau.github.io/aqa_java_framework/"><img src="https://img.shields.io/badge/Allure-report-F5A623" alt="Allure report"></a>
   <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
   <img src="https://img.shields.io/badge/Selenium-4.51-43B02A?logo=selenium&logoColor=white" alt="Selenium 4">
   <img src="https://img.shields.io/badge/JUnit-5.14-25A162?logo=junit5&logoColor=white" alt="JUnit 5">
@@ -28,24 +29,21 @@ a demo e-commerce application (Angular front end, Laravel REST API)
   <img src="media/logo/docker.svg" height="56" alt="Docker" title="Docker">&nbsp;&nbsp;
   <img src="media/logo/influxdb.svg" height="56" alt="InfluxDB" title="InfluxDB 2">&nbsp;&nbsp;
   <img src="media/logo/grafana.svg" height="56" alt="Grafana" title="Grafana">&nbsp;&nbsp;
-  <img src="media/logo/gitlab.svg" height="56" alt="GitLab CI" title="GitLab CI/CD">&nbsp;&nbsp;
   <img src="media/logo/intellij.svg" height="56" alt="IntelliJ IDEA" title="IntelliJ IDEA">
 </p>
 <p align="center">
-  <img src="media/logo/restassured.png" height="30" alt="REST Assured" title="REST Assured">
+  <img src="media/logo/restassured.png" height="30" alt="REST Assured" title="REST Assured">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" height="30" alt="GitHub Actions" title="GitHub Actions">&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Testcontainers-291A3F?style=for-the-badge&logo=testcontainers&logoColor=white" height="30" alt="Testcontainers" title="Testcontainers">
 </p>
-
----
-
-[[_TOC_]]
 
 ---
 
 ## 📌 About the project
 
 One Maven project, one set of models and settings, three kinds of tests (API in REST Assured and
-Karate DSL, UI in Selenium, load in Gatling) and a GitLab pipeline that brings up its own copy of the
-application in every job.
+Karate DSL, UI in Selenium, load in Gatling) and a GitHub Actions pipeline that brings up its own copy of
+the application in every job and runs on every pull request.
 
 | | |
 | --- | --- |
@@ -54,18 +52,19 @@ application in every job.
 | 🖥️ **UI** | end-to-end scenarios in Chrome: login, purchase through the checkout, invoice list and details, contact form |
 | 🚀 **Load** | Gatling simulations: a full customer journey with smoke / load / stress profiles, and probes that find where each endpoint degrades |
 | 📊 **Metrics** | every test result goes to InfluxDB; Grafana shows pass rate, duration and flaky tests over time |
-| ⚙️ **CI** | GitLab CI with a run-time choice of scope, suite and environment; isolated stand per job; Allure report on GitLab Pages |
+| ⚙️ **CI** | GitHub Actions on every pull request and by hand, with a choice of scope, suite and environment; isolated stand per job; DB checks on Testcontainers; Allure report on GitHub Pages |
 
 ## ✨ Highlights
 
-- **Every CI job has its own application.** The job starts Toolshop in Docker-in-Docker from the public
-  images and seeds a fresh database, so jobs share no data and run in parallel without stepping on each other.
+- **Every CI job has its own application.** The job starts Toolshop with Docker Compose on its runner (or
+  in Testcontainers for the DB checks) and seeds a fresh database, so jobs share no data and run in
+  parallel without stepping on each other.
 - **Tests own their data.** A test creates what it needs through the API and cleans up after itself; UI
   tests get their preconditions (a customer, a placed order) through the API instead of clicking through the UI.
 - **Parallel by class.** JUnit 5 runs classes concurrently and methods of one class in order, with a fixed
   thread count tuned per job (4 for API; UI runs in one recorded Chrome container).
 - **Flaky tests are visible, not hidden.** Surefire reruns a failed test once and reports a pass on rerun
-  as *flaky*; GitLab retries a job only on infrastructure failures, never on a failed test.
+  as *flaky*; a test that still fails turns the pull request check red, and CI never retries a whole job.
 - **A failed UI test explains itself.** The Allure report gets a screenshot, the page source and, in CI,
   the video of that browser session.
 - **One contract for every layer.** Request and response DTOs in `api.model` are shared by the API tests,
@@ -124,9 +123,9 @@ flowchart LR
 | Database | JDBC (`mysql-connector-j`) against the stand's MariaDB, read-only, no ORM |
 | API, BDD-style | Karate DSL 1.5 (`karate-junit5`), JSON schema matching, `allure-karate` |
 | Load | Gatling 3 Java DSL, gatling-maven-plugin |
-| Reporting | Allure (with history), Gatling HTML report, JUnit XML in GitLab |
+| Reporting | Allure (with history), Gatling HTML report, JUnit XML as GitHub check runs |
 | Test metrics | InfluxDB 2 and Grafana: pass rate, duration and flaky tests over time |
-| CI | GitLab CI with `spec:inputs`, Docker-in-Docker, GitLab Pages |
+| CI | GitHub Actions (`workflow_dispatch` inputs, composite actions), Testcontainers, GitHub Pages |
 
 ## 📁 Project structure
 
@@ -152,11 +151,12 @@ src/test/resources
 src/perf
 ├── java/perf/     Gatling simulations (compiled only with -Pperf)
 └── resources/     users.csv feeder, logback config (failed requests are logged in full)
-ci/                                compose override for the performance stand
+ci/                                compose overrides of the CI stand (amd64 web image, performance build)
+.github/workflows/ci.yml           pipeline: compile → test → report → publish
+.github/actions/                   composite actions: toolshop-stand, video-browser, run-tests
 monitoring/                        Grafana data source and the "Test metrics" dashboard
 docker-compose.monitoring.yml      InfluxDB 2 + Grafana for test metrics
 docker-compose.video.yml           Chrome in Docker with per-session video recording
-.gitlab-ci.yml                     pipeline: build → test → report → publish
 ```
 
 ## 🚀 Getting started
@@ -233,8 +233,9 @@ allure serve target/allure-results                      # build the report and o
 allure generate target/allure-results --clean -o allure-report   # or build a static report
 ```
 
-In CI the report of the latest `main` pipeline is published on **GitLab Pages** (see
-**Deploy → Pages** in the project for its address) and keeps the trend history between runs.
+In CI the report of the latest run on `main` is published on
+**[GitHub Pages](https://dzmitry-viachaslavau.github.io/aqa_java_framework/)** and keeps the trend history
+between runs.
 
 ### Overview
 
@@ -409,25 +410,26 @@ mvn clean test
 - **Karate scenarios.** `metrics.InfluxKarateHook` runs next to `AllureKarate` and reports every scenario
   separately (`suite=karate`, the feature file as the class); the Karate runner test itself is not reported.
 - **Flaky tests.** A Surefire rerun goes through the listener again and is written as `attempt=2`. A test with
-  a failed and a passed attempt in the same run (`run_id`: the GitLab pipeline id, or `local-<time>`) is flaky.
+  a failed and a passed attempt in the same run (`run_id`: the GitHub Actions run id, or `local-<time>`) is flaky.
   The pass rate counts first attempts only, so a rerun does not hide a flaky test.
 - **Never breaks a run.** Results are sent in one request after the test plan; an unreachable InfluxDB is
   logged as a warning.
 
-**In CI** the InfluxDB has to be reachable from the GitLab runners, for example InfluxDB Cloud with Grafana
-Cloud, or a server of your own. Add `INFLUX_URL`, `INFLUX_TOKEN` (masked), `INFLUX_ORG` and `INFLUX_BUCKET`
-as CI/CD variables; the pipeline needs no change, and `CI_PIPELINE_ID`, `CI_COMMIT_REF_NAME` and
-`CI_JOB_NAME` become the `run_id`, `branch` and `job` tags. Without the variables CI runs as before.
+**In CI** the InfluxDB has to be reachable from the GitHub runners, for example InfluxDB Cloud with Grafana
+Cloud, or a server of your own. Add `INFLUX_URL`, `INFLUX_TOKEN`, `INFLUX_ORG` and `INFLUX_BUCKET` as
+repository secrets and pass them to the test jobs; `GITHUB_RUN_ID`, `GITHUB_REF_NAME` and `GITHUB_JOB`
+become the `run_id`, `branch` and `job` tags. Without the secrets CI runs as before.
 
-## ⚙️ CI/CD in GitLab
+## ⚙️ CI/CD in GitHub Actions
 
-Pipelines run after every commit to `main` and by hand.
+The workflow [`ci.yml`](.github/workflows/ci.yml) runs on every pull request to `main`, after every push to
+`main` and by hand. Tests run on GitHub-hosted runners, not on a developer's laptop.
 
-### Run a pipeline by hand
+### Run the workflow by hand
 
-1. Open the project in GitLab and go to **Build → Pipelines**.
-2. Press **Run pipeline**, choose the branch.
-3. Pick the inputs from the drop-downs and press **Run pipeline** again.
+1. Open **Actions → CI** in the repository.
+2. Press **Run workflow** and choose the branch.
+3. Pick the inputs from the drop-downs and press **Run workflow** again.
 
 | Input | Options | Effect |
 | --- | --- | --- |
@@ -435,36 +437,41 @@ Pipelines run after every commit to `main` and by hand.
 | `suite` | `all`, `smoke`, `regression` | JUnit tag filter |
 | `env` | `local`, `public` | own stand in every job, or smoke tests against the public demo site |
 
+A pull request or a push has no inputs and runs `api + ui`, `all`, `local`.
+
 ### Pipeline
 
 ```mermaid
 flowchart LR
-  compile --> test-api & test-ui & perf-smoke
-  test-api & test-ui --> allure-report --> pages["pages (main only)"]
+  compile --> test-api & test-db & test-ui & perf-smoke
+  test-api & test-db & test-ui --> allure-report --> pages["pages (not on pull requests)"]
 ```
 
-- `test-api` and `test-ui` each start their own stand, run with their own parallelism and publish JUnit
-  XML (shown in the merge request) and Allure results. `test-ui` runs Chrome in a container and records
-  a video of every session.
-- `allure-report` merges the results of all jobs and keeps the history between runs; `pages` publishes it
-  on GitLab Pages.
+- `test-api` and `test-ui` each start their own Toolshop stand with Docker Compose on the runner, run with
+  their own parallelism and publish JUnit XML (a check run on the pull request) and Allure results.
+  `test-ui` runs Chrome in a container and records a video of every session.
+- `test-db` runs the `@Db` checks on a throwaway stand from Testcontainers (MariaDB + Toolshop API), the
+  same way as on a laptop with `-Dtestcontainers=true`; it needs no DB credentials in the secrets.
+- `allure-report` merges the results of all jobs and keeps the history between runs in the Actions cache;
+  `pages` publishes it on GitHub Pages.
 - `perf-smoke` runs one customer through the checkout on the `sprint5-performance` stand with a relaxed
-  p95 threshold and exposes the Gatling report in the merge request. It guards against a broken scenario
-  and gross regressions; real measurements are made on a dedicated machine.
-- Secrets live in GitLab File variables (`DOTENV_FILE`, `DOTENV_PUBLIC_FILE`), never in the repository.
+  p95 threshold and uploads the Gatling report as an artifact. It guards against a broken scenario and
+  gross regressions; real measurements are made on a dedicated machine.
+- Secrets live in repository secrets (`DOTENV_FILE`, `DOTENV_PUBLIC_FILE`: the content of a `.env`), never
+  in the repository.
 
 ### Where to find the results
 
 | Result | Where |
 | --- | --- |
-| Allure report of `main` | **Deploy → Pages** |
-| Allure report of any pipeline | job `allure-report` → **Browse** artifacts → `allure-report/index.html` |
-| Failed tests | **Tests** tab of the pipeline or the merge request (JUnit XML) |
-| Gatling report | link **Gatling report** in the merge request, or the `perf-smoke` artifacts |
+| Allure report of `main` | [GitHub Pages](https://dzmitry-viachaslavau.github.io/aqa_java_framework/) |
+| Allure report of any run | run summary → artifact `allure-report` → `index.html` |
+| Failed tests | check runs **Test report (test-…)** on the run or the pull request |
+| Gatling report | run summary → artifact `gatling-report` |
 
 ## 📐 Conventions
 
-- Conventional commits (`feat:`, `fix:`, `test:`, `docs:`...), feature branches, squash merge requests.
+- Conventional commits (`feat:`, `fix:`, `test:`, `docs:`...), feature branches, squash pull requests.
 - Every test is independent and can run alone or in parallel.
 - Tests are tagged `api` / `ui` through their base classes and `@Smoke` / `@Regression` per test;
   the Karate runner also has `karate`.
