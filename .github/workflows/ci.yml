@@ -504,6 +504,12 @@ jobs:
           path: allure-history
           key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
           restore-keys: allure-history-${{ github.head_ref || github.ref_name }}-
+      # Allure CLI is downloaded once per version and then taken from the cache, not from Maven Central every run
+      - name: Restore Allure CLI
+        uses: actions/cache@v6
+        with:
+          path: allure-${{ env.ALLURE_VERSION }}
+          key: allure-cli-${{ env.ALLURE_VERSION }}
       - name: Generate the report
         id: generate
         run: |
@@ -511,9 +517,11 @@ jobs:
             echo "target/allure-results not found, skipping the report"
             exit 0
           fi
-          # Maven Central sometimes answers 404/429/5xx for a moment: retry before failing the report
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
-          unzip -q allure.zip
+          if [ ! -d "allure-${ALLURE_VERSION}" ]; then
+            # Maven Central sometimes answers 404/429/5xx for a while: retry for about 2 minutes before failing the report
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
+            unzip -q allure.zip
+          fi
           if [ -d allure-history ]; then
             cp -r allure-history target/allure-results/history
           fi
