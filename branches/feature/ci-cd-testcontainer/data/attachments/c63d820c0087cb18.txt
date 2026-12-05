@@ -1,0 +1,18 @@
+POST http://localhost:8091/messages/01m91yp38dws0zmjpajpsydh0r/reply
+HTTP/1.1 201 Created
+Time: 33 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:56:47 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Reply written by an API test",
+    "id": "01m91yp3cj1sh0xnqp08ksx08h",
+    "created_at": "2026-12-05 01:56:47"
+}

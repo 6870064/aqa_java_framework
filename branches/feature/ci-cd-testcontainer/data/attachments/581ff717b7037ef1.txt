@@ -1,0 +1,12 @@
+DELETE http://localhost:8091/favorites/01m91yma5cx3pn9s64vrzpv60s
+HTTP/1.1 204 No Content
+Time: 39 ms
+
+Server: nginx
+Content-Type: application/json
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:55:49 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+

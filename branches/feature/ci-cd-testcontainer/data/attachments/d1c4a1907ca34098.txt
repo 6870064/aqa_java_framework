@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91ymp77wwac8pkyp4j17w0d/specs
+HTTP/1.1 201 Created
+Time: 54 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:56:01 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91ymp77wwac8pkyp4j17w0d",
+    "spec_name": "aqa206c2342f189 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91ympjn4egr7vs4dfts8jbe"
+}

@@ -1,0 +1,17 @@
+POST http://localhost:32770/brands
+HTTP/1.1 201 Created
+Time: 33 ms
+
+Host: localhost:32770
+Connection: close
+Content-Type: application/json
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:55:17 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "name": "aqadfb66660a035 Tools",
+    "slug": "aqadfb66660a035",
+    "id": "01m91ykbh2yvhbqvh4h51pk14m"
+}

@@ -1,0 +1,19 @@
+GET http://localhost:8091/brands/01m91ynhcbgjkkw79tmhvewcxf
+HTTP/1.1 200 OK
+Time: 36 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 01:56:29 GMT
+ETag: "c7ba0b3e326f1b1e6bda8299c8ea7252"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m91ynhcbgjkkw79tmhvewcxf",
+    "name": "aqafffeba768357 Renamed",
+    "slug": "aqaf2c19efe3f54"
+}
