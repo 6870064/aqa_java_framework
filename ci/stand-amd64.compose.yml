@@ -16,7 +16,9 @@ services:
     environment:
       # no mail server on the stand: mails go to the log, so the mail jobs do not time out and block the queue
       MAIL_MAILER: log
-    # invoice:generate runs in its own loop: a queue that never empties must not stop new PDFs
+    # invoice:generate runs in its own loop: a queue that never empties must not stop new PDFs.
+    # queue:work is restarted in a loop too: it exits when the database is not up yet or is being
+    # recreated by migrate:fresh, and the container must not die with it
     command: >-
       sh -c "(while true; do php artisan invoice:generate; sleep 30; done) &
-      php artisan queue:work --tries=1"
+      while true; do php artisan queue:work --tries=1 --sleep=1; sleep 5; done"
