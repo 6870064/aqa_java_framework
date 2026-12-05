@@ -1,0 +1,3 @@
+SELECT id, email, password, role, enabled, failed_login_attempts FROM users WHERE id = ?
+
+params: [01m933p03wbgz8ysna4c5d8qq4]

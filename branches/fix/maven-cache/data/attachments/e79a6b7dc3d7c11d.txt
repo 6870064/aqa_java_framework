@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=aqadbc26bababf2
+HTTP/1.1 200 OK
+Time: 23 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:44:38 GMT
+ETag: "f0b2e22cdccba9d274d880dfc0efed2f"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m933raqcggmtcvgjn28paaaj",
+        "name": "aqadbc26bababf2 Tools",
+        "slug": "aqadbc26bababf2"
+    }
+]

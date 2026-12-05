@@ -1,0 +1,21 @@
+QUERY http://localhost:8091/brands/search
+HTTP/1.1 200 OK
+Time: 11 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:44:38 GMT
+Accept-Query: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m933rbc3stfb84x67b3pea3d",
+        "name": "aqab80ffcb42c06 Tools",
+        "slug": "aqab80ffcb42c06"
+    }
+]

@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m933qrw9gpnrys0cbex91m5x/specs/01m933qs017hqzpa9xth4g6aja
+HTTP/1.1 200 OK
+Time: 37 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:44:20 GMT
+ETag: "4818e679359ad0771d7454986784c9d5"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m933qs017hqzpa9xth4g6aja",
+    "product_id": "01m933qrw9gpnrys0cbex91m5x",
+    "spec_name": "aqabec2dd61dc31 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}
