@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m939bp8w70jy13rb194pjf3g/specs/01m939bph2twrh8eja2act9vs1
+HTTP/1.1 200 OK
+Time: 49 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 14:22:35 GMT
+ETag: "e54ad8a299fc86a05ff39ffe93218296"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m939bph2twrh8eja2act9vs1",
+    "product_id": "01m939bp8w70jy13rb194pjf3g",
+    "spec_name": "aqada01b9d3ba52 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

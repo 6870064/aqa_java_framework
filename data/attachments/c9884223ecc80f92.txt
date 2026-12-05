@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m939cms38j9xcv8jh0ygmdd4/specs
+HTTP/1.1 201 Created
+Time: 52 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:23:06 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m939cms38j9xcv8jh0ygmdd4",
+    "spec_name": "aqa0c0087babe58 Length",
+    "spec_value": "a",
+    "spec_unit": "mm",
+    "id": "01m939cn5k454kn41pn3rr9zv7"
+}

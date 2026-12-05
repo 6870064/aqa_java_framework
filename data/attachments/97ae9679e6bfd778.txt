@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m939cdgca7yyx131717vfprt/specs/01m939cdqtrbdsv6299a6mgdh8
+HTTP/1.1 200 OK
+Time: 32 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 14:22:59 GMT
+ETag: "1a26cc84efdd7d15fa623a2e27ad2d5e"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m939cdqtrbdsv6299a6mgdh8",
+    "product_id": "01m939cdgca7yyx131717vfprt",
+    "spec_name": "aqa88749c6fa47b Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

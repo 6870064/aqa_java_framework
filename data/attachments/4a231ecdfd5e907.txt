@@ -1,0 +1,17 @@
+DELETE http://localhost:8091/categories/01m939cwc051qhvvk5etceb6yb
+HTTP/1.1 409 Conflict
+Time: 50 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:23:14 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "success": false,
+    "message": "Seems like this category is used elsewhere."
+}

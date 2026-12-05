@@ -1,0 +1,18 @@
+GET http://localhost:8091/favorites/01m939c0t6n2554c75wmqpfmgq
+HTTP/1.1 200 OK
+Time: 34 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:22:46 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m939c0t6n2554c75wmqpfmgq",
+    "user_id": "01m939c0gmmpmr1psz9trgs2vm",
+    "product_id": "01M939AW30YS68VY2NMJ0K803F"
+}

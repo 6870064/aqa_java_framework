@@ -1,0 +1,30 @@
+GET http://localhost:8091/products/01m939ckbrpbstsnv2c340w3f6/specs
+HTTP/1.1 200 OK
+Time: 39 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 14:23:05 GMT
+ETag: "295b2c59c7c9603839fd2a16ba9df5cc"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m939ckhzx8j83sb2rzyj0e88",
+        "product_id": "01m939ckbrpbstsnv2c340w3f6",
+        "spec_name": "aqac2a9440584d6 Length",
+        "spec_value": "42",
+        "spec_unit": "mm"
+    },
+    {
+        "id": "01m939ckrgveef7eafawpj290g",
+        "product_id": "01m939ckbrpbstsnv2c340w3f6",
+        "spec_name": "aqafcf469b8e76d Length",
+        "spec_value": "42",
+        "spec_unit": "mm"
+    }
+]

@@ -1,0 +1,2 @@
+1 row(s)
+UserRow[id=01m939b6nm8f6rc449y3340ebf, email=user-f690801b-11d9-4925-bfbc-6cad730927bb@example.com, password=$2y$10$5vlNL3aC.6YpcX1XAhkmbOtfcEa6eSdQsIA2KZTJwgxfpf7Jd4J6e, role=user, enabled=true, failedLoginAttempts=2]

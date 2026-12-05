@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m939bm65spzpy9za195rnmah/specs
+HTTP/1.1 201 Created
+Time: 66 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 14:22:33 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m939bm65spzpy9za195rnmah",
+    "spec_name": "aqab1eef100943c Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m939bmy13cnvgnsqpah684p4"
+}

@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m939bm65spzpy9za195rnmah/specs/01m939bmy13cnvgnsqpah684p4
+HTTP/1.1 200 OK
+Time: 79 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 14:22:34 GMT
+ETag: "56307c2bf3afbad473f29d0978be6036"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m939bmy13cnvgnsqpah684p4",
+    "product_id": "01m939bm65spzpy9za195rnmah",
+    "spec_name": "aqab1eef100943c Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}
