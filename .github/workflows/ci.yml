@@ -81,8 +81,8 @@ jobs:
       && needs.compile.outputs.env == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # no continue-on-error: a test that still fails after one Surefire rerun is a warning (run-tests action),
-    # a broken build or stand fails the job; tests of known Toolshop bugs are skipped (@KnownBug)
+    # no continue-on-error: a test that still fails after one Surefire rerun fails the job and the pull
+    # request check; tests of known Toolshop bugs are skipped (@KnownBug)
     permissions:
       contents: read
       checks: write
@@ -129,9 +129,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
-          # annotations and the job summary only: a check run would be red for every failed test,
-          # while failed tests are warnings here (see the run-tests action)
-          annotate_only: true
+          check_name: Test report (test-api)
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -183,9 +181,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
-          # annotations and the job summary only: a check run would be red for every failed test,
-          # while failed tests are warnings here (see the run-tests action)
-          annotate_only: true
+          check_name: Test report (test-db)
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -255,9 +251,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
-          # annotations and the job summary only: a check run would be red for every failed test,
-          # while failed tests are warnings here (see the run-tests action)
-          annotate_only: true
+          check_name: Test report (test-ui)
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -398,9 +392,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
-          # annotations and the job summary only: a check run would be red for every failed test,
-          # while failed tests are warnings here (see the run-tests action)
-          annotate_only: true
+          check_name: Test report (test-api-public)
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
@@ -470,9 +462,7 @@ jobs:
         uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
-          # annotations and the job summary only: a check run would be red for every failed test,
-          # while failed tests are warnings here (see the run-tests action)
-          annotate_only: true
+          check_name: Test report (test-ui-public)
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
