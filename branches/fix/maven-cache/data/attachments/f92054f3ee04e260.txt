@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m936pxfb2r3cpwxzq0rsap90/specs
+HTTP/1.1 201 Created
+Time: 59 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:36:17 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m936pxfb2r3cpwxzq0rsap90",
+    "spec_name": "aqac712b16dede7 Lengthaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m936pxsc8cesw10zx106fxdm"
+}

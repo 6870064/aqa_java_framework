@@ -1,0 +1,3 @@
+SELECT id, name, slug FROM brands WHERE id = ?
+
+params: [01m936p4gzfbzdjdkz0zyjm0en]

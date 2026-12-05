@@ -1,0 +1,2 @@
+1 row(s)
+BrandRow[id=01m936p3rwr9j96pacvv08x1c8, name=aqa1179fa23b536 Tools, slug=aqa1179fa23b536]

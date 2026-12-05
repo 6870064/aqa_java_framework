@@ -1,0 +1,16 @@
+DELETE http://localhost:8091/carts/01m936qy5t7qg9qh5sg74rxtbp/product/01m936qycpvbdxn6ckde04qg2b
+HTTP/1.1 404 Not Found
+Time: 17 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:36:51 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Cart doesnt exists"
+}
