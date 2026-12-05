@@ -68,10 +68,11 @@ jobs:
           cache-dependency-path: |
             pom.xml
             .github/workflows/ci.yml
-      # -Dtest=NONE runs no test but resolves Surefire and its JUnit provider, so they get into the Maven cache
-      # saved by this job; otherwise every test job downloads them from Maven Central (which answers 429
-      # when it is busy)
-      - run: mvn $MAVEN_CLI_OPTS test -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false
+      # A tag that no test has: Surefire still starts its JUnit provider (so the provider and junit-platform-launcher
+      # get into the Maven cache saved by this job) and runs 0 tests. -Dtest=NONE does not work here: it matches no
+      # class, so Surefire never resolves the provider and every test job downloads it from Maven Central, which
+      # answers 429 when it is busy
+      - run: mvn $MAVEN_CLI_OPTS test -Dgroups=cache-warmup -Dsurefire.failIfNoSpecifiedTests=false
 
   # API tests only (JUnit tag `api` on BaseApiTest) on the own Toolshop stand of the job: no browser needed
   test-api:
@@ -503,6 +504,12 @@ jobs:
           path: allure-history
           key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
           restore-keys: allure-history-${{ github.head_ref || github.ref_name }}-
+      # Allure CLI is downloaded once per version and then taken from the cache, not from Maven Central every run
+      - name: Restore Allure CLI
+        uses: actions/cache@v6
+        with:
+          path: allure-${{ env.ALLURE_VERSION }}
+          key: allure-cli-${{ env.ALLURE_VERSION }}
       - name: Generate the report
         id: generate
         run: |
@@ -510,9 +517,11 @@ jobs:
             echo "target/allure-results not found, skipping the report"
             exit 0
           fi
-          # Maven Central sometimes answers 404/429/5xx for a moment: retry before failing the report
-          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
-          unzip -q allure.zip
+          if [ ! -d "allure-${ALLURE_VERSION}" ]; then
+            # Maven Central sometimes answers 404/429/5xx for a while: retry for about 2 minutes before failing the report
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 15 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
+            unzip -q allure.zip
+          fi
           if [ -d allure-history ]; then
             cp -r allure-history target/allure-results/history
           fi
