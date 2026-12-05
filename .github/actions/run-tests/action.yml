@@ -2,10 +2,11 @@ name: Run tests
 description: >-
   Selects tests by the JUnit tag of the type (api or ui) and, unless the suite is `all`, the suite tag
   (smoke or regression), e.g. -Dgroups='api & smoke'. Flaky tests are rerun by Surefire (rerun-count);
-  a test that passes on a rerun is reported as flaky.
+  a test that passes on a rerun is reported as flaky. A test that still fails fails the job; the names of
+  the failed tests go to the job summary and an error annotation, so they are seen without opening the log.
 inputs:
   test-type:
-    description: JUnit tag of the test type (api or ui)
+    description: JUnit tag of the test type (api, ui or db)
     required: true
   suite:
     description: all, smoke or regression
@@ -33,6 +34,26 @@ runs:
         if [ "$SUITE" != "all" ]; then
           groups="$TEST_TYPE & $SUITE"
         fi
+        status=0
         mvn $MAVEN_CLI_OPTS test -Dgroups="$groups" \
           -Drerun.count="$RERUN_COUNT" \
-          -Djunit.jupiter.execution.parallel.config.fixed.parallelism="$PARALLELISM"
+          -Djunit.jupiter.execution.parallel.config.fixed.parallelism="$PARALLELISM" || status=$?
+        [ "$status" -eq 0 ] && exit 0
+        # Maven failed: name the tests that failed in every attempt (flaky tests that passed on a rerun
+        # are not counted); without failed tests the build itself broke (compilation, Maven Central)
+        failed=$(python3 "$GITHUB_ACTION_PATH/failed_tests.py" target/surefire-reports)
+        count=$(printf '%s\n' "$failed" | grep -c . || true)
+        if [ "$count" -eq 0 ]; then
+          echo "::error::Maven failed before any test failed (see the log above): not a test failure"
+          exit "$status"
+        fi
+        # "api & !db" -> "api"
+        kind="${TEST_TYPE%% *}"
+        names=$(printf '%s\n' "$failed" | head -5 | paste -sd ',' | sed 's/,/, /g')
+        [ "$count" -gt 5 ] && names="$names, ..."
+        echo "::error title=$count $kind test(s) failed::$names. Details: Allure report and the test summary of this job."
+        {
+          echo "### ❌ $count $kind test(s) failed"
+          printf '%s\n' "$failed" | sed 's/^/- /'
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit "$status"

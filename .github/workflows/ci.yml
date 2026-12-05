@@ -64,7 +64,14 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - run: mvn $MAVEN_CLI_OPTS test-compile
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
+      # -Dtest=NONE runs no test but resolves Surefire and its JUnit provider, so they get into the Maven cache
+      # saved by this job; otherwise every test job downloads them from Maven Central (which answers 429
+      # when it is busy)
+      - run: mvn $MAVEN_CLI_OPTS test -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false
 
   # API tests only (JUnit tag `api` on BaseApiTest) on the own Toolshop stand of the job: no browser needed
   test-api:
@@ -74,8 +81,8 @@ jobs:
       && needs.compile.outputs.env == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # no continue-on-error: a failed test fails the job and the pull request check; flaky tests get one
-    # Surefire rerun first, and tests of known Toolshop bugs are skipped (@KnownBug)
+    # no continue-on-error: a test that still fails after one Surefire rerun fails the job and the pull
+    # request check; tests of known Toolshop bugs are skipped (@KnownBug)
     permissions:
       contents: read
       checks: write
@@ -91,6 +98,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       - name: Write .env (credentials of the local stand)
         env:
           DOTENV: ${{ secrets.DOTENV_FILE }}
@@ -150,12 +161,21 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       - name: Write .env (accounts of the seed)
         env:
           DOTENV: ${{ secrets.DOTENV_FILE }}
         run: printf '%s\n' "$DOTENV" > .env
-      - name: mvn test (db on Testcontainers)
-        run: mvn $MAVEN_CLI_OPTS test -Dgroups=db -Dtestcontainers=true
+      - uses: ./.github/actions/run-tests
+        env:
+          # the stand (MariaDB + Toolshop API) comes from Testcontainers, see stand.ToolshopStand
+          TESTCONTAINERS: "true"
+        with:
+          test-type: db
+          suite: all
       - name: Test report
         if: always()
         uses: mikepenz/action-junit-report@v6
@@ -199,6 +219,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       - name: Write .env (credentials of the local stand)
         env:
           DOTENV: ${{ secrets.DOTENV_FILE }}
@@ -259,6 +283,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       - name: Write .env (credentials of the local stand)
         env:
           DOTENV: ${{ secrets.DOTENV_FILE }}
@@ -334,6 +362,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       # everything specific to the public site (BASE_URL, API_URL, CUSTOMER_*, ADMIN_*) lives in the secret
       # DOTENV_PUBLIC_FILE; the stand is somebody else's site, so this job starts nothing
       - name: Write .env (public site)
@@ -397,6 +429,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # the CI file is part of the key: a change in what the jobs download refreshes the cache
+          cache-dependency-path: |
+            pom.xml
+            .github/workflows/ci.yml
       - name: Write .env (public site)
         env:
           DOTENV: ${{ secrets.DOTENV_PUBLIC_FILE }}
@@ -474,7 +510,8 @@ jobs:
             echo "target/allure-results not found, skipping the report"
             exit 0
           fi
-          curl -fsSL -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
+          # Maven Central sometimes answers 404/429/5xx for a moment: retry before failing the report
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o allure.zip "https://repo1.maven.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.zip"
           unzip -q allure.zip
           if [ -d allure-history ]; then
             cp -r allure-history target/allure-results/history
