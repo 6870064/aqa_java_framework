@@ -8,7 +8,6 @@ import api.model.responses.PdfStatusResponse;
 import helpers.InvoiceRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,6 +21,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -641,7 +641,7 @@ public class InvoicesReadTest extends BaseInvoicesTest {
    * The PDF of an invoice belongs to its buyer; another user must not get it. The stand serves it.
    */
   @Test
-  @Disabled("BUG: the PDF and its status of an invoice can be read by any logged-in user (expected 403 or 404)")
+  @KnownBug("BUG: the PDF and its status of an invoice can be read by any logged-in user (expected 403 or 404)")
   @DisplayName("Invoice PDF endpoints refuse a user who is not the buyer")
   @Description("""
       1. Take the number of an invoice of the seeded customer.

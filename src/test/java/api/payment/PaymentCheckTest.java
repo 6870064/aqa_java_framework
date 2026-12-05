@@ -6,7 +6,6 @@ import api.model.requests.PaymentRequest;
 import helpers.PaymentFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -14,6 +13,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Map;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -127,7 +127,7 @@ public class PaymentCheckTest extends BaseApiTest {
    */
   @ParameterizedTest(name = "{0}")
   @MethodSource("invalidMethods")
-  @Disabled("BUG: POST /payment/check accepts an unknown or missing payment method with 200")
+  @KnownBug("BUG: POST /payment/check accepts an unknown or missing payment method with 200")
   @DisplayName("POST /payment/check returns a client error for an unknown payment method")
   @Description("""
       1. Send POST /payment/check with a payment method that does not exist or none at all (the

@@ -4,7 +4,6 @@ import api.model.responses.CartItem;
 import api.model.responses.CartResponse;
 import api.model.responses.ProductResponse;
 import io.qameta.allure.Description;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,6 +11,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -126,7 +126,7 @@ public class CartsDiscountTest extends BaseCartsTest {
    * treats a coordinate of 0 as "no coordinate" and gives none.
    */
   @Test
-  @Disabled("BUG: no location discount when lat or lng is exactly 0 (London at lng 0 gets none)")
+  @KnownBug("BUG: no location discount when lat or lng is exactly 0 (London at lng 0 gets none)")
   @DisplayName("GET /carts/{id} shows the London discount for a cart at longitude 0")
   @Description("""
       1. Create a cart with lat 51 and lng 0 (inside the London area), and a product of the test's

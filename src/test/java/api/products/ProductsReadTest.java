@@ -6,13 +6,13 @@ import api.model.responses.ProductResponse;
 import helpers.ProductRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tags.KnownBug;
 import tags.Smoke;
 
 import java.util.Comparator;
@@ -515,7 +515,7 @@ public class ProductsReadTest extends BaseProductsTest {
    * answers 500 with an exception dump.
    */
   @Test
-  @Disabled("BUG: GET /products/{unknown id}/related returns 500 instead of 404")
+  @KnownBug("BUG: GET /products/{unknown id}/related returns 500 instead of 404")
   @DisplayName("GET /products/{id}/related returns 404 for an unknown id")
   @Description("""
       1. Request GET /products/<id that does not exist>/related.

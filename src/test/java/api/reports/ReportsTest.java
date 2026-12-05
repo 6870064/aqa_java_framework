@@ -11,7 +11,6 @@ import api.model.responses.WeekSales;
 import api.model.responses.YearSales;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,6 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static api.client.ReportsClient.AVERAGE_SALES_PER_MONTH;
 import static api.client.ReportsClient.AVERAGE_SALES_PER_WEEK;
@@ -270,7 +270,7 @@ public class ReportsTest extends BaseAuthApiTest {
    * Text instead of a number is a client error; the stand fails with a TypeError and answers 500.
    */
   @Test
-  @Disabled("BUG: GET /reports/total-sales-of-years?years=abc returns 500 (TypeError), expected 4xx")
+  @KnownBug("BUG: GET /reports/total-sales-of-years?years=abc returns 500 (TypeError), expected 4xx")
   @DisplayName("GET /reports/total-sales-of-years?years=abc returns 422")
   @Description("""
       1. Request GET /reports/total-sales-of-years?years=abc with the admin token.

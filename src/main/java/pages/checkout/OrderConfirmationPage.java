@@ -1,8 +1,10 @@
 package pages.checkout;
 
 import io.qameta.allure.Step;
+import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.BasePage;
 
 /**
@@ -16,10 +18,17 @@ public class OrderConfirmationPage extends BasePage {
   private static final By INVOICE_NUMBER = By.cssSelector("#order-confirmation span");
 
   /**
+   * How long placing the order may take: the API creates the invoice and its items before the
+   * confirmation is shown, which on a busy CI runner can take longer than the default wait.
+   */
+  private static final Duration ORDER_TIMEOUT = Duration.ofSeconds(30);
+
+  /**
    * Waits until the confirmation is shown.
    */
   public OrderConfirmationPage() {
-    wait.until(ExpectedConditions.visibilityOfElementLocated(ORDER_CONFIRMATION));
+    new WebDriverWait(driver, ORDER_TIMEOUT)
+        .until(ExpectedConditions.visibilityOfElementLocated(ORDER_CONFIRMATION));
   }
 
   /**

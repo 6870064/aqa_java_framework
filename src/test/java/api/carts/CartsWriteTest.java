@@ -8,7 +8,6 @@ import api.model.responses.ProductPage;
 import api.model.responses.ProductResponse;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -96,7 +96,7 @@ public class CartsWriteTest extends BaseCartsTest {
    * answers 500.
    */
   @Test
-  @Disabled("BUG: POST /carts with non-numeric lat and lng returns 500 instead of 422")
+  @KnownBug("BUG: POST /carts with non-numeric lat and lng returns 500 instead of 422")
   @DisplayName("POST /carts returns 422 for coordinates that are not numbers")
   @Description("""
       1. Send POST /carts with the JSON body {"lat": "abc", "lng": "xyz"}.
@@ -562,7 +562,7 @@ public class CartsWriteTest extends BaseCartsTest {
    * nothing.
    */
   @Test
-  @Disabled("BUG: PUT quantity for a product that is not in the cart returns 200 instead of 404")
+  @KnownBug("BUG: PUT quantity for a product that is not in the cart returns 200 instead of 404")
   @DisplayName("PUT /carts/{id}/product/quantity returns 404 for a product that is not in the cart")
   @Description("""
       1. Create a cart and a product of the test's own; do not add the product.

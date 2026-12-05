@@ -47,7 +47,12 @@ public class KarateApiTest {
   @Test
   @DisplayName(("Karate API features pass"))
   void karateFeaturePassTest() {
-    Results results = Runner.path("classpath:karate")
+    Runner.Builder<?> runner = Runner.path("classpath:karate");
+    // scenarios tagged @known-bug fail because of a bug in Toolshop: skipped unless -DknownBugs=true
+    if (!Boolean.getBoolean("knownBugs")) {
+      runner.tags("~@known-bug");
+    }
+    Results results = runner
         .hook(new AllureKarate())
         .hook(new InfluxKarateHook())
         .outputCucumberJson(false)

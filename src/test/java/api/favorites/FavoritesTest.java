@@ -9,7 +9,6 @@ import api.model.responses.ProductPage;
 import api.model.responses.ProductResponse;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -293,7 +293,7 @@ public class FavoritesTest extends BaseUserApiTest {
    * A favorite belongs to its user; another user must not read it. The stand answers 200.
    */
   @Test
-  @Disabled("BUG: GET /favorites/{id} returns the favorite of another user (expected 403 or 404)")
+  @KnownBug("BUG: GET /favorites/{id} returns the favorite of another user (expected 403 or 404)")
   @DisplayName("GET /favorites/{id} refuses a favorite of another user")
   @Description("""
       1. Register two users. The first adds a catalogue product to the favorites.
@@ -370,7 +370,7 @@ public class FavoritesTest extends BaseUserApiTest {
    * favorite).
    */
   @Test
-  @Disabled("BUG: DELETE /favorites/{id} of another user's favorite returns 204 (expected 403 or 404)")
+  @KnownBug("BUG: DELETE /favorites/{id} of another user's favorite returns 204 (expected 403 or 404)")
   @DisplayName("DELETE /favorites/{id} refuses a favorite of another user")
   @Description("""
       1. Register two users. The first adds a catalogue product to the favorites.
@@ -391,7 +391,7 @@ public class FavoritesTest extends BaseUserApiTest {
    * Deleting a favorite that does not exist should be answered with 404; the stand answers 204.
    */
   @Test
-  @Disabled("BUG: DELETE /favorites/{unknown id} returns 204 instead of 404")
+  @KnownBug("BUG: DELETE /favorites/{unknown id} returns 204 instead of 404")
   @DisplayName("DELETE /favorites/{id} returns 404 for an unknown id")
   @Description("""
       1. Register a new user and log in.

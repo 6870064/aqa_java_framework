@@ -51,9 +51,9 @@ public final class InfluxWriter {
   private static final String MEASUREMENT = "test_result";
 
   private final String url = Config.influxUrl();
-  private final String runId = env("CI_PIPELINE_ID", "local-" + System.currentTimeMillis());
-  private final String branch = env("CI_COMMIT_REF_NAME", "local");
-  private final String job = env("CI_JOB_NAME", "local");
+  private final String runId = env("GITHUB_RUN_ID", "local-" + System.currentTimeMillis());
+  private final String branch = env("GITHUB_REF_NAME", "local");
+  private final String job = env("GITHUB_JOB", "local");
   /** Attempts per test id: Surefire reruns a failed test in the same JVM. */
   private final Map<String, Integer> attempts = new ConcurrentHashMap<>();
   private final List<String> lines = new ArrayList<>();

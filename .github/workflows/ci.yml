@@ -26,6 +26,8 @@ on:
         options: [local, public]
   push:
     branches: [main]
+  pull_request:
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -56,8 +58,8 @@ jobs:
             echo "env=$TARGET_ENV"
           } >> "$GITHUB_OUTPUT"
           echo "scope=$SCOPE, suite=$SUITE, env=$TARGET_ENV" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -72,9 +74,8 @@ jobs:
       && needs.compile.outputs.env == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    # like allow_failure in GitLab: failed tests do not fail the run; they are listed in the test report
-    # check and the Allure report
-    continue-on-error: true
+    # no continue-on-error: a failed test fails the job and the pull request check; flaky tests get one
+    # Surefire rerun first, and tests of known Toolshop bugs are skipped (@KnownBug)
     permissions:
       contents: read
       checks: write
@@ -84,8 +85,8 @@ jobs:
       SPRINT: sprint5
       DISABLE_LOGGING: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -102,7 +103,7 @@ jobs:
       - uses: ./.github/actions/toolshop-stand
       - uses: ./.github/actions/run-tests
         with:
-          test-type: api
+          test-type: api & !db
           suite: ${{ needs.compile.outputs.suite }}
           # API tests are light: the limit is the single stand of the job
           parallelism: "4"
@@ -114,15 +115,58 @@ jobs:
           docker compose $STAND_FILES logs --tail=50
       - name: Test report
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
           check_name: Test report (test-api)
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-test-api
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            target/surefire-reports/
+            target/allure-results/
+
+  # DB checks (@Db) on a throwaway stand from Testcontainers (MariaDB + Toolshop API)
+  test-db:
+    needs: compile
+    if: >-
+      needs.compile.outputs.scope != 'perf' && needs.compile.outputs.scope != 'ui'
+      && needs.compile.outputs.env == 'local'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: write
+    env:
+      DISABLE_LOGGING: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Write .env (accounts of the seed)
+        env:
+          DOTENV: ${{ secrets.DOTENV_FILE }}
+        run: printf '%s\n' "$DOTENV" > .env
+      - name: mvn test (db on Testcontainers)
+        run: mvn $MAVEN_CLI_OPTS test -Dgroups=db -Dtestcontainers=true
+      - name: Test report
+        if: always()
+        uses: mikepenz/action-junit-report@v6
+        with:
+          report_paths: target/surefire-reports/TEST-*.xml
+          check_name: Test report (test-db)
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-test-db
           retention-days: 7
           if-no-files-found: ignore
           path: |
@@ -137,7 +181,6 @@ jobs:
       && needs.compile.outputs.env == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    continue-on-error: true
     permissions:
       contents: read
       checks: write
@@ -150,8 +193,8 @@ jobs:
       REMOTE_URL: http://localhost:4444
       VIDEO_DIR: ${{ github.workspace }}/target/videos
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -181,13 +224,13 @@ jobs:
           docker logs --tail=50 chrome_video || true
       - name: Test report
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
           check_name: Test report (test-ui)
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-test-ui
           retention-days: 7
@@ -203,14 +246,15 @@ jobs:
     if: needs.compile.outputs.scope == 'perf' && needs.compile.outputs.env == 'local'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # a load smoke on a shared runner is a signal, not a gate: its result is in the Gatling report
     continue-on-error: true
     env:
       # the same docker-compose.prod.yml as the functional jobs, but the images of the performance build
       SPRINT: sprint5-performance
       DISABLE_LOGGING: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -257,7 +301,7 @@ jobs:
       # open index.html in the downloaded artifact
       - name: Upload Gatling report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gatling-report
           retention-days: 7
@@ -275,6 +319,7 @@ jobs:
       && needs.compile.outputs.env == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # somebody else's demo site: its outages and data must not fail our run
     continue-on-error: true
     permissions:
       contents: read
@@ -283,8 +328,8 @@ jobs:
       HEADLESS: "true"
       CONTAINER_MODE: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -312,13 +357,13 @@ jobs:
           parallelism: "1"
       - name: Test report
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
           check_name: Test report (test-api-public)
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-test-api-public
           retention-days: 7
@@ -335,6 +380,7 @@ jobs:
       && needs.compile.outputs.env == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # somebody else's demo site: its outages and data must not fail our run
     continue-on-error: true
     permissions:
       contents: read
@@ -345,8 +391,8 @@ jobs:
       REMOTE_URL: http://localhost:4444
       VIDEO_DIR: ${{ github.workspace }}/target/videos
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -377,13 +423,13 @@ jobs:
           docker logs --tail=50 chrome_video || true
       - name: Test report
         if: always()
-        uses: mikepenz/action-junit-report@v5
+        uses: mikepenz/action-junit-report@v6
         with:
           report_paths: target/surefire-reports/TEST-*.xml
           check_name: Test report (test-ui-public)
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-test-ui-public
           retention-days: 7
@@ -395,7 +441,7 @@ jobs:
   # all test jobs write into target/allure-results (UUID-named files), so the results merge into one report;
   # runs even when tests failed: a failing run is exactly when the report is needed
   allure-report:
-    needs: [compile, test-api, test-ui, test-api-public, test-ui-public]
+    needs: [compile, test-api, test-ui, test-db, test-api-public, test-ui-public]
     # always(): the skipped test jobs (not chosen by scope and env) must not skip the report
     if: always() && needs.compile.result == 'success' && needs.compile.outputs.scope != 'perf'
     runs-on: ubuntu-latest
@@ -404,23 +450,23 @@ jobs:
     env:
       ALLURE_VERSION: "2.35.1"
     steps:
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
       - name: Download test results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: results-*
           merge-multiple: true
           path: target
       # the trend history of the previous run on this branch, so the new report continues it
       - name: Restore Allure history
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: allure-history
-          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
-          restore-keys: allure-history-${{ github.ref_name }}-
+          key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
+          restore-keys: allure-history-${{ github.head_ref || github.ref_name }}-
       - name: Generate the report
         id: generate
         run: |
@@ -440,28 +486,21 @@ jobs:
           echo "generated=true" >> "$GITHUB_OUTPUT"
       - name: Save Allure history
         if: steps.generate.outputs.generated == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: allure-history
-          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
       - name: Upload the report
         if: steps.generate.outputs.generated == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-report
           retention-days: 7
           path: allure-report/
-      # the Pages artifact is built here, the pages job only deploys it
-      - name: Upload the Pages artifact
-        if: steps.generate.outputs.generated == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: allure-report/
 
-  # deploys the report of the latest run, from main or any other branch, to GitHub Pages
-  # (Settings -> Pages -> Source: GitHub Actions). Pages keeps one site, so the newest run wins.
-  # The github-pages environment must allow the branch: Settings -> Environments -> github-pages ->
-  # Deployment branches and tags
+  # publishes the Allure report on GitHub Pages from the branch gh-pages (Settings -> Pages -> Source:
+  # Deploy from a branch, gh-pages, / (root)): main at the root, every other branch in branches/<branch>/,
+  # so the reports of different branches do not overwrite each other
   pages:
     needs: [compile, allure-report]
     if: >-
@@ -469,11 +508,30 @@ jobs:
       && needs.compile.outputs.scope != 'perf'
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
+    # two runs must not push to gh-pages at the same time
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    env:
+      # head_ref on a pull request (ref_name would be "5/merge"), ref_name on a push or a manual run
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v8
+        with:
+          name: allure-report
+          path: allure-report
+      - id: dir
+        name: Folder of the branch
+        run: |
+          if [ "$BRANCH" = "main" ]; then dir=""; else dir="branches/$BRANCH"; fi
+          echo "path=$dir" >> "$GITHUB_OUTPUT"
+          echo "Allure report: $SITE/${dir:+$dir/}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          destination_dir: ${{ steps.dir.outputs.path }}
+          # keep the reports of the other branches
+          keep_files: true

@@ -11,7 +11,6 @@ import helpers.CategoryRequestFactory;
 import helpers.ProductRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +19,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.CategoryRequestFactory.MAX_NAME_LENGTH;
 import static helpers.CategoryRequestFactory.MAX_SLUG_LENGTH;
@@ -252,7 +252,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * A parent that does not exist is a client error; the stand answers 500.
    */
   @Test
-  @Disabled("BUG: POST /categories with an unknown parent_id returns 500 instead of a 4xx")
+  @KnownBug("BUG: POST /categories with an unknown parent_id returns 500 instead of a 4xx")
   @DisplayName("POST /categories returns a client error for an unknown parent_id")
   @Description("""
       1. Build a valid category request with a parent_id that does not exist.
@@ -272,7 +272,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * Creating a category needs an admin; the stand does not check it and answers 201.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("POST /categories returns 401 without a token")
   @Description("""
       1. Build a valid category request.
@@ -437,7 +437,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * Updating a category needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PUT /categories/{id} returns 401 without a token")
   @Description("""
       1. Create a category through the API.
@@ -638,7 +638,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * it as a duplicate.
    */
   @Test
-  @Disabled("BUG: PATCH with the category's own slug returns 409 instead of 200")
+  @KnownBug("BUG: PATCH with the category's own slug returns 409 instead of 200")
   @DisplayName("PATCH /categories/{id} returns 200 for the slug the category already has")
   @Description("""
       1. Create a category through the API.
@@ -661,7 +661,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * test leaves nothing behind (if the bug is still there, the category cannot be deleted).
    */
   @Test
-  @Disabled("BUG: PATCH with parent_id equal to the category's own id returns 200 and corrupts "
+  @KnownBug("BUG: PATCH with parent_id equal to the category's own id returns 200 and corrupts "
       + "the tree (GET /categories/tree/{id} then returns 500)")
   @DisplayName("PATCH /categories/{id} returns a client error when the parent is the category itself")
   @Description("""
@@ -707,7 +707,7 @@ public class CategoriesWriteTest extends BaseCategoriesTest {
    * Patching a category needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PATCH /categories/{id} returns 401 without a token")
   @Description("""
       1. Create a category through the API.
