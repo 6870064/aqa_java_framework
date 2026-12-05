@@ -48,10 +48,12 @@ runs:
           echo "::error::Maven failed before any test failed (see the log above): not a test failure"
           exit "$status"
         fi
+        # "api & !db" -> "api"
+        kind="${TEST_TYPE%% *}"
         names=$(printf '%s\n' "$failed" | head -5 | paste -sd ',' | sed 's/,/, /g')
         [ "$count" -gt 5 ] && names="$names, ..."
-        echo "::warning title=$count $TEST_TYPE test(s) failed::$names. Details: Allure report and the test summary of this job."
+        echo "::warning title=$count $kind test(s) failed::$names. Details: Allure report and the test summary of this job."
         {
-          echo "### ⚠️ $count $TEST_TYPE test(s) failed"
+          echo "### ⚠️ $count $kind test(s) failed"
           printf '%s\n' "$failed" | sed 's/^/- /'
         } >> "$GITHUB_STEP_SUMMARY"
