@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m91y1zbsrj4zzpyb9ga79afz/specs/01m91y1zqvyhjq4fja6xekfcq6
+HTTP/1.1 200 OK
+Time: 56 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 01:45:48 GMT
+ETag: "3a7b092471c96e92268e2b4978d5f099"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m91y1zqvyhjq4fja6xekfcq6",
+    "product_id": "01m91y1zbsrj4zzpyb9ga79afz",
+    "spec_name": "aqaba4d299a759c Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

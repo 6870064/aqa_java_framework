@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91y34thn42k815dhg8f7hwx/specs
+HTTP/1.1 201 Created
+Time: 26 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:46:26 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91y34thn42k815dhg8f7hwx",
+    "spec_name": "aqadbb65af2c395 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91y353e49v98jmky7fks0jp"
+}

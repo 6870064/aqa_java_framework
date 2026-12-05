@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91y33qf9w4dexr6a9ten3ay/specs
+HTTP/1.1 201 Created
+Time: 44 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:46:25 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91y33qf9w4dexr6a9ten3ay",
+    "spec_name": "aqac39632a8d778 Length",
+    "spec_value": "b",
+    "spec_unit": "mm",
+    "id": "01m91y33yzxrfkycm685smsh9h"
+}

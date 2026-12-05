@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m91y221ddf8n9a3vpnrvme0s/specs/01m91y22a15wzmgfz5f440zhxs
+HTTP/1.1 200 OK
+Time: 35 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 01:45:51 GMT
+ETag: "f895d2d67620949d42676e2fa6f199b4"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m91y22a15wzmgfz5f440zhxs",
+    "product_id": "01m91y221ddf8n9a3vpnrvme0s",
+    "spec_name": "aqafe82f8f48646 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

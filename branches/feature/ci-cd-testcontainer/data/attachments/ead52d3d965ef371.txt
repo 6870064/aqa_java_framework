@@ -1,0 +1,16 @@
+DELETE http://localhost:8091/categories/01m91y3fd2y62bjryc60j2rf3b
+HTTP/1.1 403 Forbidden
+Time: 49 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:46:37 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "Forbidden"
+}

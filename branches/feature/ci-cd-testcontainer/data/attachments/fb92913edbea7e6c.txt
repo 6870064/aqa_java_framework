@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91y2vn7ncs47qqea4e9bsct/specs
+HTTP/1.1 201 Created
+Time: 36 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:46:17 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91y2vn7ncs47qqea4e9bsct",
+    "spec_name": "aqa2b20d0a76009 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91y2vwh062vy3tebn3b60fb"
+}
