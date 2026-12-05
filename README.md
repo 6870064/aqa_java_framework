@@ -144,6 +144,7 @@ src/test/java
 ├── ui/            UI tests; support/ creates customers and orders through the API, attaches failure evidence
 ├── karate/        KarateApiTest: JUnit 5 runner of the Karate features
 ├── metrics/       JUnit listener and Karate hook that send test results to InfluxDB
+├── stand/         ToolshopStand (MariaDB + API in Testcontainers) and the listener that starts it for -Dtestcontainers=true
 └── tags/          @Smoke, @Regression and @Db meta-annotations
 src/test/resources
 ├── karate/        .feature files (status, auth, products, brands, categories), common/ and schemas/ for contract checks
@@ -297,6 +298,33 @@ the tests read the Toolshop database (MariaDB 10.6 of the stand, port 3306) over
   returned rows attached.
 - **Next to the API tests.** DB checks live in the package of their API resource and are selected by the
   `db` tag (`@Db`), not by a separate package.
+
+### Without the stand: Testcontainers
+
+The same DB checks can run against a throwaway backend that the test run starts itself, with no
+`docker compose up`. Only Docker has to be running:
+
+```bash
+mvn test -Dgroups=db -Dtestcontainers=true
+```
+
+`stand.ToolshopStand` starts MariaDB 10.6 and the Toolshop API (sprint5) in Docker on a private network;
+`stand.TestcontainersStandListener` (a JUnit `LauncherSessionListener`) starts it once per run, before any
+test class is loaded, and points `apiUrl` and the DB settings at it. The tests themselves do not change.
+The first run pulls the images and takes a few minutes; later runs need about 30 s. `.env` still has to
+hold the `ADMIN_*` and `CUSTOMER_*` accounts: the seed is the same as on the stand.
+
+Decisions behind it:
+
+- **MariaDB, not MySQL.** The stand runs MariaDB 10.6, so the container does too: the tests check the
+  engine the application really uses, with its types, defaults and collations.
+- **API + DB, no UI.** The DB checks create their data through the API, so the database alone is not
+  enough. The UI, nginx and cron are left out: the whole environment is the job of the compose stand
+  (and of Helm later), Testcontainers covers the fast backend loop.
+- **Schema and seed from the application.** The API container runs `migrate:fresh --seed` against the
+  empty database, so there is no SQL dump in the repository to drift from the application.
+- **One stand per run.** A launcher session listener instead of `@Testcontainers`/`@Container`: those
+  start containers per test class, and the parallel classes would each wait for their own backend.
 
 ## 🏋️ Load testing
 

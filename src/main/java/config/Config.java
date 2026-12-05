@@ -338,6 +338,16 @@ public final class Config {
     return required("dbPassword", "DB_PASSWORD");
   }
 
+  /**
+   * Whether the run starts its own Toolshop API and MariaDB in Docker with Testcontainers instead of
+   * using the docker compose stand.
+   *
+   * <p>Property {@code testcontainers}, env {@code TESTCONTAINERS}, default {@code false}. Anything other
+   * than {@code "true"} (case-insensitive) is treated as {@code false}. Read by
+   * {@code stand.TestcontainersStandListener}, which then overrides {@link #apiUrl()} and the DB settings.
+   *
+   * @return {@code true} to run against containers
+   */
   public static boolean testcontainers() {
     return Boolean.parseBoolean(get("testcontainers", "TESTCONTAINERS", "false"));
   }
