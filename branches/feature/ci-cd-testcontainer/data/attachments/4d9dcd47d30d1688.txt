@@ -1,0 +1,12 @@
+DELETE http://localhost:32770/brands/01m91xjc99ma7t74w0bdyk5m7r
+HTTP/1.1 204 No Content
+Time: 37 ms
+
+Host: localhost:32770
+Connection: close
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 01:37:17 GMT
+Content-Type: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+

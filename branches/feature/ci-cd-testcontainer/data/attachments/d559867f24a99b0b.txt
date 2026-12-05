@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=AQA9C333F8DB2E9
+HTTP/1.1 200 OK
+Time: 25 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 01:38:48 GMT
+ETag: "0d310c93a4d12cc9305a91fe91409c82"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m91xn51708zv6kbb428cp9hw",
+        "name": "aqa9c333f8db2e9 Tools",
+        "slug": "aqa9c333f8db2e9"
+    }
+]
