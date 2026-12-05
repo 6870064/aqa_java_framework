@@ -464,8 +464,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: allure-history
-          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
-          restore-keys: allure-history-${{ github.ref_name }}-
+          key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
+          restore-keys: allure-history-${{ github.head_ref || github.ref_name }}-
       - name: Generate the report
         id: generate
         run: |
@@ -488,7 +488,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: allure-history
-          key: allure-history-${{ github.ref_name }}-${{ github.run_id }}
+          key: allure-history-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
       - name: Upload the report
         if: steps.generate.outputs.generated == 'true'
         uses: actions/upload-artifact@v4
@@ -496,30 +496,41 @@ jobs:
           name: allure-report
           retention-days: 7
           path: allure-report/
-      # the Pages artifact is built here, the pages job only deploys it
-      - name: Upload the Pages artifact
-        if: steps.generate.outputs.generated == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: allure-report/
 
-  # deploys the report of the latest run, from main or any other branch, to GitHub Pages
-  # (Settings -> Pages -> Source: GitHub Actions). Pages keeps one site, so the newest run wins.
-  # The github-pages environment must allow the branch: Settings -> Environments -> github-pages ->
-  # Deployment branches and tags
+  # publishes the Allure report on GitHub Pages from the branch gh-pages (Settings -> Pages -> Source:
+  # Deploy from a branch, gh-pages, / (root)): main at the root, every other branch in branches/<branch>/,
+  # so the reports of different branches do not overwrite each other
   pages:
     needs: [compile, allure-report]
     if: >-
       always() && needs.allure-report.outputs.generated == 'true'
       && needs.compile.outputs.scope != 'perf'
-      && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      contents: write
+    # two runs must not push to gh-pages at the same time
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    env:
+      # head_ref on a pull request (ref_name would be "5/merge"), ref_name on a push or a manual run
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
     steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+      - id: dir
+        name: Folder of the branch
+        run: |
+          if [ "$BRANCH" = "main" ]; then dir=""; else dir="branches/$BRANCH"; fi
+          echo "path=$dir" >> "$GITHUB_OUTPUT"
+          echo "Allure report: $SITE/${dir:+$dir/}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          destination_dir: ${{ steps.dir.outputs.path }}
+          # keep the reports of the other branches
+          keep_files: true
