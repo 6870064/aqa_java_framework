@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91za21xydxq8fve2tk6m8s3/specs
+HTTP/1.1 201 Created
+Time: 81 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:07:41 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91za21xydxq8fve2tk6m8s3",
+    "spec_name": "aqa3005082e4581 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91za2b90h7rh2rr2p1c1bwm"
+}

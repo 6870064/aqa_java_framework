@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m91zas808xmtpncqdrksabyq/specs/01m91zaseghr28jt4jmbypnwtw
+HTTP/1.1 200 OK
+Time: 23 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 02:08:05 GMT
+ETag: "2e753ca0ac5da50d3b45e7dbbcc17b95"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m91zaseghr28jt4jmbypnwtw",
+    "product_id": "01m91zas808xmtpncqdrksabyq",
+    "spec_name": "aqa648505d67494 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

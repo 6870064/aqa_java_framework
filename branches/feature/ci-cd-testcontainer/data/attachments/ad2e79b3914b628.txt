@@ -1,0 +1,19 @@
+GET http://localhost:8091/brands/01m91zbk6c5m7dts84t0kjbmmh
+HTTP/1.1 200 OK
+Time: 45 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 02:08:32 GMT
+ETag: "769ac6d43313bbfd2dd6a09af1d62fa4"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m91zbk6c5m7dts84t0kjbmmh",
+    "name": "aqab3df7fa2face Tools",
+    "slug": "aqab3df7fa2face"
+}

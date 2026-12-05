@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91zb8p5f4z2pwjtr8vth995/specs
+HTTP/1.1 201 Created
+Time: 42 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:08:21 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91zb8p5f4z2pwjtr8vth995",
+    "spec_name": "aqa5be66111bf63 Length",
+    "spec_value": "42",
+    "spec_unit": null,
+    "id": "01m91zb959yrdtgw0zgp2fwd61"
+}

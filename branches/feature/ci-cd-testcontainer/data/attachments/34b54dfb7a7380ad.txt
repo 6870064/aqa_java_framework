@@ -1,0 +1,16 @@
+PUT http://localhost:8091/products/01m91zan7qw0wp1s4fxtdgr5b0/specs/01m91zanjhmy11zwvn0pvdwqvm
+HTTP/1.1 200 OK
+Time: 59 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:08:01 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "success": true
+}

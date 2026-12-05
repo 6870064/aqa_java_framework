@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91zakd6bjbk251rw98nt1fw/specs
+HTTP/1.1 201 Created
+Time: 91 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:07:59 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91zakd6bjbk251rw98nt1fw",
+    "spec_name": "aqaca011e1b5526 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91zakrdvrbcmdwxhn2eqxjd"
+}

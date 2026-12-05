@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91zagqt7hgn1s5fs456bh41/specs
+HTTP/1.1 201 Created
+Time: 75 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:07:57 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91zagqt7hgn1s5fs456bh41",
+    "spec_name": "aqa1309e3e028d1 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m91zah35xpf6g9ejz09a39z3"
+}

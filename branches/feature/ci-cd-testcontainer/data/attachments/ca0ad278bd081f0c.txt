@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m91zapsp10tx7g286w8vqje1/specs
+HTTP/1.1 201 Created
+Time: 60 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 02:08:03 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m91zapsp10tx7g286w8vqje1",
+    "spec_name": "aqace3b51496725 Length",
+    "spec_value": "42",
+    "spec_unit": null,
+    "id": "01m91zaq42zbx9fz0w8n0czy5a"
+}

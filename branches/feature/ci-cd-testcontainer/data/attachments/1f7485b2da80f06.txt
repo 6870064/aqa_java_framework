@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=AQAE7E488F7A4DF
+HTTP/1.1 200 OK
+Time: 37 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 02:08:42 GMT
+ETag: "4a10b8df26e0081a371bfc2db5ad5eee"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m91zbxsaqdvmdp6zzwk98c6c",
+        "name": "aqae7e488f7a4df Tools",
+        "slug": "aqae7e488f7a4df"
+    }
+]

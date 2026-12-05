@@ -1,0 +1,25 @@
+GET http://localhost:8091/categories/search?q=AQAEC8F34F114FC
+HTTP/1.1 200 OK
+Time: 42 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 02:08:16 GMT
+ETag: "985b81018ab42f5fa74a1f7a17509792"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m91zb41vynpj134e97dvc056",
+        "name": "aqaec8f34f114fc Tools",
+        "slug": "aqaec8f34f114fc",
+        "parent_id": null,
+        "sub_categories": [
+            
+        ]
+    }
+]
