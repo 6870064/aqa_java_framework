@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m936madjbasbmvptm8ge14yj/specs/01m936mb1zez7ptad632w5r7s0
+HTTP/1.1 200 OK
+Time: 40 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:34:53 GMT
+ETag: "a129ff974cea162827f740e6ba84e912"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m936mb1zez7ptad632w5r7s0",
+    "product_id": "01m936madjbasbmvptm8ge14yj",
+    "spec_name": "aqadf55fb37c196 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

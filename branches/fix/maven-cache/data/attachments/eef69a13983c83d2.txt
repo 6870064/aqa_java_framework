@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m936narakddy6cypfw1fm4bg/specs
+HTTP/1.1 201 Created
+Time: 45 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:35:25 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m936narakddy6cypfw1fm4bg",
+    "spec_name": "aqaeb53d0190768 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m936nay06m041cnbm594ct82"
+}

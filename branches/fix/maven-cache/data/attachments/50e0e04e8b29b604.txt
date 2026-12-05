@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m936myt69xsech2gesa867tp/specs/01m936mz0g5x2xtjjhken00m9r
+HTTP/1.1 200 OK
+Time: 36 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:35:13 GMT
+ETag: "1328c4ac2171f596307521fbc0e8f527"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m936mz0g5x2xtjjhken00m9r",
+    "product_id": "01m936myt69xsech2gesa867tp",
+    "spec_name": "aqa00e26f6007c3 Length",
+    "spec_value": "7",
+    "spec_unit": "cm"
+}

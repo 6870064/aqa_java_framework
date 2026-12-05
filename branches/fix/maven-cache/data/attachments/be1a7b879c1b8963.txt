@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m936mbtfyh4xrffrqtr4x3kc/specs
+HTTP/1.1 201 Created
+Time: 32 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:34:53 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m936mbtfyh4xrffrqtr4x3kc",
+    "spec_name": "aqa05567ac57d4f Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m936mc0pmjya39ekbt7ke3pc"
+}

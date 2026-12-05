@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m936m954yw6n58pa2w4w1tz5/specs
+HTTP/1.1 201 Created
+Time: 126 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:34:51 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m936m954yw6n58pa2w4w1tz5",
+    "spec_name": "aqa26a70796a91f Length",
+    "spec_value": "42",
+    "spec_unit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": "01m936m9grad3bb4zswscjxk6a"
+}

@@ -1,0 +1,12 @@
+DELETE http://localhost:8091/carts/01m936njp3prq4j7n6txj3dyjt
+HTTP/1.1 204 No Content
+Time: 25 ms
+
+Server: nginx
+Content-Type: application/json
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:35:33 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+

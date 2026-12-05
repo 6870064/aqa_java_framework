@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=AQABB5794FD7665
+HTTP/1.1 200 OK
+Time: 33 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:35:54 GMT
+ETag: "f1d0a5315e1a124b95f08bade625cc5f"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m936p79rtnnrvh938crcny2q",
+        "name": "aqabb5794fd7665 Tools",
+        "slug": "aqabb5794fd7665"
+    }
+]
