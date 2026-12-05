@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m933bcdyyeb1fehem222fe71/specs/01m933bcr4qdm76yntd586fa5c
+HTTP/1.1 200 OK
+Time: 45 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:37:34 GMT
+ETag: "14297c78b163f1c5f2d9a5945c4bda52"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m933bcr4qdm76yntd586fa5c",
+    "product_id": "01m933bcdyyeb1fehem222fe71",
+    "spec_name": "aqadafbab1a9637 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

@@ -1,0 +1,23 @@
+GET http://localhost:8091/categories/tree/01m933cebnee91rdv8wgk63hfb
+HTTP/1.1 200 OK
+Time: 27 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 12:38:08 GMT
+ETag: "64a6481f8031c1d1a2d86ed608f6f6f2"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m933cebnee91rdv8wgk63hfb",
+    "name": "aqada220a097a76 Tools",
+    "slug": "aqada220a097a76",
+    "parent_id": null,
+    "sub_categories": [
+        
+    ]
+}

@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m933ak47nn435d9gars43vbn/specs
+HTTP/1.1 201 Created
+Time: 61 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:37:08 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m933ak47nn435d9gars43vbn",
+    "spec_name": "aqa43b2fbdbb939 Length",
+    "spec_value": "42",
+    "spec_unit": "mm",
+    "id": "01m933aksxst8z0qdwhmfkj7za"
+}

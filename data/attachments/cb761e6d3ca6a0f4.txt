@@ -1,0 +1,76 @@
+GET http://localhost:8091/invoices/01m933bjjktgepybdsq2vaa1yg
+HTTP/1.1 200 OK
+Time: 74 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 12:37:40 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m933bjjktgepybdsq2vaa1yg",
+    "invoice_date": "2026-12-05 12:37:40",
+    "additional_discount_percentage": null,
+    "additional_discount_amount": 0,
+    "eco_discount_percentage": 0,
+    "eco_discount_amount": 0,
+    "invoice_number": "INV-2026000035",
+    "billing_street": "AQA aqa224372e98ddc street",
+    "billing_city": "Mittersill",
+    "billing_state": "Vorarlberg",
+    "billing_country": "AT",
+    "billing_postal_code": "1010",
+    "subtotal": 20,
+    "total": 20,
+    "status": "AWAITING_FULFILLMENT",
+    "status_message": null,
+    "created_at": "2026-12-05T12:37:40.000000Z",
+    "user_id": "01m933a91qj0w7hp98rgr24j2f",
+    "invoicelines": [
+        {
+            "id": "01m933bjjsfag01dj6g54dvg5h",
+            "invoice_id": "01m933bjjktgepybdsq2vaa1yg",
+            "product_id": "01m933a9vf6vawcg1kskmgwvn7",
+            "unit_price": 20,
+            "quantity": 1,
+            "discount_percentage": null,
+            "discounted_price": null,
+            "product": {
+                "id": "01m933a9vf6vawcg1kskmgwvn7",
+                "name": "aqa06c4f1b7f81c Hammer",
+                "description": "Product created by an API test",
+                "price": 20,
+                "co2_rating": null,
+                "is_rental": false,
+                "in_stock": null,
+                "is_eco_friendly": false,
+                "product_image": {
+                    "id": "01M9338JR9Z8HPRP6F9MEYS01T",
+                    "by_name": "Helinton Fantin",
+                    "by_url": "https://unsplash.com/@fantin"
+                },
+                "category": {
+                    "id": "01M9338JR3D41RJPG00ZGDXK67",
+                    "name": "Pliers"
+                },
+                "brand": {
+                    "id": "01M9338JFR4P1HGJRRCH4H0YDF",
+                    "name": "ForgeFlex Tools"
+                }
+            }
+        }
+    ],
+    "payment": {
+        "payment_method": "credit-card",
+        "payment_details": {
+            "credit_card_number": "1111-1111-1111-1111",
+            "expiration_date": "12/2028",
+            "cvv": "123",
+            "card_holder_name": "John Doe"
+        }
+    }
+}
