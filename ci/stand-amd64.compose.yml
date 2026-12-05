@@ -13,5 +13,10 @@ services:
       dockerfile: web.docker
   cron:
     image: testsmith/practice-software-testing-${SPRINT}-api
+    environment:
+      # no mail server on the stand: mails go to the log, so the mail jobs do not time out and block the queue
+      MAIL_MAILER: log
+    # invoice:generate runs in its own loop: a queue that never empties must not stop new PDFs
     command: >-
-      sh -c "while true; do php artisan invoice:generate; php artisan queue:work --stop-when-empty; sleep 30; done"
+      sh -c "(while true; do php artisan invoice:generate; sleep 30; done) &
+      php artisan queue:work --tries=1"
