@@ -337,5 +337,9 @@ public final class Config {
   public static String dbPassword() {
     return required("dbPassword", "DB_PASSWORD");
   }
+
+  public static boolean testcontainers() {
+    return Boolean.parseBoolean(get("testcontainers", "TESTCONTAINERS", "false"));
+  }
 }
 
