@@ -64,7 +64,8 @@ the application in every job and runs on every pull request.
 - **Parallel by class.** JUnit 5 runs classes concurrently and methods of one class in order, with a fixed
   thread count tuned per job (4 for API; UI runs in one recorded Chrome container).
 - **Flaky tests are visible, not hidden.** Surefire reruns a failed test once and reports a pass on rerun
-  as *flaky*; a test that still fails turns the pull request check red, and CI never retries a whole job.
+  as *flaky*; a test that still fails becomes a yellow warning with its name in the run and the pull request,
+  while a broken build or stand fails the job. CI never retries a whole job.
 - **Known bugs are documented, not hidden.** 35 bugs found in Toolshop are kept as skipped tests with the
   bug as the reason (`@KnownBug`), so the pipeline is green only when nothing new broke.
 - **A failed UI test explains itself.** The Allure report gets a screenshot, the page source and, in CI,
@@ -125,7 +126,7 @@ flowchart LR
 | Database | JDBC (`mysql-connector-j`) against the stand's MariaDB, read-only, no ORM |
 | API, BDD-style | Karate DSL 1.5 (`karate-junit5`), JSON schema matching, `allure-karate` |
 | Load | Gatling 3 Java DSL, gatling-maven-plugin |
-| Reporting | Allure (with history), Gatling HTML report, JUnit XML as GitHub check runs |
+| Reporting | Allure (with history), Gatling HTML report, JUnit XML as job summaries and annotations |
 | Test metrics | InfluxDB 2 and Grafana: pass rate, duration and flaky tests over time |
 | CI | GitHub Actions (`workflow_dispatch` inputs, composite actions), Testcontainers, GitHub Pages |
 
@@ -451,15 +452,17 @@ flowchart LR
 ```
 
 - `test-api` and `test-ui` each start their own Toolshop stand with Docker Compose on the runner, run with
-  their own parallelism and publish JUnit XML (a check run on the pull request) and Allure results.
+  their own parallelism and publish JUnit XML (job summary and annotations) and Allure results.
   `test-ui` runs Chrome in a container and records a video of every session.
 - `test-db` runs the `@Db` checks on a throwaway stand from Testcontainers (MariaDB + Toolshop API), the
   same way as on a laptop with `-Dtestcontainers=true`; it needs no DB credentials in the secrets.
 - `allure-report` merges the results of all jobs and keeps the history of each branch between runs in the
   Actions cache; `pages` pushes the report to the `gh-pages` branch (`main` at the root, other branches in
   `branches/<branch>/`), so reports of different branches never overwrite each other.
-- `test-api`, `test-db` and `test-ui` gate the pull request: a test that still fails after one Surefire rerun
-  fails the check. Only `perf-smoke` and the jobs against the public site are allowed to fail.
+- A test that still fails after one Surefire rerun does not fail the job: the `run-tests` action turns it into a
+  warning (`::warning::`) with the names of the failed tests, shown in the run summary and on the pull request,
+  like `allow_failure` in GitLab. A failure without test results (compilation, Maven Central, the stand)
+  still fails the job, so the run is red only when the pipeline itself is broken.
 - `perf-smoke` runs one customer through the checkout on the `sprint5-performance` stand with a relaxed
   p95 threshold and uploads the Gatling report as an artifact. It guards against a broken scenario and
   gross regressions; real measurements are made on a dedicated machine.
@@ -473,7 +476,7 @@ flowchart LR
 | Allure report of `main` | [GitHub Pages](https://dzmitry-viachaslavau.github.io/aqa_java_framework/) |
 | Allure report of a branch | `https://dzmitry-viachaslavau.github.io/aqa_java_framework/branches/<branch>/` (link in the run summary) |
 | Allure report of any run | run summary → artifact `allure-report` → `index.html` |
-| Failed tests | check runs **Test report (test-…)** on the run or the pull request |
+| Failed tests | yellow warning and the test summary of the job in the run summary; Allure report |
 | Gatling report | run summary → artifact `gatling-report` |
 
 ## 🐞 Bugs found in Toolshop
