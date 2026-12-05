@@ -1,0 +1,16 @@
+PATCH http://localhost:8091/invoices/01m937w836wwwg7c9ngph13db3
+HTTP/1.1 200 OK
+Time: 80 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:56:41 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "success": true
+}

@@ -1,0 +1,25 @@
+QUERY http://localhost:8091/categories/search
+HTTP/1.1 200 OK
+Time: 60 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:56:52 GMT
+Accept-Query: application/json
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m937wkk569131kcddn0e0qb5",
+        "name": "aqa83b2bf26ca4c Tools",
+        "slug": "aqa83b2bf26ca4c",
+        "parent_id": null,
+        "sub_categories": [
+            
+        ]
+    }
+]

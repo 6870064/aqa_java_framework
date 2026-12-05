@@ -1,0 +1,21 @@
+PUT http://localhost:8091/products/01m937wden2pr2ax5w82cz9k7e/specs/01m937wdtsg2va9prw8zmp3p6r
+HTTP/1.1 422 Unprocessable Content
+Time: 63 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:56:46 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "message": "The spec unit field must not be greater than 30 characters.",
+    "errors": {
+        "spec_unit": [
+            "The spec unit field must not be greater than 30 characters."
+        ]
+    }
+}

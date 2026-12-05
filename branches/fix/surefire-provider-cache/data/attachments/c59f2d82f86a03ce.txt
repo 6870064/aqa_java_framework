@@ -1,0 +1,25 @@
+GET http://localhost:8091/categories/search?q=aqa958976c06396
+HTTP/1.1 200 OK
+Time: 48 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:56:49 GMT
+ETag: "4fb88125d99054bf1fe9d9581360399d"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m937wgswr7kcnyy9q96z6enx",
+        "name": "aqa958976c06396 Tools",
+        "slug": "aqa958976c06396",
+        "parent_id": null,
+        "sub_categories": [
+            
+        ]
+    }
+]

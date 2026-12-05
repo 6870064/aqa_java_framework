@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m937wvpxjs0e5ebsejtb1nfc/specs
+HTTP/1.1 201 Created
+Time: 70 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:57:01 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m937wvpxjs0e5ebsejtb1nfc",
+    "spec_name": "aqad176676cc0c2 Length",
+    "spec_value": "42",
+    "spec_unit": null,
+    "id": "01m937wwa9n5sb4zzxnbnx92tw"
+}
