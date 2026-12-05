@@ -1,0 +1,20 @@
+POST http://localhost:8091/products/01m93502d458mejyr9vcm9331k/specs
+HTTP/1.1 201 Created
+Time: 63 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:06:20 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "product_id": "01m93502d458mejyr9vcm9331k",
+    "spec_name": "aqa8c99362d1d17 Length",
+    "spec_value": "b",
+    "spec_unit": "mm",
+    "id": "01m93502sff5zw6ewqgjq0s5z5"
+}

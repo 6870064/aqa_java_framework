@@ -1,0 +1,23 @@
+GET http://localhost:8091/categories/tree/01m93508r6z4raqgypet0x4bfk
+HTTP/1.1 200 OK
+Time: 28 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:06:26 GMT
+ETag: "5e22d3fbfb3a47347a49ded3b40a98a7"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m93508r6z4raqgypet0x4bfk",
+    "name": "aqaf8515abad37d Renamed",
+    "slug": "aqa85987a131ff5",
+    "parent_id": null,
+    "sub_categories": [
+        
+    ]
+}

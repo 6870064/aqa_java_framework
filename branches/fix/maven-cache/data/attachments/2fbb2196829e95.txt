@@ -1,0 +1,19 @@
+POST http://localhost:8091/categories
+HTTP/1.1 201 Created
+Time: 40 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:06:30 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "name": "aqa0bddd0624fbf Tools",
+    "slug": "aqa0bddd0624fbf",
+    "parent_id": "01m9350c850rkcg2s9cxjyznxz",
+    "id": "01m9350cfshktntxd04g379bpv"
+}

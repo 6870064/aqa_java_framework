@@ -1,0 +1,21 @@
+GET http://localhost:8091/products/01m934yw14ch6s4nyxkhsxspdm/specs/01m934ywtkaydbzhvpcae387fs
+HTTP/1.1 200 OK
+Time: 47 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:05:42 GMT
+ETag: "f026bc9d6e3df64299545acdd68ad3b0"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "id": "01m934ywtkaydbzhvpcae387fs",
+    "product_id": "01m934yw14ch6s4nyxkhsxspdm",
+    "spec_name": "aqa4ed412ef6743 Length",
+    "spec_value": "42",
+    "spec_unit": "mm"
+}

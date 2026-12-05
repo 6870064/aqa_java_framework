@@ -1,0 +1,21 @@
+GET http://localhost:8091/brands/search?q=ool
+HTTP/1.1 200 OK
+Time: 47 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:06:50 GMT
+ETag: "5243082d856f781dc6b3a9b489ef2302"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01M934X2X1EB2KH78QJH07MKWA",
+        "name": "ForgeFlex Tools",
+        "slug": "forgeflex-tools"
+    }
+]

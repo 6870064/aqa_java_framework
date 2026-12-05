@@ -1,0 +1,18 @@
+PATCH http://localhost:8091/invoices/01m934zr3qptnncg4kj311e0ye
+HTTP/1.1 422 Unprocessable Content
+Time: 49 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:06:10 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+{
+    "invoice_date": [
+        "The invoice date field must match the format Y-m-d."
+    ]
+}

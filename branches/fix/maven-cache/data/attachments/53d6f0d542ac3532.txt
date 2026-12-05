@@ -1,0 +1,12 @@
+DELETE http://localhost:8091/users/01m934ycv4n55txsb53518wz89
+HTTP/1.1 204 No Content
+Time: 101 ms
+
+Server: nginx
+Content-Type: application/json
+Connection: keep-alive
+Cache-Control: no-cache, private
+Date: Sat, 05 Dec 2026 13:05:30 GMT
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+

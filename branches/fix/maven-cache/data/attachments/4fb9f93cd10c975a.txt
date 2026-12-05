@@ -1,0 +1,25 @@
+GET http://localhost:8091/categories/search?q=aqae24a6cfd0502
+HTTP/1.1 200 OK
+Time: 61 ms
+
+Server: nginx
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+Cache-Control: max-age=120, public
+Date: Sat, 05 Dec 2026 13:06:11 GMT
+ETag: "e9b160495acafac0c39789527d122de2"
+Access-Control-Allow-Origin: *
+Access-Control-Expose-Headers: Content-Disposition
+
+[
+    {
+        "id": "01m934zskgkpyaxrsr21vbntmd",
+        "name": "aqae24a6cfd0502 Tools",
+        "slug": "aqae24a6cfd0502",
+        "parent_id": null,
+        "sub_categories": [
+            
+        ]
+    }
+]
