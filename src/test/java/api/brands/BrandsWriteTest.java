@@ -11,7 +11,6 @@ import helpers.BrandRequestFactory;
 import helpers.ProductRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +19,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.BrandRequestFactory.MAX_NAME_LENGTH;
 import static helpers.BrandRequestFactory.MAX_SLUG_LENGTH;
@@ -217,7 +217,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
    * Creating a brand needs an admin; the stand does not check it and answers 201.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("POST /brands returns 401 without a token")
   @Description("""
       1. Build a valid brand request.
@@ -350,7 +350,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
    * Updating a brand needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PUT /brands/{id} returns 401 without a token")
   @Description("""
       1. Create a brand through the API.
@@ -508,7 +508,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
    * as a duplicate.
    */
   @Test
-  @Disabled("BUG: PATCH with the brand's own slug returns 409 instead of 200")
+  @KnownBug("BUG: PATCH with the brand's own slug returns 409 instead of 200")
   @DisplayName("PATCH /brands/{id} returns 200 for the slug the brand already has")
   @Description("""
       1. Create a brand through the API.
@@ -547,7 +547,7 @@ public class BrandsWriteTest extends BaseBrandsTest {
    * Patching a brand needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PATCH /brands/{id} returns 401 without a token")
   @Description("""
       1. Create a brand through the API.

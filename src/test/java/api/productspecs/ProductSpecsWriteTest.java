@@ -9,7 +9,6 @@ import api.model.responses.ProductSpecName;
 import helpers.ProductSpecRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -19,6 +18,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.ProductSpecRequestFactory.MAX_NAME_LENGTH;
 import static helpers.ProductSpecRequestFactory.MAX_UNIT_LENGTH;
@@ -241,7 +241,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
    * (201).
    */
   @Test
-  @Disabled(CUSTOMER_BUG)
+  @KnownBug(CUSTOMER_BUG)
   @DisplayName("POST /products/{id}/specs returns 403 for a customer")
   @Description("""
       1. Create a product.
@@ -265,7 +265,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
    * 500.
    */
   @Test
-  @Disabled("BUG: POST /products/{unknown id}/specs returns 500 instead of 404")
+  @KnownBug("BUG: POST /products/{unknown id}/specs returns 500 instead of 404")
   @DisplayName("POST /products/{id}/specs returns 404 for an unknown product")
   @Description("""
       1. Send POST /products/<id that does not exist>/specs with the admin token and a valid body.
@@ -465,7 +465,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
    * (200, applied).
    */
   @Test
-  @Disabled(CUSTOMER_BUG)
+  @KnownBug(CUSTOMER_BUG)
   @DisplayName("PUT /products/{id}/specs/{specId} returns 403 for a customer")
   @Description("""
       1. Create a product and add a specification to it.
@@ -547,7 +547,7 @@ public class ProductSpecsWriteTest extends BaseProductSpecsTest {
    * (204, really deleted).
    */
   @Test
-  @Disabled(CUSTOMER_BUG)
+  @KnownBug(CUSTOMER_BUG)
   @DisplayName("DELETE /products/{id}/specs/{specId} returns 403 for a customer")
   @Description("""
       1. Create a product and add a specification to it.

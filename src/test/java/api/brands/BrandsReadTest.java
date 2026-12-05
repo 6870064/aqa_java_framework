@@ -5,7 +5,6 @@ import api.model.responses.Brand;
 import helpers.BrandRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -245,7 +245,7 @@ public class BrandsReadTest extends BaseBrandsTest {
    */
   @ParameterizedTest(name = "q={0}")
   @ValueSource(strings = {"forge*", "(forge", "forge<", "@@@@"})
-  @Disabled("BUG: GET /brands/search?q=<text with * ( < @> returns 500 instead of 200")
+  @KnownBug("BUG: GET /brands/search?q=<text with * ( < @> returns 500 instead of 200")
   @DisplayName("GET /brands/search returns 200 for a query with special characters")
   @Description("""
       1. Request GET /brands/search with a query that contains a special character.
@@ -262,7 +262,7 @@ public class BrandsReadTest extends BaseBrandsTest {
    * hour.
    */
   @Test
-  @Disabled("BUG: the search result is cached and not refreshed after a brand is deleted")
+  @KnownBug("BUG: the search result is cached and not refreshed after a brand is deleted")
   @DisplayName("GET /brands/search does not return a deleted brand")
   @Description("""
       1. Create a brand whose name contains a unique word and search for the word: it is found.

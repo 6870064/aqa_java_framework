@@ -7,11 +7,11 @@ import api.model.responses.MessageResponse;
 import helpers.MessageRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -268,7 +268,7 @@ public class MessagesReadTest extends BaseMessagesTest {
    * empty array.
    */
   @Test
-  @Disabled("BUG: GET /messages/{id} of another user's message returns 200 and [] (expected 403 or 404)")
+  @KnownBug("BUG: GET /messages/{id} of another user's message returns 200 and [] (expected 403 or 404)")
   @DisplayName("GET /messages/{id} refuses the message of another user")
   @Description("""
       1. Register two users. The first sends a message.
@@ -290,7 +290,7 @@ public class MessagesReadTest extends BaseMessagesTest {
    * answers 200 with an empty array.
    */
   @Test
-  @Disabled("BUG: GET /messages/{unknown id} returns 200 and [] instead of 404")
+  @KnownBug("BUG: GET /messages/{unknown id} returns 200 and [] instead of 404")
   @DisplayName("GET /messages/{id} returns 404 for an unknown id")
   @Description("""
       1. Request GET /messages/<id that does not exist> with the admin token.

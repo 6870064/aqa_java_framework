@@ -65,6 +65,8 @@ the application in every job and runs on every pull request.
   thread count tuned per job (4 for API; UI runs in one recorded Chrome container).
 - **Flaky tests are visible, not hidden.** Surefire reruns a failed test once and reports a pass on rerun
   as *flaky*; a test that still fails turns the pull request check red, and CI never retries a whole job.
+- **Known bugs are documented, not hidden.** 35 bugs found in Toolshop are kept as skipped tests with the
+  bug as the reason (`@KnownBug`), so the pipeline is green only when nothing new broke.
 - **A failed UI test explains itself.** The Allure report gets a screenshot, the page source and, in CI,
   the video of that browser session.
 - **One contract for every layer.** Request and response DTOs in `api.model` are shared by the API tests,
@@ -144,7 +146,7 @@ src/test/java
 ├── karate/        KarateApiTest: JUnit 5 runner of the Karate features
 ├── metrics/       JUnit listener and Karate hook that send test results to InfluxDB
 ├── stand/         ToolshopStand (MariaDB + API in Testcontainers) and the listener that starts it for -Dtestcontainers=true
-└── tags/          @Smoke, @Regression and @Db meta-annotations
+└── tags/          @Smoke, @Regression, @Db and @KnownBug meta-annotations
 src/test/resources
 ├── karate/        .feature files (status, auth, products, brands, categories), common/ and schemas/ for contract checks
 └── karate-config.js  global Karate config: apiUrl from config.Config
@@ -214,6 +216,7 @@ Tests are selected by JUnit 5 tags: `api`, `ui` and `karate` come from the base 
 | One class | `mvn clean test -Dtest=LoginTest` |
 | Headless Chrome | `mvn clean test -Dgroups=ui -Dheadless=true` |
 | Rerun failed tests once (as in CI) | `mvn clean test -Drerun.count=1` |
+| Tests of known Toolshop bugs (skipped by default) | `mvn clean test -Dgroups=known-bug -DknownBugs=true` |
 | Load test (profile `perf`) | `mvn -Pperf gatling:test -Dgatling.simulationClass=perf.CheckoutSimulation -Dprofile=load` |
 
 **UI tests in Docker with video.** Chrome can run in a container that records every session:
@@ -233,9 +236,9 @@ allure serve target/allure-results                      # build the report and o
 allure generate target/allure-results --clean -o allure-report   # or build a static report
 ```
 
-In CI the report of the latest run on `main` is published on
-**[GitHub Pages](https://dzmitry-viachaslavau.github.io/aqa_java_framework/)** and keeps the trend history
-between runs.
+In CI every run publishes its report on GitHub Pages, one site per branch, each with its own trend history:
+the report of `main` is at the **[root](https://dzmitry-viachaslavau.github.io/aqa_java_framework/)**, the
+report of any other branch at `…/aqa_java_framework/branches/<branch>/` (the link is in the run summary).
 
 ### Overview
 
@@ -444,7 +447,7 @@ A pull request or a push has no inputs and runs `api + ui`, `all`, `local`.
 ```mermaid
 flowchart LR
   compile --> test-api & test-db & test-ui & perf-smoke
-  test-api & test-db & test-ui --> allure-report --> pages["pages (not on pull requests)"]
+  test-api & test-db & test-ui --> allure-report --> pages["pages (gh-pages, a folder per branch)"]
 ```
 
 - `test-api` and `test-ui` each start their own Toolshop stand with Docker Compose on the runner, run with
@@ -452,8 +455,11 @@ flowchart LR
   `test-ui` runs Chrome in a container and records a video of every session.
 - `test-db` runs the `@Db` checks on a throwaway stand from Testcontainers (MariaDB + Toolshop API), the
   same way as on a laptop with `-Dtestcontainers=true`; it needs no DB credentials in the secrets.
-- `allure-report` merges the results of all jobs and keeps the history between runs in the Actions cache;
-  `pages` publishes it on GitHub Pages.
+- `allure-report` merges the results of all jobs and keeps the history of each branch between runs in the
+  Actions cache; `pages` pushes the report to the `gh-pages` branch (`main` at the root, other branches in
+  `branches/<branch>/`), so reports of different branches never overwrite each other.
+- `test-api`, `test-db` and `test-ui` gate the pull request: a test that still fails after one Surefire rerun
+  fails the check. Only `perf-smoke` and the jobs against the public site are allowed to fail.
 - `perf-smoke` runs one customer through the checkout on the `sprint5-performance` stand with a relaxed
   p95 threshold and uploads the Gatling report as an artifact. It guards against a broken scenario and
   gross regressions; real measurements are made on a dedicated machine.
@@ -465,9 +471,67 @@ flowchart LR
 | Result | Where |
 | --- | --- |
 | Allure report of `main` | [GitHub Pages](https://dzmitry-viachaslavau.github.io/aqa_java_framework/) |
+| Allure report of a branch | `https://dzmitry-viachaslavau.github.io/aqa_java_framework/branches/<branch>/` (link in the run summary) |
 | Allure report of any run | run summary → artifact `allure-report` → `index.html` |
 | Failed tests | check runs **Test report (test-…)** on the run or the pull request |
 | Gatling report | run summary → artifact `gatling-report` |
+
+## 🐞 Bugs found in Toolshop
+
+Tests that fail because of a bug in the application, not in the test, are marked `@KnownBug("…")`
+(Karate: tag `@known-bug`). They are skipped with the bug as the reason, so a red run always means a
+new problem, while every known bug stays visible as a skipped test in the JUnit and Allure reports.
+`@KnownBug` adds the JUnit tag `known-bug`; run them with `-DknownBugs=true` to see which bugs are fixed:
+
+```bash
+mvn clean test -Dgroups=known-bug -DknownBugs=true   # REST Assured tests of known bugs
+mvn clean test -Dgroups=karate -DknownBugs=true      # Karate features, @known-bug scenarios included
+```
+
+35 bugs found so far:
+
+<details>
+<summary>Show the list</summary>
+
+| Bug | Test class |
+| --- | --- |
+| GET /brands/search?q=&lt;text with * ( &lt; @&gt; returns 500 instead of 200 | `BrandsReadTest` |
+| The search result is cached and not refreshed after a brand is deleted | `BrandsReadTest` |
+| The stand accepts the request without a token (expected 401) | `BrandsWriteTest`, `CategoriesWriteTest`, `ProductsWriteTest` |
+| PATCH with the brand's own slug returns 409 instead of 200 | `BrandsWriteTest` |
+| No location discount when lat or lng is exactly 0 (London at lng 0 gets none) | `CartsDiscountTest` |
+| POST /carts with non-numeric lat and lng returns 500 instead of 422 | `CartsWriteTest` |
+| PUT quantity for a product that is not in the cart returns 200 instead of 404 | `CartsWriteTest` |
+| GET /categories/search?q=&lt;text with * ( @&gt; returns 500 instead of 200 | `CategoriesReadTest` |
+| The search result is cached and not refreshed after a category is deleted | `CategoriesReadTest` |
+| POST /categories with an unknown parent_id returns 500 instead of a 4xx | `CategoriesWriteTest` |
+| PATCH with the category's own slug returns 409 instead of 200 | `CategoriesWriteTest` |
+| PATCH with parent_id equal to the category's own id returns 200 and corrupts the tree (GET /categories/tree/{id} then returns 500) | `CategoriesWriteTest` |
+| GET /favorites/{id} returns the favorite of another user (expected 403 or 404) | `FavoritesTest` |
+| DELETE /favorites/{id} of another user's favorite returns 204 (expected 403 or 404) | `FavoritesTest` |
+| DELETE /favorites/{unknown id} returns 204 instead of 404 | `FavoritesTest` |
+| The PDF and its status of an invoice can be read by any logged-in user (expected 403 or 404) | `InvoicesReadTest` |
+| POST /invoices with an unknown cart_id returns 404 but stores an empty invoice | `InvoicesWriteTest` |
+| POST /invoices does not validate card, bank and installment details (201 or 500) | `InvoicesWriteTest` |
+| PUT /invoices/{id} lets the buyer overwrite total, invoice_number and user_id | `InvoicesWriteTest` |
+| PATCH /invoices/{id} does not check the city against the postal code (200) | `InvoicesWriteTest` |
+| PUT /invoices/{id}/status works for any logged-in user (expected 403 for a non-admin) | `InvoicesWriteTest` |
+| GET /messages/{id} of another user's message returns 200 and [] (expected 403 or 404) | `MessagesReadTest` |
+| GET /messages/{unknown id} returns 200 and [] instead of 404 | `MessagesReadTest` |
+| POST /messages with a name of more than 60 characters returns 500 (the rule allows 120) | `MessagesWriteTest` |
+| POST /messages without name and email and without a token returns 500 (and stores the message) | `MessagesWriteTest` |
+| Attach-file for an unknown message id returns 200 instead of 404 | `MessagesWriteTest` |
+| Any logged-in user can reply to any message (expected 403 or 404) | `MessagesWriteTest` |
+| POST /messages/{unknown id}/reply returns 500 instead of 404 | `MessagesWriteTest` |
+| PUT /messages/{id}/status works for any logged-in user (expected 403 for a non-admin) | `MessagesWriteTest` |
+| POST /payment/check accepts an unknown or missing payment method with 200 | `PaymentCheckTest` |
+| GET /products/{unknown id}/related returns 500 instead of 404 | `ProductsReadTest` |
+| The stand lets a customer change product specs (expected 403) | `ProductSpecsWriteTest` |
+| POST /products/{unknown id}/specs returns 500 instead of 404 | `ProductSpecsWriteTest` |
+| GET /reports/total-sales-of-years?years=abc returns 500 (TypeError), expected 4xx | `ReportsTest` |
+| GET /products/{unknown id}/related returns 500 instead of 404 (Karate) | `products.feature` |
+
+</details>
 
 ## 📐 Conventions
 
@@ -475,4 +539,6 @@ flowchart LR
 - Every test is independent and can run alone or in parallel.
 - Tests are tagged `api` / `ui` through their base classes and `@Smoke` / `@Regression` per test;
   the Karate runner also has `karate`.
+- A test that fails because of a bug in Toolshop gets `@KnownBug("BUG: …")` instead of `@Disabled`, so the
+  bug is listed, tagged and can be rechecked with `-DknownBugs=true`.
 - No secrets in code, config or git history: `.env` is ignored, `.env.example` lists the keys.

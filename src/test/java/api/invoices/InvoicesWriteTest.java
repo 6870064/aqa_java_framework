@@ -12,7 +12,6 @@ import helpers.InvoiceRequestFactory;
 import helpers.PaymentFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.InvoiceRequestFactory.MAX_CITY_LENGTH;
 import static helpers.InvoiceRequestFactory.MAX_STREET_LENGTH;
@@ -276,7 +276,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
    * buyer behind.
    */
   @Test
-  @Disabled("BUG: POST /invoices with an unknown cart_id returns 404 but stores an empty invoice")
+  @KnownBug("BUG: POST /invoices with an unknown cart_id returns 404 but stores an empty invoice")
   @DisplayName("POST /invoices returns 404 for an unknown cart and creates no invoice")
   @Description("""
       1. Request GET /invoices with the buyer's token and remember the total.
@@ -307,7 +307,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
    */
   @ParameterizedTest(name = "{0}")
   @MethodSource("invalidPayments")
-  @Disabled("BUG: POST /invoices does not validate card, bank and installment details (201 or 500)")
+  @KnownBug("BUG: POST /invoices does not validate card, bank and installment details (201 or 500)")
   @DisplayName("POST /invoices returns 422 for invalid card, bank and installment details")
   @Description("""
       1. Create a cart and build a valid invoice request, then give it invalid payment details (the
@@ -560,7 +560,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
    * those fields to the body; the stand takes them over.
    */
   @Test
-  @Disabled("BUG: PUT /invoices/{id} lets the buyer overwrite total, invoice_number and user_id")
+  @KnownBug("BUG: PUT /invoices/{id} lets the buyer overwrite total, invoice_number and user_id")
   @DisplayName("PUT /invoices/{id} ignores total, invoice_number and user_id in the body")
   @Description("""
       1. Create an invoice of two regular items (total 40) for the buyer.
@@ -767,7 +767,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
    * The stand accepts any city.
    */
   @Test
-  @Disabled("BUG: PATCH /invoices/{id} does not check the city against the postal code (200)")
+  @KnownBug("BUG: PATCH /invoices/{id} does not check the city against the postal code (200)")
   @DisplayName("PATCH /invoices/{id} returns 422 for a city that does not belong to the postal code")
   @Description("""
       1. Create an invoice for the buyer.
@@ -939,7 +939,7 @@ public class InvoicesWriteTest extends BaseInvoicesTest {
    * Only an admin should set the order status; the stand lets every logged-in user do it.
    */
   @Test
-  @Disabled("BUG: PUT /invoices/{id}/status works for any logged-in user (expected 403 for a non-admin)")
+  @KnownBug("BUG: PUT /invoices/{id}/status works for any logged-in user (expected 403 for a non-admin)")
   @DisplayName("PUT /invoices/{id}/status returns 403 for a user who is not an admin")
   @Description("""
       1. Create an invoice for the buyer.

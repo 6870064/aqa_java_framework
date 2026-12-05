@@ -11,7 +11,6 @@ import config.Config;
 import helpers.MessageRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,6 +22,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.MessageRequestFactory.MAX_MESSAGE_LENGTH;
 import static helpers.MessageRequestFactory.MAX_NAME_LENGTH;
@@ -161,7 +161,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * than 60 (the column is shorter than the rule).
    */
   @Test
-  @Disabled("BUG: POST /messages with a name of more than 60 characters returns 500 (the rule allows 120)")
+  @KnownBug("BUG: POST /messages with a name of more than 60 characters returns 500 (the rule allows 120)")
   @DisplayName("POST /messages returns 200 for a name of 120 characters")
   @Description("""
       1. Take a valid message and set the name to 120 characters.
@@ -246,7 +246,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * 500 and stores the message anyway.
    */
   @Test
-  @Disabled("BUG: POST /messages without name and email and without a token returns 500 (and stores the message)")
+  @KnownBug("BUG: POST /messages without name and email and without a token returns 500 (and stores the message)")
   @DisplayName("POST /messages returns 422 for an anonymous message without name and email")
   @Description("""
       1. Build a valid message without name and email.
@@ -347,7 +347,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * A file cannot be attached to a message that does not exist; the stand answers 200.
    */
   @Test
-  @Disabled("BUG: attach-file for an unknown message id returns 200 instead of 404")
+  @KnownBug("BUG: attach-file for an unknown message id returns 200 instead of 404")
   @DisplayName("POST /messages/{id}/attach-file returns 404 for an unknown message")
   @Description("""
       1. Send POST /messages/<id that does not exist>/attach-file with an empty .txt file.
@@ -483,7 +483,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * user who wrote a reply cannot be deleted.)
    */
   @Test
-  @Disabled("BUG: any logged-in user can reply to any message (expected 403 or 404)")
+  @KnownBug("BUG: any logged-in user can reply to any message (expected 403 or 404)")
   @DisplayName("POST /messages/{id}/reply refuses a reply of a user who is not the sender")
   @Description("""
       1. Register two users. The first sends a message.
@@ -504,7 +504,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * A reply to a message that does not exist should be answered with 404; the stand answers 500.
    */
   @Test
-  @Disabled("BUG: POST /messages/{unknown id}/reply returns 500 instead of 404")
+  @KnownBug("BUG: POST /messages/{unknown id}/reply returns 500 instead of 404")
   @DisplayName("POST /messages/{id}/reply returns 404 for an unknown message")
   @Description("""
       1. Send POST /messages/<id that does not exist>/reply with the admin token.
@@ -649,7 +649,7 @@ public class MessagesWriteTest extends BaseMessagesTest {
    * Only an admin should change the status; the stand lets every logged-in user do it.
    */
   @Test
-  @Disabled("BUG: PUT /messages/{id}/status works for any logged-in user (expected 403 for a non-admin)")
+  @KnownBug("BUG: PUT /messages/{id}/status works for any logged-in user (expected 403 for a non-admin)")
   @DisplayName("PUT /messages/{id}/status returns 403 for a user who is not an admin")
   @Description("""
       1. Register a new user, log in and send a message (its status is NEW).

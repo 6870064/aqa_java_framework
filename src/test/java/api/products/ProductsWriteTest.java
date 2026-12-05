@@ -6,7 +6,6 @@ import api.model.responses.ProductResponse;
 import helpers.ProductRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static helpers.ProductRequestFactory.MAX_DESCRIPTION_LENGTH;
 import static helpers.ProductRequestFactory.MAX_NAME_LENGTH;
@@ -188,7 +188,7 @@ public class ProductsWriteTest extends BaseProductsTest {
    * Creating a product needs an admin; the stand does not check it and answers 201.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("POST /products returns 401 without a token")
   @Description("""
       1. Build a valid product request.
@@ -263,7 +263,7 @@ public class ProductsWriteTest extends BaseProductsTest {
    * Updating a product needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PUT /products/{id} returns 401 without a token")
   @Description("""
       1. Create a product through the API.
@@ -410,7 +410,7 @@ public class ProductsWriteTest extends BaseProductsTest {
    * Patching a product needs an admin; the stand does not check it and answers 200.
    */
   @Test
-  @Disabled(UNAUTHORIZED_BUG)
+  @KnownBug(UNAUTHORIZED_BUG)
   @DisplayName("PATCH /products/{id} returns 401 without a token")
   @Description("""
       1. Create a product through the API.

@@ -5,7 +5,6 @@ import api.model.responses.Category;
 import helpers.CategoryRequestFactory;
 import io.qameta.allure.Description;
 import io.restassured.response.Response;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import tags.KnownBug;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -465,7 +465,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
    */
   @ParameterizedTest(name = "q={0}")
   @ValueSource(strings = {"hand*", "(hand", "@@@@"})
-  @Disabled("BUG: GET /categories/search?q=<text with * ( @> returns 500 instead of 200")
+  @KnownBug("BUG: GET /categories/search?q=<text with * ( @> returns 500 instead of 200")
   @DisplayName("GET /categories/search returns 200 for a query with special characters")
   @Description("""
       1. Request GET /categories/search with a query that contains a special character.
@@ -482,7 +482,7 @@ public class CategoriesReadTest extends BaseCategoriesTest {
    * an hour.
    */
   @Test
-  @Disabled("BUG: the search result is cached and not refreshed after a category is deleted")
+  @KnownBug("BUG: the search result is cached and not refreshed after a category is deleted")
   @DisplayName("GET /categories/search does not return a deleted category")
   @Description("""
       1. Create a category whose name contains a unique word and search for the word: it is
